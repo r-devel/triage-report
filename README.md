@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-11-27._
+_Automatically generated from the R Bugzilla dump updated 2026-11-30._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 6 | 0 |
-| Additional team patches | 21 | 14 |
+| Additional team patches | 21 | 11 |
 
 ## Triaged bugs
 
@@ -96,6 +96,8 @@ These Triage Team patches should be looked at next.
 * [Bug 19339](https://bugs.r-project.org/show_bug.cgi?id=19339) — toupper()/tolower() on Windows corrupt characters above U+FFFF after the first (utf8towcs4) (2026-11-18)
 * [Bug 19356](https://bugs.r-project.org/show_bug.cgi?id=19356) — Keep wrapper sortedness/no-NA metadata on read-only data access, restoring fast is.unsorted() and anyNA() (as in R 4.6.1) (2026-11-21)
 * [Bug 19367](https://bugs.r-project.org/show_bug.cgi?id=19367) — Avoid an out-of-bounds write in x[names] <- value past INT_MAX (2026-11-26)
+* [Bug 19378](https://bugs.r-project.org/show_bug.cgi?id=19378) — Byte-compiled code gives a wrong result when evaluating a later operand rebinds a variable read by an earlier one (2026-11-29)
+* [Bug 19384](https://bugs.r-project.org/show_bug.cgi?id=19384) — setTimeLimit() limit reached during JIT compilation is discarded (2026-11-30)
 
 #### S4methods
 

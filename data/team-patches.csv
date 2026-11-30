@@ -14,6 +14,8 @@ bug_id,summary,component,reporter,status,patch_date,patch_count,importance,prior
 19339,toupper()/tolower() on Windows corrupt characters above U+FFFF after the first (utf8towcs4),Low-level,kevinushey,NEW,2026-11-18 04:11:54 +0000,1,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19339
 19356,"Keep wrapper sortedness/no-NA metadata on read-only data access, restoring fast is.unsorted() and anyNA() (as in R 4.6.1)",Low-level,kevinushey,NEW,2026-11-21 06:54:57 +0000,2,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19356
 19367,Avoid an out-of-bounds write in x[names] <- value past INT_MAX,Low-level,kevinushey,NEW,2026-11-26 01:21:07 +0000,2,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19367
+19378,Byte-compiled code gives a wrong result when evaluating a later operand rebinds a variable read by an earlier one,Low-level,kevinushey,NEW,2026-11-29 16:11:09 +0000,2,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19378
+19384,setTimeLimit() limit reached during JIT compilation is discarded,Low-level,kevinushey,NEW,2026-11-30 05:37:19 +0000,1,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19384
 19244,setRefClass(): avoidable costs in method processing and object creation; $methods(name = NULL) fails to remove a method,S4methods,kevinushey,NEW,2026-10-23 01:12:36 +0000,2,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19244
 19143,`Sys.getlocale()` does not mark non-ASCII Windows locale names as UTF-8,Windows GUI / Window specific,kevinushey,NEW,2026-08-28 19:43:43 +0000,5,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19143
 19103,choose.dir() returns NA without showing a dialog in Rterm/Rscript,Windows GUI / Window specific,kevinushey,NEW,2026-10-30 00:58:58 +0000,1,P3,P3,,https://bugs.r-project.org/show_bug.cgi?id=19103
