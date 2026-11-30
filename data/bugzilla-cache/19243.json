@@ -1,7 +1,47 @@
 {
   "bug": {
+    "faults": [],
     "bugs": [
       {
+        "cc_detail": [
+          {
+            "id": 3462,
+            "name": "jaganmn2",
+            "real_name": "Mikael Jagan"
+          },
+          {
+            "real_name": "Kurt Hornik",
+            "name": "Kurt.Hornik",
+            "id": 308
+          }
+        ],
+        "last_change_time": "2026-11-25T17:11:01Z",
+        "target_milestone": "---",
+        "see_also": [],
+        "is_cc_accessible": true,
+        "groups": [],
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "summary": "R CMD check should flag incorrect S4 metadata when a plain function overwrites a generic",
+        "url": "",
+        "blocks": [],
+        "resolution": "",
+        "creator_detail": {
+          "real_name": "Michael Chirico",
+          "id": 3256,
+          "name": "michaelchirico4"
+        },
+        "status": "CONFIRMED",
+        "creator": "michaelchirico4",
+        "is_creator_accessible": true,
+        "alias": [],
+        "flags": [],
+        "platform": "All",
+        "op_sys": "All",
+        "is_confirmed": true,
         "cc": [
           "jaganmn2",
           "Kurt.Hornik"
@@ -11,59 +51,19 @@
         "dupe_of": {},
         "id": 19243,
         "deadline": {},
-        "whiteboard": "",
         "version": "R-devel (trunk)",
         "creation_time": "2026-10-22T17:36:17Z",
-        "priority": "P5",
+        "whiteboard": "",
         "product": "R",
-        "component": "S4methods",
+        "priority": "P5",
         "is_open": true,
         "keywords": [],
         "depends_on": [],
         "classification": "Unclassified",
-        "assigned_to": "R-core",
-        "last_change_time": "2026-11-30T09:13:25Z",
-        "cc_detail": [
-          {
-            "real_name": "Mikael Jagan",
-            "id": 3462,
-            "name": "jaganmn2"
-          },
-          {
-            "name": "Kurt.Hornik",
-            "id": 308,
-            "real_name": "Kurt Hornik"
-          }
-        ],
-        "target_milestone": "---",
-        "see_also": [],
-        "summary": "R CMD check should flag incorrect S4 metadata when a plain function overwrites a generic",
-        "is_cc_accessible": true,
-        "groups": [],
-        "assigned_to_detail": {
-          "real_name": "R-core",
-          "id": 16,
-          "name": "R-core"
-        },
-        "blocks": [],
-        "url": "",
-        "creator_detail": {
-          "real_name": "Michael Chirico",
-          "id": 3256,
-          "name": "michaelchirico4"
-        },
-        "resolution": "",
-        "status": "CONFIRMED",
-        "is_creator_accessible": true,
-        "alias": [],
-        "creator": "michaelchirico4",
-        "op_sys": "All",
-        "is_confirmed": true,
-        "flags": [],
-        "platform": "All"
+        "component": "S4methods",
+        "assigned_to": "R-core"
       }
-    ],
-    "faults": []
+    ]
   },
   "comments": {
     "comments": {},
@@ -71,66 +71,53 @@
       "19243": {
         "comments": [
           {
+            "is_private": false,
+            "id": 103938,
+            "time": "2026-10-22T17:36:17Z",
+            "attachment_id": {},
+            "tags": [],
             "count": 0,
             "is_markdown": true,
             "bug_id": 19243,
             "text": "I happened upon two packages, {raster} and {GenomicRanges}, where an S4 generic was accidentally overwritten by a plain function:\n\n```\n# in package PKG\nsetGeneric(\"foo\", \\(x) standardGeneric(\"foo\"))\nfoo <- function(x) x\n```\n\nThis creates a package whose S4 metadata is broken:\n\n```\nns = getNamespace(\"PKG\")\n\n\"foo\" %in% getGenerics(ns)\n#> [1] TRUE   (because .__T__foo:PKG exists)\n\nisGeneric(\"foo\", where=ns)\n#> [1] FALSE  (because ns$foo is a plain closure)\n\ngetGeneric(\"foo\", where=ns)\n#> NULL\n\nshowMethods(\"foo\", where=ns)\n#> Function \"foo\":\n#>  <not an S4 generic function>\n\nfindMethodSignatures(\"foo\", where=ns)\n# Error in methods@arguments : \n#   no applicable method for `@` applied to an object of class \"list\"\n# In addition: Warning message:\n# In findMethods(...) : non-generic function 'foo' given to findMethods()\n```\n\nThere are numerous other weird behaviors we can generate cascading from here, many of which would be smoked out quickly, but others can be subtle. I think it's unlikely that an _exported_ method with this problem would survive very long, so I would guess this is mainly restricted to internal generics.\n\nI'm not sure the best place in `R CMD check` to place such a consistency check (maybe `checking R code for possible problems`?), but it does seem like a good candidate to be flagged.\n\n[1] https://github.com/rspatial/raster/issues/342\n[2] https://github.com/Bioconductor/GenomicRanges/issues/101",
             "creation_time": "2026-10-22T17:36:17Z",
-            "creator": "michaelchirico4",
-            "is_private": false,
-            "id": 103938,
-            "time": "2026-10-22T17:36:17Z",
-            "attachment_id": {},
-            "tags": []
+            "creator": "michaelchirico4"
           },
           {
-            "is_private": false,
-            "id": 103997,
-            "time": "2026-10-29T10:59:35Z",
-            "attachment_id": {},
-            "tags": [],
-            "count": 1,
-            "is_markdown": true,
             "bug_id": 19243,
             "text": "I do not see an obvious way for adding such a check.\nPerhaps easiest to do in .check_code_usage_in_package().\nThis has\n\n    checkMethodUsageEnv <- function(env, ...) {\n        for(g in .get_S4_generics(env))\n            for(m in .get_S4_methods_list(g, env)) {\n\nand the last could get a length zero check before iterating etc?",
+            "count": 1,
             "creation_time": "2026-10-29T10:59:35Z",
-            "creator": "Kurt.Hornik"
+            "id": 103997,
+            "is_private": false,
+            "tags": [],
+            "is_markdown": true,
+            "creator": "Kurt.Hornik",
+            "time": "2026-10-29T10:59:35Z",
+            "attachment_id": {}
           },
           {
-            "creator": "jaganmn2",
-            "is_markdown": true,
-            "attachment_id": {},
-            "time": "2026-11-25T17:11:01Z",
-            "creation_time": "2026-11-25T17:11:01Z",
             "text": "Hmm, if I add\n\n```\nfacmul <- function(x, factor, y, trans = FALSE, left = TRUE, ...) x\n```\n\nto **Matrix** after the corresponding `setGeneric` call, then installation fails with\n\n```\n** testing if installed package can be loaded from temporary location\nError: package or namespace load failed for 'Matrix':\n Function found when exporting methods from the namespace 'Matrix' which is not S4 generic: 'facmul'\nError: loading failed\nExecution halted\nERROR: loading failed\n```\n\nso it is already checked, but only partially; unexported generic functions are missed.  I'll look into amending the existing check and/or maybe modifying `methods::cacheMetaData` where I see\n\n```\n        if(!is(fdef, \"genericFunction\"))\n            next ## silently ignores all generics not visible from searchWhere\n```",
             "bug_id": 19243,
             "count": 2,
-            "tags": [],
-            "id": 104495,
-            "is_private": false
-          },
-          {
-            "creator": "Kurt.Hornik",
             "is_markdown": true,
+            "creator": "jaganmn2",
+            "creation_time": "2026-11-25T17:11:01Z",
+            "time": "2026-11-25T17:11:01Z",
+            "id": 104495,
+            "is_private": false,
             "attachment_id": {},
-            "time": "2026-11-30T09:13:25Z",
-            "creation_time": "2026-11-30T09:13:25Z",
-            "text": "Thanks!",
-            "bug_id": 19243,
-            "count": 3,
-            "tags": [],
-            "id": 104594,
-            "is_private": false
+            "tags": []
           }
         ]
       }
     }
   },
   "attachments": {
+    "attachments": {},
     "bugs": {
       "19243": []
-    },
-    "attachments": {}
+    }
   },
   "source_changed": "2026-11-25 17:11:01"
 }
