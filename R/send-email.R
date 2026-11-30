@@ -1,5 +1,7 @@
 library(curl)
 
+source("R/common.R")
+
 report_date <- read_report_date("README.md")
 
 body <- readLines("monthly-email.txt", warn = FALSE, encoding = "UTF-8")

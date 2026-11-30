@@ -58,6 +58,8 @@ PATCH_PRIORITY_DESCRIPTIONS <- c(
   P5 = "These patches have not yet been prioritised."
 )
 
+PATCH_CATEGORIES <- c("major", "minor", "input_requested")
+
 BUGZILLA_URL <- "https://bugs.r-project.org/show_bug.cgi?id="
 
 BUGZILLA_API <- "https://bugs.r-project.org/rest/"
@@ -622,11 +624,12 @@ hash_text <- function(x) {
   unname(tools::md5sum(path))
 }
 
-gemini_classify <- function(dossier, prompt, api_key, model) {
+gemini_classify <- function(dossier, prompt, api_key, model,
+                            categories = TRIAGE_CATEGORIES) {
   schema <- list(
     type = "object",
     properties = list(
-      category = list(type = "string", enum = TRIAGE_CATEGORIES),
+      category = list(type = "string", enum = categories),
       reason = list(
         type = "string",
         description = paste(
@@ -677,15 +680,93 @@ gemini_classify <- function(dossier, prompt, api_key, model) {
   text <- parsed$candidates[[1]]$content$parts[[1]]$text
   result <- fromJSON(text, simplifyVector = TRUE)
   
-  if (!result$category %in% TRIAGE_CATEGORIES) {
+  if (!result$category %in% categories) {
     stop("Unexpected AI category: ", result$category)
   }
   
   result
 }
 
+gemini_classify_with_retry <- function(
+    dossier, prompt, api_key, model,
+    categories = TRIAGE_CATEGORIES,
+    max_attempts = 5
+) {
+  for (attempt in seq_len(max_attempts)) {
+    result <- tryCatch(
+      gemini_classify(
+        dossier, prompt, api_key, model,
+        categories = categories
+      ),
+      error = identity
+    )
+    
+    if (!inherits(result, "error")) {
+      return(result)
+    }
+    
+    msg <- conditionMessage(result)
+    
+    is_429 <- grepl(
+      "429|RESOURCE_EXHAUSTED|rate limit",
+      msg,
+      ignore.case = TRUE
+    )
+    
+    is_503 <- grepl(
+      "503|UNAVAILABLE",
+      msg,
+      ignore.case = TRUE
+    )
+    
+    # Do not hide errors unrelated to temporary availability.
+    if (!(is_429 || is_503)) {
+      stop(msg, call. = FALSE)
+    }
+    
+    # Give up retrying, but allow the report to be generated.
+    if (attempt == max_attempts) {
+      message(
+        "Gemini unavailable after ", max_attempts,
+        " attempts. Leaving patch unclassified."
+      )
+      
+      return(list(
+        category = "unclassified",
+        reason = "Gemini classification unavailable after retries.",
+        confidence = "low"
+      ))
+    }
+    
+    # Prefer the retry delay supplied by Gemini.
+    retry_match <- regmatches(
+      msg,
+      regexec("retry in ([0-9.]+)s", msg, ignore.case = TRUE)
+    )[[1]]
+    
+    if (length(retry_match) >= 2) {
+      delay <- as.numeric(retry_match[2]) + 1
+    } else if (is_503) {
+      delay <- min(5 * 2^(attempt - 1), 60) +
+        runif(1, 0, 1)
+    } else {
+      delay <- 30 * 2^(attempt - 1)
+    }
+    
+    message(
+      "Gemini ",
+      if (is_503) "server unavailable" else "rate limit",
+      ". Retrying in ",
+      round(delay), " seconds (attempt ",
+      attempt + 1, " of ", max_attempts, ")."
+    )
+    
+    Sys.sleep(delay)
+  }
+}
+
 read_cache <- function(path) {
-  if (!file.exists(path)) {
+  if (!file.exists(path) || file.info(path)$size == 0) {
     return(tibble(
       bug_id = integer(),
       input_hash = character(),
@@ -802,6 +883,116 @@ report_patch_priority <- function(importance) {
   importance
 }
 
+latest_patch_dossier <- function(bug) {
+  latest <- team_patch_info(bug) |>
+    arrange(desc(date), desc(attachment_id)) |>
+    slice(1)
+  
+  if (nrow(latest) == 0) {
+    stop("No team patch for Bug ", bug$bug_id)
+  }
+  
+  paste(
+    "Classify ONLY this latest patch, not earlier proposals:",
+    paste0(
+      "Attachment ", latest$attachment_id, " by ", latest$attacher,
+      " on ", latest$date, ": ", latest$description
+    ),
+    paste0("Filename: ", latest$filename),
+    latest$content,
+    "BACKGROUND DISCUSSION AND EARLIER PATCHES:",
+    bug_dossier(bug),
+    sep = "\n\n"
+  )
+}
+
+classify_team_patches <- function(patches, bugs, cache_path, prompt_path) {
+  if (nrow(patches) == 0) {
+    patches$category <- character()
+    patches$reason <- character()
+    patches$confidence <- character()
+    patches$reviewed_at <- character()
+    patches$model <- character()
+    return(patches)
+  }
+  
+  api_key <- Sys.getenv("GEMINI_API_KEY")
+  if (!nzchar(api_key)) stop("GEMINI_API_KEY is not set.")
+  
+  model <- Sys.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+  prompt <- paste(readLines(prompt_path, warn = FALSE), collapse = "\n")
+  cache <- read_cache(cache_path)
+  
+  output <- vector("list", nrow(patches))
+  bug_ids <- vapply(bugs, `[[`, integer(1), "bug_id")
+  
+  cache_exists <- file.exists(cache_path) &&
+    file.info(cache_path)$size > 0
+  
+  for (i in seq_len(nrow(patches))) {
+    bug_id <- patches$bug_id[[i]]
+    pos <- match(bug_id, bug_ids)
+    
+    if (is.na(pos)) stop("Missing bug data for Bug ", bug_id)
+    
+    bug <- bugs[[pos]]
+    dossier <- latest_patch_dossier(bug)
+    
+    input_hash <- hash_text(
+      paste(prompt, model, dossier, sep = "\n")
+    )
+    
+    cached <- cache |>
+      filter(
+        .data$bug_id == .env$bug_id,
+        .data$input_hash == .env$input_hash,
+        .data$model == .env$model
+      )
+    
+    if (nrow(cached) > 0) {
+      result <- cached[nrow(cached), ]
+    } else {
+      message("Classifying latest patch for Bug ", bug_id)
+      
+      ai <- gemini_classify_with_retry(
+        dossier, prompt, api_key, model,
+        categories = PATCH_CATEGORIES
+      )
+      
+      result <- tibble(
+        bug_id = bug_id,
+        input_hash = input_hash,
+        category = ai$category,
+        reason = ai$reason,
+        confidence = ai$confidence,
+        model = model,
+        reviewed_at = format(
+          Sys.time(), tz = "UTC", usetz = TRUE
+        )
+      )
+      
+      # Append immediately so successful classifications survive
+      # a later failure in the report generation.
+      if (result$category != "unclassified") {
+        readr::write_csv(
+          result,
+          cache_path,
+          append = cache_exists,
+          col_names = !cache_exists
+        )
+        cache_exists <- TRUE
+      }
+      
+      cache <- bind_rows(cache, result)
+    }
+    
+    output[[i]] <- result |>
+      select(category, reason, confidence, reviewed_at, model)
+  }
+  
+  bind_cols(patches, bind_rows(output))
+}
+
 additional_team_patches <- function(bugs) {
   map_dfr(bugs, function(bug) {
     if (!bug$reporter %in% TEAM_LOGINS) return(tibble())
@@ -837,6 +1028,43 @@ format_bug_details <- function(date, cc = "") {
 markdown_bug <- function(id, summary, date, cc = "") {
   link <- paste0("[Bug ", id, "](", BUGZILLA_URL, id, ")")
   paste0("* ", link, " — ", summary, format_bug_details(date, cc))
+}
+
+patch_label <- function(category) {
+  labels <- c(
+    major = "major patch",
+    minor = "minor patch",
+    input_requested = "input requested",
+    unclassified = "unclassified"
+  )
+  unname(labels[category])
+}
+
+format_patch_details <- function(date, category, cc = "") {
+  date <- substr(date, 1, 10)
+  cc[is.na(cc)] <- ""
+  
+  paste0(
+    " (", patch_label(category), ", ", date,
+    ifelse(nzchar(cc), paste0(", in CC: ", cc), ""),
+    ")"
+  )
+}
+
+markdown_patch <- function(id, summary, category, date, cc = "") {
+  link <- paste0("[Bug ", id, "](", BUGZILLA_URL, id, ")")
+  
+  paste0(
+    "* ", link, " — ", summary,
+    format_patch_details(date, category, cc)
+  )
+}
+
+plain_patch <- function(id, summary, category, date, cc = "") {
+  paste0(
+    "* Bug ", id, " — ", summary,
+    format_patch_details(date, category, cc)
+  )
 }
 
 previous_month_date <- function(date) {
@@ -1078,7 +1306,9 @@ write_readme <- function(triaged, patches, dump_date, path = "README.md") {
         filter(.data$component == .env$component) |>
         arrange(patch_date, bug_id)
       write(paste0("#### ", component), "",
-            markdown_bug(x$bug_id, x$summary, x$patch_date, x$core_cc),
+            markdown_patch(
+              x$bug_id, x$summary, x$category, x$patch_date, x$core_cc
+            ),
             "")
     }
   }
@@ -1088,8 +1318,9 @@ write_readme <- function(triaged, patches, dump_date, path = "README.md") {
     "",
     paste(
       "This report is generated automatically from R Bugzilla data.",
-      "The classification of TRIAGED bugs is generated with",
-      "assistance from generative AI to support human review.",
+      "Classifications of TRIAGED bugs and additional team patches",
+      "are generated with assistance from generative AI and are intended",
+      "to support, rather than replace, human review.",
       "Priorities for additional patches are based on Bugzilla",
       "Importance, assigned by triagers."
     ),
@@ -1175,7 +1406,9 @@ write_plain_text_report <- function(
         arrange(patch_date, bug_id)
       write(paste0("  ", component, " (", nrow(x), ")"), "",
             paste0("  ", 
-                   plain_bug(x$bug_id, x$summary, x$patch_date, x$core_cc)),
+                   plain_patch(
+                     x$bug_id, x$summary, x$category, x$patch_date, x$core_cc
+                   )),
             "")
     }
   }

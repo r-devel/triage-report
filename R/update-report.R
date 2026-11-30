@@ -1,3 +1,6 @@
+# for local update/testing
+# download.file(Sys.getenv("BUG_STATS_URL"), "bug-stats.tar.gz", mode = "wb")
+# untar("bug-stats.tar.gz", exdir = "bug-stats")
 source("R/common.R")
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -39,9 +42,17 @@ triaged <- classify_triaged(
     bug_id
   )
 
-patches <- additional_team_patches(bugs) |>
-  arrange(factor(priority, levels = PATCH_PRIORITIES),
-          component, patch_date, bug_id)
+patches <- additional_team_patches(bugs)
+
+patches <- classify_team_patches(
+  patches, bugs,
+  cache_path = "data/patch-ai-cache.csv",
+  prompt_path = "prompts/classify-team-patch.md"
+) |>
+  arrange(
+    factor(priority, levels = PATCH_PRIORITIES),
+    component, patch_date, bug_id
+  )
 
 write_csv(triaged, "data/triaged-bugs.csv")
 write_csv(patches, "data/team-patches.csv")

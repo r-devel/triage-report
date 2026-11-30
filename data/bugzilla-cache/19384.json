@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "last_change_time": "2026-11-30T05:37:20Z",
+        "cc_detail": [],
+        "see_also": [],
+        "target_milestone": "---",
+        "summary": "setTimeLimit() limit reached during JIT compilation is discarded",
+        "is_cc_accessible": true,
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "name": "R-core",
+          "id": 16
+        },
+        "groups": [],
+        "blocks": [],
+        "url": "",
+        "creator_detail": {
+          "name": "kevinushey",
+          "id": 1044,
+          "real_name": "Kevin Ushey"
+        },
+        "resolution": "",
+        "status": "NEW",
+        "is_creator_accessible": true,
+        "creator": "kevinushey",
+        "alias": [],
+        "op_sys": "All",
+        "is_confirmed": true,
+        "flags": [],
+        "platform": "All",
+        "cc": [],
+        "qa_contact": "",
+        "dupe_of": {},
+        "severity": "normal",
+        "deadline": {},
+        "id": 19384,
+        "whiteboard": "",
+        "version": "R-devel (trunk)",
+        "creation_time": "2026-11-30T05:36:50Z",
+        "priority": "P3",
+        "product": "R",
+        "component": "Low-level",
+        "depends_on": [],
+        "keywords": [],
+        "is_open": true,
+        "classification": "Unclassified",
+        "assigned_to": "R-core"
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "19384": {
+        "comments": [
+          {
+            "creator": "kevinushey",
+            "creation_time": "2026-11-30T05:36:50Z",
+            "count": 0,
+            "is_markdown": true,
+            "text": "## Summary\n\nWhen a `setTimeLimit()` or `setSessionTimeLimit()` limit is reached while the JIT is compiling a closure or a loop, no error is signalled and the limit is cleared, so the rest of the computation runs without a limit. Fixes a reproducible bug: a time limit silently stops applying.\n\n## Details\n\nThe JIT calls the compiler through `compiler:::tryCmpfun()` and `compiler:::tryCompile()`, which catch errors so that a failed compilation falls back to the interpreter. The time limit error ends in that handler too, after `R_CheckTimeLimits()` has cleared the limits. Seen in R 4.6.1 and R-devel r91005; with `compiler::enableJIT(0)` the error is signalled.\n\nReproducible example: attached as `jit-time-limit-repro.R`; it prints \"no error\" after 2 seconds, expected \"reached elapsed time limit\" after about 0.2 seconds.\n\nProposed patch: attached as `jit-time-limit.diff`; `R_cmpfun1()` and `R_compileExpr()` in `src/main/eval.c` restore the limits after the compiler call, so the error is signalled at the next check. The compilation is still abandoned and the closure left uncompiled, as now. It includes a regression test, and `make check` passes.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/558, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while debugging intermittently failing tests in renv.",
+            "bug_id": 19384,
+            "tags": [],
+            "attachment_id": {},
+            "is_private": false,
+            "time": "2026-11-30T05:36:50Z",
+            "id": 104583
+          },
+          {
+            "attachment_id": 4207,
+            "tags": [],
+            "is_private": false,
+            "time": "2026-11-30T05:37:19Z",
+            "id": 104584,
+            "creator": "kevinushey",
+            "creation_time": "2026-11-30T05:37:19Z",
+            "count": 1,
+            "is_markdown": false,
+            "text": "Created attachment 4207\npatch: restore the time limits after the JIT's compiler call (against r91005)",
+            "bug_id": 19384
+          },
+          {
+            "is_private": false,
+            "id": 104585,
+            "time": "2026-11-30T05:37:20Z",
+            "attachment_id": 4208,
+            "tags": [],
+            "count": 2,
+            "is_markdown": false,
+            "bug_id": 19384,
+            "text": "Created attachment 4208\nreproducible example",
+            "creation_time": "2026-11-30T05:37:20Z",
+            "creator": "kevinushey"
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19384": [
+        {
+          "is_private": false,
+          "id": 4207,
+          "last_change_time": "2026-11-30T05:37:19Z",
+          "size": 2826,
+          "file_name": "jit-time-limit.diff",
+          "bug_id": 19384,
+          "creation_time": "2026-11-30T05:37:19Z",
+          "summary": "patch: restore the time limits after the JIT's compiler call (against r91005)",
+          "is_patch": true,
+          "content_type": "text/plain",
+          "flags": [],
+          "is_obsolete": false,
+          "creator": "kevinushey",
+          "data": "SW5kZXg6IHNyYy9tYWluL2V2YWwuYwo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbWFpbi9ldmFsLmMJKHJldmlzaW9uIDkxMDA1KQorKysgc3JjL21haW4vZXZhbC5jCSh3b3JraW5nIGNvcHkpCkBAIC0xODE3LDYgKzE4MTcsMjUgQEAgc3RhdGljIFJfSU5MSU5FIFJib29sZWFuIGppdF9zcmNyZWZfbWF0Y2goU0VYUCBjbXBzcmNyZWYsIFNFWFAgc3JjcmVmKQogICAgIHJldHVybiBSX2NvbXB1dGVfaWRlbnRpY2FsKGNtcHNyY3JlZiwgc3JjcmVmLCAwKTsKIH0KIAorLyogY29tcGlsZXI6Ojp0cnlDbXBmdW4gYW5kIGNvbXBpbGVyOjo6dHJ5Q29tcGlsZSBjYXRjaCBlcnJvcnMsIHNvIHRoZQorICAgZXJyb3IgZm9yIGEgdGltZSBsaW1pdCByZWFjaGVkIHdoaWxlIGNvbXBpbGluZyBlbmRzIHRoZXJlLCB3aXRoIHRoZQorICAgbGltaXRzIGFscmVhZHkgY2xlYXJlZCBieSBSX0NoZWNrVGltZUxpbWl0cy4gUHV0dGluZyB0aGUgbGltaXRzIGJhY2sKKyAgIGhhcyB0aGUgZXJyb3Igc2lnbmFsZWQgYWdhaW4gYXQgdGhlIG5leHQgY2hlY2suICovCitzdGF0aWMgU0VYUCBldmFsQ29tcGlsZXJDYWxsKFNFWFAgY2FsbCkKK3sKKyAgICBkb3VibGUgY3B1ID0gY3B1TGltaXQsIGNwdTIgPSBjcHVMaW1pdDI7CisgICAgZG91YmxlIGVsYXBzZWQgPSBlbGFwc2VkTGltaXQsIGVsYXBzZWQyID0gZWxhcHNlZExpbWl0MjsKKworICAgIFNFWFAgdmFsID0gZXZhbChjYWxsLCBSX0Jhc2VFbnYpOworCisgICAgY3B1TGltaXQgPSBjcHU7CisgICAgY3B1TGltaXQyID0gY3B1MjsKKyAgICBlbGFwc2VkTGltaXQgPSBlbGFwc2VkOworICAgIGVsYXBzZWRMaW1pdDIgPSBlbGFwc2VkMjsKKworICAgIHJldHVybiB2YWw7Cit9CisKIGF0dHJpYnV0ZV9oaWRkZW4gU0VYUCBSX2NtcGZ1bjEoU0VYUCBmdW4pCiB7CiAgICAgUmJvb2xlYW4gb2xkX3Zpc2libGUgPSBSX1Zpc2libGU7CkBAIC0xODI3LDcgKzE4NDYsNyBAQCBhdHRyaWJ1dGVfaGlkZGVuIFNFWFAgUl9jbXBmdW4xKFNFWFAgZnVuKQogCiAgICAgUFJPVEVDVChmY2FsbCA9IGxhbmczKFJfVHJpcGxlQ29sb25TeW1ib2wsIHBhY2tzeW0sIGZ1bnN5bSkpOwogICAgIFBST1RFQ1QoY2FsbCA9IGxhbmcyKGZjYWxsLCBmdW4pKTsKLSAgICBQUk9URUNUKHZhbCA9IGV2YWwoY2FsbCwgUl9CYXNlRW52KSk7CisgICAgUFJPVEVDVCh2YWwgPSBldmFsQ29tcGlsZXJDYWxsKGNhbGwpKTsKICAgICBpZiAoVFlQRU9GKEJPRFkodmFsKSkgIT0gQkNPREVTWFApCiAJLyogQ29tcGlsYXRpb24gbWF5IGhhdmUgZmFpbGVkIGJlY2F1c2UgUiBhbGxvY2F0b3IgY291bGQgbm90IG1hbGxvYwogCSAgIG1lbW9yeSB0byBleHRlbmQgdGhlIFIgaGVhcCwgc28gd2UgcnVuIEdDIHRvIHJlbGVhc2Ugc29tZSBwYWdlcy4KQEAgLTE5MTcsNyArMTkzNiw3IEBAIHN0YXRpYyBTRVhQIFJfY29tcGlsZUV4cHIoU0VYUCBleHByLCBTRVhQIHJobykKICAgICBQUk9URUNUKHFleHByID0gbGFuZzIocXVvdGVzeW0sIGV4cHIpKTsKICAgICAvKiBjb21waWxlKGUsIGVudiwgb3B0aW9ucywgc3JjcmVmKSAqLwogICAgIFBST1RFQ1QoY2FsbCA9IGxhbmc1KGZjYWxsLCBxZXhwciwgcmhvLCBSX05pbFZhbHVlLCBSX2dldEN1cnJlbnRTcmNyZWYoKSkpOwotICAgIHZhbCA9IGV2YWwoY2FsbCwgUl9CYXNlRW52KTsKKyAgICB2YWwgPSBldmFsQ29tcGlsZXJDYWxsKGNhbGwpOwogICAgIFVOUFJPVEVDVCgzKTsKICAgICBSX1Zpc2libGUgPSBvbGRfdmlzaWJsZTsKICAgICByZXR1cm4gdmFsOwpJbmRleDogdGVzdHMvcmVnLXRlc3RzLTFlLlIKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gdGVzdHMvcmVnLXRlc3RzLTFlLlIJKHJldmlzaW9uIDkxMDA1KQorKysgdGVzdHMvcmVnLXRlc3RzLTFlLlIJKHdvcmtpbmcgY29weSkKQEAgLTQ2NTEsNiArNDY1MSwyMyBAQCBzdG9waWZub3QoaWRlbnRpY2FsKHVubmFtZShtb2RlbC5leHRyYWN0KG1mLCAid2VpZ2h0cyIpKSwgbW9kZWwud2VpZ2h0cyhtZikpLAogIyMgYmFyZSBuYW1lcyB3ZXJlIGFjY2VwdGVkIHNpbGVudGx5IGluIFIgPD0gNC42LngKIAogCisjIyBzZXRUaW1lTGltaXQoKSB3aXRoIHRoZSBsaW1pdCByZWFjaGVkIHdoaWxlIHRoZSBKSVQgY29tcGlsZXMgYSBjbG9zdXJlIC0tIFBSIzE5Mzg0CitmIDwtIGV2YWwocGFyc2UodGV4dCA9IGMoImZ1bmN0aW9uKHgpIHsiLCBzcHJpbnRmKCJ4IDwtIHggKyAlZCIsIDE6NDAwMCksICJ4IH0iKSwKKyAgICAgICAgICAgICAgICBrZWVwLnNvdXJjZSA9IEZBTFNFKSkKK29KSVQgPC0gY29tcGlsZXI6OmVuYWJsZUpJVCgzKQorRSA8LSB0cnlDaWQoeworICAgIHNldFRpbWVMaW1pdChlbGFwc2VkID0gMC4xLCB0cmFuc2llbnQgPSBUUlVFKQorICAgIGYoMSkKKyAgICB0MCA8LSBwcm9jLnRpbWUoKVtbM0xdXQorICAgIHdoaWxlKHByb2MudGltZSgpW1szTF1dIC0gdDAgPCAyKSBOVUxMCit9KQorY29tcGlsZXI6OmVuYWJsZUpJVChvSklUKQorc3RvcGlmbm90KGluaGVyaXRzKEUsICJlcnJvciIpLAorICAgICAgICAgIGlkZW50aWNhbChjb25kaXRpb25NZXNzYWdlKEUpLAorICAgICAgICAgICAgICAgICAgICBnZXR0ZXh0KCJyZWFjaGVkIGVsYXBzZWQgdGltZSBsaW1pdCIsIGRvbWFpbj0iUiIpKSkKKyMjIG5vIGVycm9yLCBhbmQgdGhlIGxpbWl0IHdhcyBkcm9wcGVkLCBpbiBSIDw9IDQuNi54CisKKwogCiAjIyBrZWVwIGF0IGVuZAogcmJpbmQobGFzdCA9ICBwcm9jLnRpbWUoKSAtIC5wdCwK"
+        },
+        {
+          "is_patch": false,
+          "flags": [],
+          "content_type": "text/plain",
+          "is_obsolete": false,
+          "creator": "kevinushey",
+          "data": "IyMgQSB0aW1lIGxpbWl0IHJlYWNoZWQgd2hpbGUgdGhlIEpJVCBjb21waWxlcyBhIGNsb3N1cmUgaXMgZGlzY2FyZGVkOgojIyBubyBlcnJvciBpcyBzaWduYWxsZWQgYW5kIHRoZSBsaW1pdCBpcyBjbGVhcmVkLgoKIyMgYSBjbG9zdXJlIHRoYXQgdGFrZXMgdGhlIEpJVCB3ZWxsIG92ZXIgMC4xIHNlY29uZHMgdG8gY29tcGlsZQpmIDwtIGV2YWwocGFyc2UodGV4dCA9IGMoImZ1bmN0aW9uKHgpIHsiLCBzcHJpbnRmKCJ4IDwtIHggKyAlZCIsIDE6NDAwMCksICJ4IH0iKSwKICAgICAgICAgICAgICAgIGtlZXAuc291cmNlID0gRkFMU0UpKQoKdDAgPC0gcHJvYy50aW1lKClbWzNMXV0KcmVzIDwtIHRyeUNhdGNoKHsKICAgIHNldFRpbWVMaW1pdChlbGFwc2VkID0gMC4xLCB0cmFuc2llbnQgPSBUUlVFKQogICAgZigxKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBmaXJzdCBjYWxsOiBjb21waWxlZCBieSB0aGUgSklUCiAgICB3aGlsZShwcm9jLnRpbWUoKVtbM0xdXSAtIHQwIDwgMikgTlVMTCAjIHR3byBzZWNvbmRzIG9mIGludGVycnVwdGlibGUgd29yawogICAgIm5vIGVycm9yIgp9LCBlcnJvciA9IGNvbmRpdGlvbk1lc3NhZ2UpCgpjYXQoInJlc3VsdDogIiwgcmVzLCAiXG4iLCBzZXAgPSAiIikKY2F0KCJlbGFwc2VkOiIsIHJvdW5kKHByb2MudGltZSgpW1szTF1dIC0gdDAsIDIpLCAic2Vjb25kc1xuIikKIyMgUiA0LjYuMSBhbmQgUi1kZXZlbCByOTEwMDU6CiMjICAgcmVzdWx0OiBubyBlcnJvcgojIyAgIGVsYXBzZWQ6IDIgc2Vjb25kcwojIyBleHBlY3RlZCwgYW5kIHdpdGggY29tcGlsZXI6OmVuYWJsZUpJVCgwKToKIyMgICByZXN1bHQ6IHJlYWNoZWQgZWxhcHNlZCB0aW1lIGxpbWl0CiMjICAgZWxhcHNlZDogYWJvdXQgMC4yIHNlY29uZHMKc3RvcGlmbm90KGlkZW50aWNhbChyZXMsIGdldHRleHQoInJlYWNoZWQgZWxhcHNlZCB0aW1lIGxpbWl0IiwgZG9tYWluID0gIlIiKSkpCg==",
+          "is_private": false,
+          "id": 4208,
+          "last_change_time": "2026-11-30T05:37:20Z",
+          "size": 976,
+          "file_name": "jit-time-limit-repro.R",
+          "bug_id": 19384,
+          "creation_time": "2026-11-30T05:37:20Z",
+          "summary": "reproducible example"
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-11-30 05:37:20"
+}
