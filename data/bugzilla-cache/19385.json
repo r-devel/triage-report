@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "resolution": "",
+        "creator_detail": {
+          "name": "kevinushey",
+          "id": 1044,
+          "real_name": "Kevin Ushey"
+        },
+        "status": "NEW",
+        "alias": [],
+        "is_creator_accessible": true,
+        "creator": "kevinushey",
+        "flags": [],
+        "platform": "All",
+        "op_sys": "All",
+        "is_confirmed": true,
+        "last_change_time": "2026-11-30T06:52:12Z",
+        "cc_detail": [],
+        "target_milestone": "---",
+        "see_also": [],
+        "is_cc_accessible": true,
+        "groups": [],
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "summary": "Interrupt during JIT compilation leaves the JIT off for the rest of the session",
+        "url": "",
+        "blocks": [],
+        "depends_on": [],
+        "keywords": [],
+        "is_open": true,
+        "classification": "Unclassified",
+        "component": "Low-level",
+        "assigned_to": "R-core",
+        "qa_contact": "",
+        "cc": [],
+        "dupe_of": {},
+        "severity": "normal",
+        "id": 19385,
+        "deadline": {},
+        "version": "R-devel (trunk)",
+        "creation_time": "2026-11-30T06:51:34Z",
+        "whiteboard": "",
+        "product": "R",
+        "priority": "P3"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "comments": {},
+    "bugs": {
+      "19385": {
+        "comments": [
+          {
+            "attachment_id": {},
+            "tags": [],
+            "id": 104586,
+            "time": "2026-11-30T06:51:34Z",
+            "is_private": false,
+            "creation_time": "2026-11-30T06:51:34Z",
+            "creator": "kevinushey",
+            "bug_id": 19385,
+            "text": "## Summary\n\nAn interrupt that arrives while the JIT is compiling a closure or a loop leaves the JIT switched off for the rest of the session: `compiler::enableJIT(-1)` then gives 0, and closures are no longer compiled. Fixes a reproducible bug: results do not change, but later code silently runs uncompiled.\n\n## Details\n\n`R_execClosure()` and `R_compileAndExecute()` in `src/main/eval.c` set `R_jit_enabled` to 0 around the JIT's call to the compiler and restore it afterwards, so a non-local exit from that call skips the restore. Seen in R 4.6.1 and R-devel r91005.\n\nReproducible example: attached as `jit-compile-interrupt-repro.R` (Unix only, as it sends itself a SIGINT); it reports JIT level 0 after the interrupt, expected 3.\n\nProposed patch: attached as `jit-compile-nonlocal-exit.diff`; it applies on top of the patch in bug 19384, whose `evalCompilerCall()` it changes. That function now switches the JIT off itself and restores it through `R_ExecWithCleanup()`. It includes a regression test that needs no signal, and `make check` passes.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/559, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while investigating bug 19384.",
+            "count": 0,
+            "is_markdown": true
+          },
+          {
+            "tags": [],
+            "id": 104587,
+            "is_private": false,
+            "creation_time": "2026-11-30T06:52:11Z",
+            "bug_id": 19385,
+            "text": "Created attachment 4209\nProposed patch against r91005, applies on top of the patch in bug 19384 (attachment 4207)",
+            "count": 1,
+            "attachment_id": 4209,
+            "time": "2026-11-30T06:52:11Z",
+            "creator": "kevinushey",
+            "is_markdown": false
+          },
+          {
+            "creator": "kevinushey",
+            "creation_time": "2026-11-30T06:52:12Z",
+            "text": "Created attachment 4210\nReproducible example (Unix only: sends itself a SIGINT)",
+            "bug_id": 19385,
+            "count": 2,
+            "is_markdown": false,
+            "attachment_id": 4210,
+            "tags": [],
+            "time": "2026-11-30T06:52:12Z",
+            "id": 104588,
+            "is_private": false
+          }
+        ]
+      }
+    }
+  },
+  "attachments": {
+    "bugs": {
+      "19385": [
+        {
+          "is_patch": true,
+          "is_obsolete": false,
+          "flags": [],
+          "content_type": "text/plain",
+          "data": "SW5kZXg6IHNyYy9tYWluL2V2YWwuYwo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbWFpbi9ldmFsLmMJKHJldmlzaW9uIDkxMDA1KQorKysgc3JjL21haW4vZXZhbC5jCSh3b3JraW5nIGNvcHkpCkBAIC0xODE3LDE2ICsxODE3LDM2IEBAIHN0YXRpYyBSX0lOTElORSBSYm9vbGVhbiBqaXRfc3JjcmVmX21hdGNoKFNFWFAgY21wc3JjcmVmLCBTRVhQIHNyY3JlZikKICAgICByZXR1cm4gUl9jb21wdXRlX2lkZW50aWNhbChjbXBzcmNyZWYsIHNyY3JlZiwgMCk7CiB9CiAKLS8qIGNvbXBpbGVyOjo6dHJ5Q21wZnVuIGFuZCBjb21waWxlcjo6OnRyeUNvbXBpbGUgY2F0Y2ggZXJyb3JzLCBzbyB0aGUKLSAgIGVycm9yIGZvciBhIHRpbWUgbGltaXQgcmVhY2hlZCB3aGlsZSBjb21waWxpbmcgZW5kcyB0aGVyZSwgd2l0aCB0aGUKLSAgIGxpbWl0cyBhbHJlYWR5IGNsZWFyZWQgYnkgUl9DaGVja1RpbWVMaW1pdHMuIFB1dHRpbmcgdGhlIGxpbWl0cyBiYWNrCi0gICBoYXMgdGhlIGVycm9yIHNpZ25hbGVkIGFnYWluIGF0IHRoZSBuZXh0IGNoZWNrLiAqLworc3RhdGljIFNFWFAgZXZhbEluQmFzZUVudih2b2lkICpjYWxsKQoreworICAgIHJldHVybiBldmFsKChTRVhQKSBjYWxsLCBSX0Jhc2VFbnYpOworfQorCitzdGF0aWMgdm9pZCByZXN0b3JlSklURW5hYmxlZCh2b2lkICplbmFibGVkKQoreworICAgIFJfaml0X2VuYWJsZWQgPSAqKGludCAqKSBlbmFibGVkOworfQorCisvKiBFdmFsdWF0ZSBhIGNhbGwgdG8gY29tcGlsZXI6Ojp0cnlDbXBmdW4gb3IgY29tcGlsZXI6Ojp0cnlDb21waWxlLgorCisgICBUaGUgSklUIGlzIG9mZiBkdXJpbmcgdGhlIGNhbGwuIEl0IGlzIHJlc3RvcmVkIGZyb20gYSBjb250ZXh0LCBhcworICAgdGhlIGNhbGwgbWF5IGJlIGxlZnQgYnkgYSBub24tbG9jYWwgZXhpdCwgZS5nLiBmb3IgYW4gaW50ZXJydXB0LgorCisgICBUaGUgdHdvIGZ1bmN0aW9ucyBjYXRjaCBlcnJvcnMsIHNvIHRoZSBlcnJvciBmb3IgYSB0aW1lIGxpbWl0CisgICByZWFjaGVkIHdoaWxlIGNvbXBpbGluZyBlbmRzIHRoZXJlLCB3aXRoIHRoZSBsaW1pdHMgYWxyZWFkeSBjbGVhcmVkCisgICBieSBSX0NoZWNrVGltZUxpbWl0cy4gUHV0dGluZyB0aGUgbGltaXRzIGJhY2sgaGFzIHRoZSBlcnJvciBzaWduYWxlZAorICAgYWdhaW4gYXQgdGhlIG5leHQgY2hlY2suICovCiBzdGF0aWMgU0VYUCBldmFsQ29tcGlsZXJDYWxsKFNFWFAgY2FsbCkKIHsKICAgICBkb3VibGUgY3B1ID0gY3B1TGltaXQsIGNwdTIgPSBjcHVMaW1pdDI7CiAgICAgZG91YmxlIGVsYXBzZWQgPSBlbGFwc2VkTGltaXQsIGVsYXBzZWQyID0gZWxhcHNlZExpbWl0MjsKKyAgICBpbnQgZW5hYmxlZCA9IFJfaml0X2VuYWJsZWQ7CiAKLSAgICBTRVhQIHZhbCA9IGV2YWwoY2FsbCwgUl9CYXNlRW52KTsKKyAgICBSX2ppdF9lbmFibGVkID0gMDsKKyAgICBTRVhQIHZhbCA9IFJfRXhlY1dpdGhDbGVhbnVwKGV2YWxJbkJhc2VFbnYsCisJCQkJIGNhbGwsCisJCQkJIHJlc3RvcmVKSVRFbmFibGVkLAorCQkJCSAmZW5hYmxlZCk7CiAKICAgICBjcHVMaW1pdCA9IGNwdTsKICAgICBjcHVMaW1pdDIgPSBjcHUyOwpAQCAtMTk0NCwxNSArMTk2NCwxMiBAQCBzdGF0aWMgU0VYUCBSX2NvbXBpbGVFeHByKFNFWFAgZXhwciwgU0VYUCByaG8pCiAKIHN0YXRpYyBSYm9vbGVhbiBSX2NvbXBpbGVBbmRFeGVjdXRlKFNFWFAgY2FsbCwgU0VYUCByaG8pCiB7Ci0gICAgaW50IG9sZF9lbmFibGVkID0gUl9qaXRfZW5hYmxlZDsKICAgICBTRVhQIGNvZGU7CiAgICAgUmJvb2xlYW4gYW5zID0gRkFMU0U7CiAKLSAgICBSX2ppdF9lbmFibGVkID0gMDsKICAgICBQUk9URUNUKGNhbGwpOwogICAgIFBST1RFQ1QocmhvKTsKICAgICBQUk9URUNUKGNvZGUgPSBSX2NvbXBpbGVFeHByKGNhbGwsIHJobykpOwotICAgIFJfaml0X2VuYWJsZWQgPSBvbGRfZW5hYmxlZDsKIAogICAgIGlmIChUWVBFT0YoY29kZSkgPT0gQkNPREVTWFApIHsKIAliY0V2YWwoY29kZSwgcmhvKTsKQEAgLTIzNzIsMTEgKzIzODksOCBAQCBzdGF0aWMgUl9JTkxJTkUgU0VYUCBSX2V4ZWNDbG9zdXJlKFNFWFAgY2FsbCwgU0VYUCBuZXdyaG8sIFNFWFAgc3lzcGFyZW50LAogCiAgICAgYm9keSA9IEJPRFkob3ApOwogICAgIGlmIChSX0NoZWNrSklUKG9wKSkgewotCWludCBvbGRfZW5hYmxlZCA9IFJfaml0X2VuYWJsZWQ7Ci0JUl9qaXRfZW5hYmxlZCA9IDA7CiAJUl9jbXBmdW4ob3ApOwogCWJvZHkgPSBCT0RZKG9wKTsKLQlSX2ppdF9lbmFibGVkID0gb2xkX2VuYWJsZWQ7CiAgICAgfQogCiAgICAgLyogR2V0IHRoZSBzcmNyZWYgcmVjb3JkIGZyb20gdGhlIGNsb3N1cmUgb2JqZWN0LiBUaGUgb2xkIHNyY3JlZiB3YXMKSW5kZXg6IHRlc3RzL3JlZy10ZXN0cy0xZS5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHRlc3RzL3JlZy10ZXN0cy0xZS5SCShyZXZpc2lvbiA5MTAwNSkKKysrIHRlc3RzL3JlZy10ZXN0cy0xZS5SCSh3b3JraW5nIGNvcHkpCkBAIC00NjY4LDYgKzQ2NjgsMjQgQEAgc3RvcGlmbm90KGluaGVyaXRzKEUsICJlcnJvciIpLAogIyMgbm8gZXJyb3IsIGFuZCB0aGUgbGltaXQgd2FzIGRyb3BwZWQsIGluIFIgPD0gNC42LngKIAogCisjIyBKSVQgbGV2ZWwgYWZ0ZXIgdGhlIEpJVCdzIGNhbGwgdG8gdGhlIGNvbXBpbGVyIGlzIGxlZnQgYnkgYSBub24tbG9jYWwgZXhpdCAtLSBQUiMxOTM4NQorbGVuZ3RoLmppdEV4aXQgPC0gZnVuY3Rpb24oeCkgeyAjIGNhbGxlZCB3aGVuIHRoZSBjb21waWxlciBmb2xkcyBjb25zdGFudHMKKyAgICBzaWduYWxDb25kaXRpb24oc3RydWN0dXJlKGNsYXNzID0gYygiaml0RXhpdCIsICJjb25kaXRpb24iKSwKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGxpc3QobWVzc2FnZSA9ICIiLCBjYWxsID0gTlVMTCkpKQorICAgIDFMCit9CitmIDwtIGV2YWwoYnF1b3RlKGZ1bmN0aW9uKCkgeworICAgIC4oc3RydWN0dXJlKDAsIGNsYXNzID0gImppdEV4aXQiKSkKKyAgICBmb3IoaSBpbiAxOjEwKSBOVUxMCit9KSkKK29KSVQgPC0gY29tcGlsZXI6OmVuYWJsZUpJVCgzKQorciA8LSB0cnlDYXRjaChmKCksIGppdEV4aXQgPSBmdW5jdGlvbihlKSAiZXhpdCIpCitzdG9waWZub3QoaWRlbnRpY2FsKHIsICJleGl0IiksCisgICAgICAgICAgaWRlbnRpY2FsKGNvbXBpbGVyOjplbmFibGVKSVQob0pJVCksIDNMKSkKK3JtKGxlbmd0aC5qaXRFeGl0KQorIyMgdGhlIEpJVCBzdGF5ZWQgb2ZmLCBhcyBhZnRlciBhbiBpbnRlcnJ1cHQgd2hpbGUgaXQgY29tcGlsZXMsIGluIFIgPD0gNC42LngKKworCiAKICMjIGtlZXAgYXQgZW5kCiByYmluZChsYXN0ID0gIHByb2MudGltZSgpIC0gLnB0LAo=",
+          "creator": "kevinushey",
+          "id": 4209,
+          "is_private": false,
+          "size": 3428,
+          "last_change_time": "2026-11-30T06:52:11Z",
+          "bug_id": 19385,
+          "file_name": "jit-compile-nonlocal-exit.diff",
+          "summary": "Proposed patch against r91005, applies on top of the patch in bug 19384 (attachment 4207)",
+          "creation_time": "2026-11-30T06:52:11Z"
+        },
+        {
+          "content_type": "text/plain",
+          "flags": [],
+          "is_obsolete": false,
+          "creator": "kevinushey",
+          "data": "IyMgQW4gaW50ZXJydXB0IHdoaWxlIHRoZSBKSVQgY29tcGlsZXMgYSBjbG9zdXJlIGxlYXZlcyB0aGUgSklUIHN3aXRjaGVkCiMjIG9mZiBmb3IgdGhlIHJlc3Qgb2YgdGhlIHNlc3Npb24uICBVbml4IG9ubHk6IHRoZSBpbnRlcnJ1cHQgaXMgYSBTSUdJTlQKIyMgc2VudCBieSBhIGJhY2tncm91bmQgc2hlbGw7IGF0IHRoZSBjb25zb2xlLCBwcmVzcyBDdHJsLUMgKEVzYyBpbiBhIEdVSSkKIyMgZHVyaW5nIHRoZSBmaXJzdCBjYWxsIG9mIGYoKSBpbnN0ZWFkLgoKIyMgYSBjbG9zdXJlIHRoYXQgdGFrZXMgdGhlIEpJVCBzZXZlcmFsIHNlY29uZHMgdG8gY29tcGlsZQpmIDwtIGV2YWwocGFyc2UodGV4dCA9IGMoImZ1bmN0aW9uKHgpIHsiLCBzcHJpbnRmKCJ4IDwtIHggKyAlZCIsIDE6ODAwMCksICJ4IH0iKSwKICAgICAgICAgICAgICAgIGtlZXAuc291cmNlID0gRkFMU0UpKQoKY2F0KCJKSVQgbGV2ZWwgYmVmb3JlOiIsIGNvbXBpbGVyOjplbmFibGVKSVQoLTEpLCAiXG4iKQpzeXN0ZW0oc3ByaW50ZigiKHNsZWVwIDE7IGtpbGwgLUlOVCAlZCkgJiIsIFN5cy5nZXRwaWQoKSkpCnJlcyA8LSB0cnlDYXRjaCh7IGYoMSk7ICJubyBpbnRlcnJ1cHQiIH0sIGludGVycnVwdCA9IGZ1bmN0aW9uKGUpICJpbnRlcnJ1cHRlZCIpCmNhdCgiZmlyc3QgY2FsbDoiLCByZXMsICJcbiIpCmNhdCgiSklUIGxldmVsIGFmdGVyOiAiLCBjb21waWxlcjo6ZW5hYmxlSklUKC0xKSwgIlxuIikKCiMjIGNsb3N1cmVzIGFyZSBubyBsb25nZXIgY29tcGlsZWQKZyA8LSBmdW5jdGlvbihuKSB7IHMgPC0gMDsgZm9yKGkgaW4gc2VxX2xlbihuKSkgcyA8LSBzICsgaTsgcyB9CmcoMTApOyBnKDEwKQpjYXQoImcgY29tcGlsZWQ6IiwgdHlwZW9mKC5JbnRlcm5hbChib2R5Q29kZShnKSkpID09ICJieXRlY29kZSIsICJcbiIpCiMjIFIgNC42LjEgYW5kIFItZGV2ZWwgcjkxMDA1OgojIyAgIEpJVCBsZXZlbCBhZnRlcjogIDAKIyMgICBnIGNvbXBpbGVkOiBGQUxTRQojIyBleHBlY3RlZDoKIyMgICBKSVQgbGV2ZWwgYWZ0ZXI6ICAzCiMjICAgZyBjb21waWxlZDogVFJVRQpzdG9waWZub3QoaWRlbnRpY2FsKHJlcywgImludGVycnVwdGVkIiksIGNvbXBpbGVyOjplbmFibGVKSVQoLTEpID09IDNMKQo=",
+          "is_patch": false,
+          "file_name": "jit-compile-interrupt-repro.R",
+          "bug_id": 19385,
+          "creation_time": "2026-11-30T06:52:12Z",
+          "summary": "Reproducible example (Unix only: sends itself a SIGINT)",
+          "is_private": false,
+          "id": 4210,
+          "last_change_time": "2026-11-30T06:52:12Z",
+          "size": 1121
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-11-30 06:52:12"
+}

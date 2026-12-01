@@ -7,7 +7,7 @@ _Automatically generated from the R Bugzilla dump updated 2026-11-30._
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 6 | 0 |
-| Additional team patches | 21 | 11 |
+| Additional team patches | 23 | 12 |
 
 ## Triaged bugs
 
@@ -81,9 +81,9 @@ These Triage Team patches should be looked at next.
 
 * [Bug 19277](https://bugs.r-project.org/show_bug.cgi?id=19277) — sample() without replacement draws zero-weight and least likely items with wrong probabilities (major patch, 2026-11-02)
 
-#### Language
+#### I/O
 
-* [Bug 19331](https://bugs.r-project.org/show_bug.cgi?id=19331) — sync with upstream TRE + apply R patches (major patch, 2026-11-27, in CC: hornik, meyer)
+* [Bug 19390](https://bugs.r-project.org/show_bug.cgi?id=19390) — makePSOCKcluster() stalls when its port is in use at 127.0.0.1 on macOS and Windows; proposed serverSocket(port, host =) (minor patch, 2026-11-30)
 
 #### Low-level
 
@@ -98,6 +98,8 @@ These Triage Team patches should be looked at next.
 * [Bug 19367](https://bugs.r-project.org/show_bug.cgi?id=19367) — Avoid an out-of-bounds write in x[names] <- value past INT_MAX (minor patch, 2026-11-26)
 * [Bug 19378](https://bugs.r-project.org/show_bug.cgi?id=19378) — Byte-compiled code gives a wrong result when evaluating a later operand rebinds a variable read by an earlier one (input requested, 2026-11-29)
 * [Bug 19384](https://bugs.r-project.org/show_bug.cgi?id=19384) — setTimeLimit() limit reached during JIT compilation is discarded (minor patch, 2026-11-30)
+* [Bug 19385](https://bugs.r-project.org/show_bug.cgi?id=19385) — Interrupt during JIT compilation leaves the JIT off for the rest of the session (minor patch, 2026-11-30)
+* [Bug 19389](https://bugs.r-project.org/show_bug.cgi?id=19389) — Time limit reached during Sys.sleep() is not noticed on Unix-alikes (minor patch, 2026-11-30)
 
 #### S4methods
 
@@ -183,7 +185,6 @@ These patches have not yet been prioritised.
 * [Bug 19083](https://bugs.r-project.org/show_bug.cgi?id=19083) — setGeneric("f", \(x) { standardGeneric("x") }) makes generic with class 'nonstandardGenericFunction' (major patch, 2026-06-22, in CC: maechler)
 * [Bug 19237](https://bugs.r-project.org/show_bug.cgi?id=19237) — .updateMethodsInTable for group generics inefficiently over-checks signatures (up and down groups) (minor patch, 2026-10-21)
 * [Bug 19239](https://bugs.r-project.org/show_bug.cgi?id=19239) — Add fast paths for quadratic loop in .resetInheritedMethods (minor patch, 2026-10-21)
-* [Bug 19246](https://bugs.r-project.org/show_bug.cgi?id=19246) — typo in .recacheSubclasses -- wrong inheritance is checked in class unions (major patch, 2026-10-24)
 * [Bug 19248](https://bugs.r-project.org/show_bug.cgi?id=19248) — getClassDef(where=<character>) stopped working (minor patch, 2026-10-26)
 * [Bug 19249](https://bugs.r-project.org/show_bug.cgi?id=19249) — Use getClassDef itself to avoid implicitly calling it twice isClass (minor patch, 2026-10-26)
 

@@ -1,0 +1,171 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "severity": "normal",
+        "dupe_of": {},
+        "id": 19389,
+        "deadline": {},
+        "cc": [],
+        "qa_contact": "",
+        "priority": "P3",
+        "product": "R",
+        "whiteboard": "",
+        "version": "R-devel (trunk)",
+        "creation_time": "2026-11-30T18:24:12Z",
+        "component": "Low-level",
+        "depends_on": [],
+        "keywords": [],
+        "is_open": true,
+        "classification": "Unclassified",
+        "assigned_to": "R-core",
+        "see_also": [],
+        "target_milestone": "---",
+        "last_change_time": "2026-11-30T18:24:39Z",
+        "cc_detail": [],
+        "blocks": [],
+        "url": "",
+        "summary": "Time limit reached during Sys.sleep() is not noticed on Unix-alikes",
+        "is_cc_accessible": true,
+        "assigned_to_detail": {
+          "id": 16,
+          "name": "R-core",
+          "real_name": "R-core"
+        },
+        "groups": [],
+        "status": "NEW",
+        "creator_detail": {
+          "name": "kevinushey",
+          "id": 1044,
+          "real_name": "Kevin Ushey"
+        },
+        "resolution": "",
+        "op_sys": "All",
+        "is_confirmed": true,
+        "flags": [],
+        "platform": "All",
+        "is_creator_accessible": true,
+        "creator": "kevinushey",
+        "alias": []
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "19389": {
+        "comments": [
+          {
+            "text": "## Summary\n\nOn a Unix-alike, a time limit reached during `Sys.sleep()` is not noticed: after `setTimeLimit(elapsed = 0.5)`, `Sys.sleep(3)` sleeps for 3 s and signals no error. `?setTimeLimit` says that limits are checked during `Sys.sleep()`. Fixes a reproducible bug, in the code or in the help page.\n\n## Details\n\n`Rsleep()` in `src/unix/sys-std.c` waits for the whole interval unless R is polling for events (as once tcltk has been loaded). That leaves one check, after the sleep, which `R_CheckTimeLimits()` usually skips since r81307. Seen in R 4.6.1 and R-devel r91009 on macOS; Windows is not affected. Socket waits and `mccollect()` behave the same way and are left alone here.\n\nReproducible example: attached as `sys-sleep-time-limit-repro.R`; it prints \"no error, after 3.00 s\", expected \"reached elapsed time limit\" after about 0.5 s.\n\nProposed patches, as alternatives:\n\n- `sys-sleep-time-limit.diff`: `Rsleep()` polls every 10 ms while a time limit is set. It includes a regression test, and `make check` passes.\n- `sys-sleep-time-limit-doc.diff`: the help page says when limits are checked during a sleep.\n\nThey are also submitted as https://github.com/r-devel/r-svn/pull/560 and https://github.com/r-devel/r-svn/pull/561, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while investigating bug 19384.",
+            "bug_id": 19389,
+            "is_markdown": true,
+            "count": 0,
+            "creator": "kevinushey",
+            "creation_time": "2026-11-30T18:24:12Z",
+            "time": "2026-11-30T18:24:12Z",
+            "id": 104609,
+            "is_private": false,
+            "attachment_id": {},
+            "tags": []
+          },
+          {
+            "creator": "kevinushey",
+            "creation_time": "2026-11-30T18:24:38Z",
+            "is_markdown": false,
+            "count": 1,
+            "text": "Created attachment 4217\nProposed patch against r91009: Rsleep() polls while a time limit is set",
+            "bug_id": 19389,
+            "attachment_id": 4217,
+            "tags": [],
+            "is_private": false,
+            "time": "2026-11-30T18:24:38Z",
+            "id": 104610
+          },
+          {
+            "creation_time": "2026-11-30T18:24:39Z",
+            "bug_id": 19389,
+            "text": "Created attachment 4218\nAlternative patch against r91009: documentation only",
+            "count": 2,
+            "tags": [],
+            "id": 104611,
+            "is_private": false,
+            "creator": "kevinushey",
+            "is_markdown": false,
+            "attachment_id": 4218,
+            "time": "2026-11-30T18:24:39Z"
+          },
+          {
+            "is_private": false,
+            "id": 104612,
+            "tags": [],
+            "count": 3,
+            "bug_id": 19389,
+            "text": "Created attachment 4219\nReproducible example",
+            "creation_time": "2026-11-30T18:24:39Z",
+            "time": "2026-11-30T18:24:39Z",
+            "attachment_id": 4219,
+            "is_markdown": false,
+            "creator": "kevinushey"
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19389": [
+        {
+          "last_change_time": "2026-11-30T18:24:38Z",
+          "size": 1594,
+          "is_private": false,
+          "id": 4217,
+          "creation_time": "2026-11-30T18:24:38Z",
+          "summary": "Proposed patch against r91009: Rsleep() polls while a time limit is set",
+          "file_name": "sys-sleep-time-limit.diff",
+          "bug_id": 19389,
+          "is_patch": true,
+          "creator": "kevinushey",
+          "data": "SW5kZXg6IHNyYy91bml4L3N5cy1zdGQuYwo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvdW5peC9zeXMtc3RkLmMJKHJldmlzaW9uIDkxMDA5KQorKysgc3JjL3VuaXgvc3lzLXN0ZC5jCSh3b3JraW5nIGNvcHkpCkBAIC0xNDg4LDYgKzE0ODgsMTEgQEAgdm9pZCBSc2xlZXAoZG91YmxlIHRpbWVpbnQpCiAJaWYgKFJfd2FpdF91c2VjID4gMCkgd3QgPSBSX3dhaXRfdXNlYzsKIAlpZiAoUmdfd2FpdF91c2VjID4gMCAmJiAod3QgPCAwIHx8IHd0ID4gUmdfd2FpdF91c2VjKSkKIAkgICAgd3QgPSBSZ193YWl0X3VzZWM7CisJLyogUG9sbCB3aGlsZSBhIHRpbWUgbGltaXQgaXMgc2V0LCBzbyB0aGF0IGl0IGlzIG5vdGljZWQgd2hlbiBpdCBpcworCSAgIHJlYWNoZWQuIFRoZSBpbnRlcnZhbCBpcyBzaG9ydCBhcyBSX0NoZWNrVGltZUxpbWl0cyBsb29rcyBhdCB0aGUKKwkgICB0aW1lIGluIG9ubHkgc29tZSBvZiBpdHMgY2FsbHMuICovCisJaWYgKHd0IDwgMCAmJiAoY3B1TGltaXQgPiAwLjAgfHwgZWxhcHNlZExpbWl0ID4gMC4wKSkKKwkgICAgd3QgPSAxMDAwMDsKIAlpbnQgVGltZW91dCA9IChpbnQpICh3dCA+IDAgPyBSX01JTih0bSwgd3QpIDogdG0pOwogCXdoYXQgPSBSX2NoZWNrQWN0aXZpdHkoVGltZW91dCwgMSk7CiAJLyogRm9yIHBvbGxpbmcsIGVsYXBzZWQgdGltZSBsaW1pdCAuLi4gKi8KSW5kZXg6IHRlc3RzL3JlZy10ZXN0cy0xZS5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHRlc3RzL3JlZy10ZXN0cy0xZS5SCShyZXZpc2lvbiA5MTAwOSkKKysrIHRlc3RzL3JlZy10ZXN0cy0xZS5SCSh3b3JraW5nIGNvcHkpCkBAIC00NjUxLDYgKzQ2NTEsMTUgQEAgc3RvcGlmbm90KGlkZW50aWNhbCh1bm5hbWUobW9kZWwuZXh0cmFjdChtZiwgIndlaWdodHMiKSksIG1vZGVsLndlaWdodHMobWYpKSwKICMjIGJhcmUgbmFtZXMgd2VyZSBhY2NlcHRlZCBzaWxlbnRseSBpbiBSIDw9IDQuNi54CiAKIAorIyMgc2V0VGltZUxpbWl0KCkgd2l0aCB0aGUgbGltaXQgcmVhY2hlZCBkdXJpbmcgU3lzLnNsZWVwKCkgLS0gUFIjMTkzODkKKyMjIGluIGEgbmV3IFIgcHJvY2VzczogdGhpcyBvbmUgcG9sbHMgZm9yIGV2ZW50cywgYXMgdGNsdGsgd2FzIGxvYWRlZCBhYm92ZQorY29kZSA8LSAiY2F0KHRyeUNhdGNoKHsgc2V0VGltZUxpbWl0KGVsYXBzZWQgPSAwLjIpOyBTeXMuc2xlZXAoMik7IDAgfSwgZXJyb3IgPSBmdW5jdGlvbihlKSAxKSkiCitvdXQgPC0gc3lzdGVtMihmaWxlLnBhdGgoUi5ob21lKCJiaW4iKSwgIlJzY3JpcHQiKSwKKyAgICAgICAgICAgICAgIGMoIi0tdmFuaWxsYSIsICItZSIsIHNoUXVvdGUoY29kZSkpLCBzdGRvdXQgPSBUUlVFKQorc3RvcGlmbm90KGlkZW50aWNhbChvdXQsICIxIikpCisjIyBubyBlcnJvciwgYWZ0ZXIgdGhlIHdob2xlIHNsZWVwLCBvbiBhIFVuaXgtYWxpa2UgaW4gUiA8PSA0LjYueAorCisKIAogIyMga2VlcCBhdCBlbmQKIHJiaW5kKGxhc3QgPSAgcHJvYy50aW1lKCkgLSAucHQsCg==",
+          "flags": [],
+          "content_type": "text/plain",
+          "is_obsolete": false
+        },
+        {
+          "bug_id": 19389,
+          "file_name": "sys-sleep-time-limit-doc.diff",
+          "summary": "Alternative patch against r91009: documentation only",
+          "creation_time": "2026-11-30T18:24:39Z",
+          "id": 4218,
+          "is_private": false,
+          "size": 1094,
+          "last_change_time": "2026-11-30T18:24:39Z",
+          "is_obsolete": false,
+          "content_type": "text/plain",
+          "flags": [],
+          "data": "SW5kZXg6IHNyYy9saWJyYXJ5L2Jhc2UvbWFuL3NldFRpbWVMaW1pdC5SZAo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbGlicmFyeS9iYXNlL21hbi9zZXRUaW1lTGltaXQuUmQJKHJldmlzaW9uIDkxMDA5KQorKysgc3JjL2xpYnJhcnkvYmFzZS9tYW4vc2V0VGltZUxpbWl0LlJkCSh3b3JraW5nIGNvcHkpCkBAIC0zNiw5ICszNiwxNCBAQCBzZXRTZXNzaW9uVGltZUxpbWl0KGNwdSA9IEluZiwgZWxhcHNlZCA9IEluZikKICAgc3lzdGVtcyBtZWFzdXJlZC4KIAogICBUaW1lIGxpbWl0cyBhcmUgY2hlY2tlZCB3aGVuZXZlciBhIHVzZXIgaW50ZXJydXB0IGNvdWxkIG9jY3VyLgotICBUaGlzIHdpbGwgaGFwcGVuIGZyZXF1ZW50bHkgaW4gXFIgY29kZSBhbmQgZHVyaW5nIFxjb2Rle1xsaW5re1N5cy5zbGVlcH19LAotICBidXQgb25seSBhdCBwb2ludHMgaW4gY29tcGlsZWQgQyBhbmQgRm9ydHJhbiBjb2RlIGlkZW50aWZpZWQgYnkgdGhlCi0gIGNvZGUgYXV0aG9yLgorICBUaGlzIHdpbGwgaGFwcGVuIGZyZXF1ZW50bHkgaW4gXFIgY29kZSwgYnV0IG9ubHkgYXQgcG9pbnRzIGluIGNvbXBpbGVkCisgIEMgYW5kIEZvcnRyYW4gY29kZSBpZGVudGlmaWVkIGJ5IHRoZSBjb2RlIGF1dGhvci4KKworICBPbiBXaW5kb3dzIHRoZSBsaW1pdHMgYXJlIGNoZWNrZWQgYWJvdXQgZXZlcnkgaGFsZiBzZWNvbmQgZHVyaW5nCisgIFxjb2Rle1xsaW5re1N5cy5zbGVlcH19LiAgT24gYSBVbml4LWFsaWtlIHRoZXkgYXJlIGNoZWNrZWQgZHVyaW5nIHRoZQorICBzbGVlcCBvbmx5IHdoZW4gXFIgaXMgcG9sbGluZyBmb3IgZXZlbnRzIChmb3IgZXhhbXBsZSwgb25jZSBwYWNrYWdlCisgIFxwa2d7dGNsdGt9IGhhcyBiZWVuIGxvYWRlZCk6IG90aGVyd2lzZSBhIGxpbWl0IHJlYWNoZWQgZHVyaW5nIHRoZQorICBzbGVlcCBpcyBvbmx5IG5vdGljZWQgYWZ0ZXIgdGhlIHNsZWVwIGhhcyBlbmRlZC4KICNpZmRlZiB1bml4CiAKICAgXHNRdW90ZXtUb3RhbCBDUFUgdGltZX0gaW5jbHVkZXMgdGhhdCB1c2VkIGJ5IGNoaWxkIHByb2Nlc3NlcyB3aGVyZQo=",
+          "creator": "kevinushey",
+          "is_patch": true
+        },
+        {
+          "is_patch": false,
+          "creator": "kevinushey",
+          "data": "IyMgQSB0aW1lIGxpbWl0IHJlYWNoZWQgZHVyaW5nIFN5cy5zbGVlcCgpIGlzIG5vdCBub3RpY2VkLgojIwojIyBSdW4gd2l0aCBSc2NyaXB0LCBvciBpbiBSIGluIGEgdGVybWluYWwsIG9uIGEgVW5peC1hbGlrZSwgd2l0aCB0Y2x0ayBub3QKIyMgbG9hZGVkIGFuZCBubyBYMTEgZGV2aWNlIG9wZW4gKGVpdGhlciBvbmUgbWFrZXMgU3lzLnNsZWVwKCkgcG9sbCkuCgp0IDwtIHN5c3RlbS50aW1lKAogICAgciA8LSB0cnlDYXRjaCh7CiAgICAgICAgc2V0VGltZUxpbWl0KGVsYXBzZWQgPSAwLjUpCiAgICAgICAgU3lzLnNsZWVwKDMpCiAgICAgICAgIm5vIGVycm9yIgogICAgfSwgZXJyb3IgPSBjb25kaXRpb25NZXNzYWdlKQopW1siZWxhcHNlZCJdXQpzZXRUaW1lTGltaXQoKQoKY2F0KHNwcmludGYoIiVzLCBhZnRlciAlLjJmIHNcbiIsIHIsIHQpKQojIyBSIDQuNi4xOiAgIG5vIGVycm9yLCBhZnRlciAzLjAwIHMKIyMgZXhwZWN0ZWQ6ICByZWFjaGVkIGVsYXBzZWQgdGltZSBsaW1pdCwgYWZ0ZXIgYWJvdXQgMC41IHMKCnN0b3BpZm5vdCghaWRlbnRpY2FsKHIsICJubyBlcnJvciIpLCB0IDwgMikK",
+          "content_type": "text/plain",
+          "flags": [],
+          "is_obsolete": false,
+          "last_change_time": "2026-11-30T18:24:39Z",
+          "size": 570,
+          "is_private": false,
+          "id": 4219,
+          "creation_time": "2026-11-30T18:24:39Z",
+          "summary": "Reproducible example",
+          "file_name": "sys-sleep-time-limit-repro.R",
+          "bug_id": 19389
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-11-30 18:24:39"
+}
