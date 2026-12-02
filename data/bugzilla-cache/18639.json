@@ -3,134 +3,166 @@
     "faults": [],
     "bugs": [
       {
-        "product": "R",
-        "priority": "P5",
-        "creation_time": "2023-12-19T01:17:56Z",
-        "version": "R-devel (trunk)",
-        "whiteboard": "",
-        "id": 18639,
-        "deadline": {},
-        "severity": "normal",
-        "dupe_of": {},
-        "cc": [
-          "Kurt.Hornik",
-          "trevor.l.davis"
-        ],
-        "qa_contact": "",
-        "assigned_to": "R-core",
-        "classification": "Unclassified",
-        "keywords": [],
-        "depends_on": [],
-        "is_open": true,
-        "component": "Wishlist",
-        "url": "",
-        "blocks": [],
         "groups": [],
+        "is_creator_accessible": true,
+        "is_confirmed": false,
+        "priority": "P5",
+        "last_change_time": "2026-12-01T20:06:09Z",
+        "see_also": [],
+        "product": "R",
+        "platform": "All",
+        "id": 18639,
+        "op_sys": "All",
+        "flags": [],
+        "summary": "Export tools:::.split_dependencies",
+        "whiteboard": "",
         "assigned_to_detail": {
           "id": 16,
           "name": "R-core",
           "real_name": "R-core"
         },
+        "keywords": [],
+        "alias": [],
+        "severity": "normal",
+        "creator_detail": {
+          "name": "michaelchirico4",
+          "id": 3256,
+          "real_name": "Michael Chirico"
+        },
+        "dupe_of": {},
+        "cc": [
+          "jessealderliesten",
+          "Kurt.Hornik",
+          "trevor.l.davis"
+        ],
+        "depends_on": [],
+        "assigned_to": "R-core",
+        "is_open": true,
+        "component": "Wishlist",
+        "creator": "michaelchirico4",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "resolution": "",
+        "url": "",
+        "qa_contact": "",
         "is_cc_accessible": true,
-        "summary": "Export tools:::.split_dependencies",
-        "target_milestone": "---",
-        "see_also": [],
         "cc_detail": [
+          {
+            "real_name": "Jesse Alderliesten",
+            "name": "jessealderliesten",
+            "id": 3688
+          },
           {
             "id": 308,
             "name": "Kurt.Hornik",
             "real_name": "Kurt Hornik"
           },
           {
+            "real_name": "Trevor Davis",
             "name": "trevor.l.davis",
-            "id": 3587,
-            "real_name": "Trevor Davis"
+            "id": 3587
           }
         ],
-        "last_change_time": "2026-11-10T22:23:40Z",
-        "platform": "All",
-        "flags": [],
-        "op_sys": "All",
-        "is_confirmed": false,
-        "creator": "michaelchirico4",
-        "is_creator_accessible": true,
-        "alias": [],
+        "deadline": {},
+        "target_milestone": "---",
+        "classification": "Unclassified",
         "status": "UNCONFIRMED",
-        "resolution": "",
-        "creator_detail": {
-          "real_name": "Michael Chirico",
-          "id": 3256,
-          "name": "michaelchirico4"
-        }
+        "creation_time": "2023-12-19T01:17:56Z"
       }
     ]
   },
   "comments": {
-    "comments": {},
     "bugs": {
       "18639": {
         "comments": [
           {
-            "text": "Please export `tools:::.split_dependencies()`. It's important for any author trying to parse DESCRIPTION files correctly, which has any number of use cases for writing tooling. I've hand-written similar logic dozens of times in subtly incorrect ways, as have other authors. I very quickly find 100 examples in CRAN packages:\n\nhttps://github.com/search?q=org%3Acran+%2Fread%5B.%5Ddcf%5B%28%5D%2F+%2F%5B%27%22%5DDESCRIPTION%2F+%2Fstrsplit%5B%28%5D%2F&type=code\n\nThe function is very stable (I don't see any substantive change in 15 years). Is there any reason to keep it private? It seems like having a canonical mapping from plaintext-in-DESCRIPTION to a corresponding parsed data structure is a good tool to share.",
+            "time": "2023-12-19T01:17:56Z",
             "bug_id": 18639,
-            "count": 0,
+            "attachment_id": {},
             "is_markdown": true,
             "creator": "michaelchirico4",
+            "tags": [],
             "creation_time": "2023-12-19T01:17:56Z",
-            "time": "2023-12-19T01:17:56Z",
             "id": 100455,
             "is_private": false,
+            "text": "Please export `tools:::.split_dependencies()`. It's important for any author trying to parse DESCRIPTION files correctly, which has any number of use cases for writing tooling. I've hand-written similar logic dozens of times in subtly incorrect ways, as have other authors. I very quickly find 100 examples in CRAN packages:\n\nhttps://github.com/search?q=org%3Acran+%2Fread%5B.%5Ddcf%5B%28%5D%2F+%2F%5B%27%22%5DDESCRIPTION%2F+%2Fstrsplit%5B%28%5D%2F&type=code\n\nThe function is very stable (I don't see any substantive change in 15 years). Is there any reason to keep it private? It seems like having a canonical mapping from plaintext-in-DESCRIPTION to a corresponding parsed data structure is a good tool to share.",
+            "count": 0
+          },
+          {
+            "id": 104025,
+            "is_private": false,
+            "creation_time": "2026-10-30T17:27:38Z",
+            "count": 1,
+            "text": "If dependency _names_ is all we need, we _could_ fudge `package_dependencies` to work:\n\n```\ndb = cbind(Imports=\"utils (>= 4.6.0), data.table, dplyr (>= 1.0.0)\", Package=\"myPkg\")\ntools::package_dependencies(\"myPkg\", db=db, which=\"Imports\")\n# $myPkg\n# [1] \"utils\"      \"data.table\" \"dplyr\"\n```\n\nOf course, it's pretty unintuitive and drops information about version requirements.",
             "tags": [],
+            "time": "2026-10-30T17:27:38Z",
+            "bug_id": 18639,
+            "is_markdown": true,
+            "creator": "michaelchirico4",
             "attachment_id": {}
           },
           {
-            "tags": [],
-            "attachment_id": {},
-            "id": 104025,
-            "time": "2026-10-30T17:27:38Z",
-            "is_private": false,
-            "creation_time": "2026-10-30T17:27:38Z",
-            "creator": "michaelchirico4",
-            "bug_id": 18639,
-            "text": "If dependency _names_ is all we need, we _could_ fudge `package_dependencies` to work:\n\n```\ndb = cbind(Imports=\"utils (>= 4.6.0), data.table, dplyr (>= 1.0.0)\", Package=\"myPkg\")\ntools::package_dependencies(\"myPkg\", db=db, which=\"Imports\")\n# $myPkg\n# [1] \"utils\"      \"data.table\" \"dplyr\"\n```\n\nOf course, it's pretty unintuitive and drops information about version requirements.",
-            "is_markdown": true,
-            "count": 1
-          },
-          {
-            "count": 2,
-            "bug_id": 18639,
-            "text": "In general we can of course export more 'internal' functions from tools.\n\nHowever, I would prefer not exporting things with names starting with a\nperiod (see e.g. what I did for find_calls_in_package_code()), and right\nnow I am also not sure on which *tools.Rd page the new export would best\nfit. \n\nAre there other functions from tools which you (or others) would like to\nsee exported?",
-            "creation_time": "2026-11-10T16:58:38Z",
-            "is_private": false,
-            "id": 104154,
             "tags": [],
             "is_markdown": true,
             "creator": "Kurt.Hornik",
+            "attachment_id": {},
+            "bug_id": 18639,
             "time": "2026-11-10T16:58:38Z",
-            "attachment_id": {}
+            "count": 2,
+            "text": "In general we can of course export more 'internal' functions from tools.\n\nHowever, I would prefer not exporting things with names starting with a\nperiod (see e.g. what I did for find_calls_in_package_code()), and right\nnow I am also not sure on which *tools.Rd page the new export would best\nfit. \n\nAre there other functions from tools which you (or others) would like to\nsee exported?",
+            "id": 104154,
+            "is_private": false,
+            "creation_time": "2026-11-10T16:58:38Z"
           },
           {
             "id": 104161,
             "is_private": false,
-            "tags": [],
-            "text": "> Are there other functions from tools which you (or others) would like to\nsee exported?\n\nMy proof-of-concept patch in my wishlist proposal bug 18929 used the related `tools:::.split_op_version()`.",
-            "bug_id": 18639,
-            "count": 3,
-            "creation_time": "2026-11-10T22:23:40Z",
             "time": "2026-11-10T22:23:40Z",
             "attachment_id": {},
             "is_markdown": true,
-            "creator": "trevor.l.davis"
+            "creation_time": "2026-11-10T22:23:40Z",
+            "text": "> Are there other functions from tools which you (or others) would like to\nsee exported?\n\nMy proof-of-concept patch in my wishlist proposal bug 18929 used the related `tools:::.split_op_version()`.",
+            "count": 3,
+            "bug_id": 18639,
+            "creator": "trevor.l.davis",
+            "tags": []
+          },
+          {
+            "is_markdown": true,
+            "creator": "jessealderliesten",
+            "attachment_id": {},
+            "bug_id": 18639,
+            "time": "2026-12-01T19:45:48Z",
+            "tags": [],
+            "text": "(In reply to Kurt Hornik from comment #2)\n> In general we can of course export more 'internal' functions from tools.\n> \n> However, I would prefer not exporting things with names starting with a\n> period (see e.g. what I did for find_calls_in_package_code()), and right\n> now I am also not sure on which *tools.Rd page the new export would best\n> fit. \n> \n> Are there other functions from tools which you (or others) would like to\n> see exported?\n\nExporting `.expand_dependency_type_spec()` would make it easier to use argument `dependencies` in the same way as interpreted by `package_dependencies()` and `dependsOnPkgs()`. It could be added to either of those topics (the former topic is used more widely in the high-priority packages).\n\nExporting `.get_standard_package_dependencies()` would make it possible to handle dependencies of the base packages, which is not possible through `tools::package_dependencies()` because the base packages are not on CRAN. It could go in the same topic as `tools::standard_package_names()` that since R 4.4.0 is the exported version of `.get_standard_package_names()`, and could be named `tools::standard_package_dependencies()`.",
+            "count": 4,
+            "creation_time": "2026-12-01T19:45:48Z",
+            "id": 104628,
+            "is_private": false
+          },
+          {
+            "text": "(In reply to Kurt Hornik from comment #2)\n> However, I would prefer not exporting things with names starting with a\n> period (see e.g. what I did for find_calls_in_package_code())\n\nI guess you are referring to [this commit](https://github.com/r-devel/r-svn/commit/85043f870557e72cb05e72b5dd6b6e00a790c714) where you created names for the exported functions by dropping the dot from the name of the internal functions. \n\nThat approach could be useful for `.expand_dependency_type_spec()`. For `.get_standard_package_dependencies()` I would prefer exporting it as `standard_package_dependencies()` to keep the parallelism with `standard_package_names()`.\n\nAlso: The [NEWS](https://stat.ethz.ch/R-manual/R-devel/doc/html/NEWS.html) does **not** show that `find_calls_in_package_code()` etc. are now exported. Should that be added or am I looking at the wrong NEWS file?",
+            "count": 5,
+            "creation_time": "2026-12-01T20:06:09Z",
+            "id": 104630,
+            "is_private": false,
+            "time": "2026-12-01T20:06:09Z",
+            "bug_id": 18639,
+            "attachment_id": {},
+            "is_markdown": true,
+            "creator": "jessealderliesten",
+            "tags": []
           }
         ]
       }
-    }
+    },
+    "comments": {}
   },
   "attachments": {
+    "attachments": {},
     "bugs": {
       "18639": []
-    },
-    "attachments": {}
+    }
   },
-  "source_changed": "2026-11-10 22:23:40"
+  "source_changed": "2026-12-01 20:06:09"
 }
