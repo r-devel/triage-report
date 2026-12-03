@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "summary": "model.matrix() reads past the contrast matrix for a factor code without a row in it",
+        "flags": [],
+        "whiteboard": "",
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "alias": [],
+        "keywords": [],
+        "is_confirmed": true,
+        "groups": [],
+        "is_creator_accessible": true,
+        "see_also": [],
+        "product": "R",
+        "priority": "P3",
+        "last_change_time": "2026-12-02T17:19:44Z",
+        "platform": "All",
+        "op_sys": "All",
+        "id": 19393,
+        "component": "Models",
+        "creator": "kevinushey",
+        "resolution": "",
+        "url": "",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "target_milestone": "---",
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "cc_detail": [],
+        "deadline": {},
+        "classification": "Unclassified",
+        "status": "NEW",
+        "creation_time": "2026-12-02T17:19:36Z",
+        "creator_detail": {
+          "id": 1044,
+          "name": "kevinushey",
+          "real_name": "Kevin Ushey"
+        },
+        "severity": "normal",
+        "dupe_of": {},
+        "depends_on": [],
+        "cc": [],
+        "is_open": true,
+        "assigned_to": "R-core"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "19393": {
+        "comments": [
+          {
+            "text": "## Summary\n\n`model.matrix()` reads past the end of a factor's contrast matrix when the factor has a code without a row in that matrix, and returns what follows it in memory. Fixes a reproducible out-of-bounds read, and a crash for a factor array without elements; both need a malformed factor or a short `\"contrasts\"` attribute.\n\n## Details\n\n`firstfactor()` and `addfactor()` in `src/library/stats/src/model.c` index the rows of the contrast matrix by the factor's codes, which `modelmatrix()` never checks. OSS-Fuzz got there with `~ interaction(o * g)`: arithmetic on an ordered and an unordered factor only warns, and returns the product of the codes with the first factor's levels.\n\nReproducible example: attached as `model-matrix-factor-codes-repro.R`; in R 4.6.1 the first three calls return a matrix and the fourth ends in a bus error (macOS arm64), where each should give an error. ASan reports a heap-buffer-overflow for the second.\n\nProposed patch: attached as `model-matrix-factor-codes.diff` (against r91014). Before a term's columns are filled, it checks the codes against the rows of the matrix about to be indexed and gives an error; calls that stayed in bounds are unaffected. Tests are in `tests/reg-fuzz.R`, and `make check` passes.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/567, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while fuzzing `model.matrix()` with OSS-Fuzz.",
+            "count": 0,
+            "creation_time": "2026-12-02T17:19:36Z",
+            "is_private": false,
+            "id": 104638,
+            "is_markdown": true,
+            "creator": "kevinushey",
+            "attachment_id": {},
+            "time": "2026-12-02T17:19:36Z",
+            "bug_id": 19393,
+            "tags": []
+          },
+          {
+            "tags": [],
+            "time": "2026-12-02T17:19:44Z",
+            "bug_id": 19393,
+            "is_markdown": false,
+            "attachment_id": 4230,
+            "creator": "kevinushey",
+            "count": 1,
+            "text": "Created attachment 4230\npatch: check factor codes against the contrast matrix (against r91014)",
+            "id": 104639,
+            "is_private": false,
+            "creation_time": "2026-12-02T17:19:44Z"
+          },
+          {
+            "time": "2026-12-02T17:19:44Z",
+            "is_markdown": false,
+            "attachment_id": 4231,
+            "id": 104640,
+            "is_private": false,
+            "tags": [],
+            "bug_id": 19393,
+            "creator": "kevinushey",
+            "count": 2,
+            "text": "Created attachment 4231\nreproducer",
+            "creation_time": "2026-12-02T17:19:44Z"
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19393": [
+        {
+          "id": 4230,
+          "is_private": false,
+          "size": 4294,
+          "last_change_time": "2026-12-02T17:19:44Z",
+          "data": "SW5kZXg6IHNyYy9saWJyYXJ5L3N0YXRzL3NyYy9tb2RlbC5jCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHNyYy9saWJyYXJ5L3N0YXRzL3NyYy9tb2RlbC5jCShyZXZpc2lvbiA5MTAxNCkKKysrIHNyYy9saWJyYXJ5L3N0YXRzL3NyYy9tb2RlbC5jCSh3b3JraW5nIGNvcHkpCkBAIC0yNDMsNiArMjQzLDMzIEBAIFNFWFAgbW9kZWxmcmFtZShTRVhQIGNhbGwsIFNFWFAgb3AsIFNFWFAgYXJncywgU0VYUCByaG8pCiAJLyogVGhlIGNvZGUgYmVsb3cgaXMgcmVsYXRlZCB0byBtb2RlbCBleHBhbnNpb24gKi8KIAkvKiBhbmQgaXMgdWx0aW1hdGVseSBjYWxsZWQgYnkgbW9kZWxtYXRyaXguICovCiAKKy8qIGZpcnN0ZmFjdG9yKCkgYW5kIGFkZGZhY3RvcigpIHJlYWQgbiBjb2RlcyBhbmQgaW5kZXggdGhlIHJvd3Mgb2YgdGhlCisgICBjb250cmFzdCBtYXRyaXggYnkgdGhlbS4gIEEgZmFjdG9yIGNhbiBob2xkIGNvZGVzIG91dHNpZGUgMS4ubmxldmVscworICAgKGFyaXRobWV0aWMgb24gdHdvIGZhY3RvcnMgb2YgZGlmZmVyZW50IGNsYXNzZXMga2VlcHMgdGhlIGNsYXNzKSwgYQorICAgImNvbnRyYXN0cyIgYXR0cmlidXRlIGNhbiBnaXZlIGEgbWF0cml4IHdpdGggZmV3ZXIgcm93cyB0aGFuIHRoZXJlIGFyZQorICAgbGV2ZWxzLCBhbmQgYW4gYXJyYXkgY2FuIGhhdmUgbiByb3dzIGFuZCBubyBlbGVtZW50cy4gKi8KK3N0YXRpYyB2b2lkIGNoZWNrQ29kZXMoU0VYUCB2YXIsIGludCBuLCBTRVhQIGNvbnRyYXN0LCBpbnQgaXZhcikKK3sKKyAgICAvLyB3aXRob3V0IGNvbHVtbnMgdG8gZmlsbCwgbm8gY29kZSBpcyByZWFkCisgICAgaWYgKG5jb2xzKGNvbnRyYXN0KSA9PSAwKQorCXJldHVybjsKKworICAgIGlmIChYTEVOR1RIKHZhcikgPCBuKQorCWVycm9yKF8oInZhcmlhYmxlICVkIGhhcyBmZXdlciBlbGVtZW50cyB0aGFuIHJvd3MiKSwgaXZhciArIDEpOworCisgICAgY29uc3QgaW50ICp2ID0gSU5URUdFUih2YXIpOworICAgIGludCBucmMgPSBucm93cyhjb250cmFzdCk7CisgICAgaW50IGFkaiA9IGlzTG9naWNhbCh2YXIpID8gMSA6IDA7CisgICAgZm9yIChpbnQgaSA9IDA7IGkgPCBuOyBpKyspIHsKKwlpZiAodltpXSA9PSBOQV9JTlRFR0VSKQorCSAgICBjb250aW51ZTsKKwlpbnQgcm93ID0gdltpXSAtIDEgKyBhZGo7CisJaWYgKHJvdyA8IDAgfHwgcm93ID49IG5yYykKKwkgICAgZXJyb3IoXygidmFyaWFibGUgJWQgaGFzIGNvZGVzIG91dHNpZGUgdGhlIHJvd3Mgb2YgaXRzIGNvbnRyYXN0IG1hdHJpeCIpLAorCQkgIGl2YXIgKyAxKTsKKyAgICB9Cit9CisKIHN0YXRpYyB2b2lkIGZpcnN0ZmFjdG9yKGRvdWJsZSAqeCwgaW50IG5yeCwgaW50IG5jeCwKIAkJCWRvdWJsZSAqYywgaW50IG5yYywgaW50IG5jYywgaW50ICp2LCBpbnQgYWRqKQogewpAQCAtNzIzLDYgKzc1MCw4IEBAIFNFWFAgbW9kZWxtYXRyaXgoU0VYUCBjYWxsLCBTRVhQIG9wLCBTRVhQIGFyZ3MsIFNFWFAgcmhvKQogCQkgICAgYnJlYWs7CiAJCX0KIAkJUFJPVEVDVChjb250cmFzdCk7CisJCWlmIChJTlRFR0VSKG5sZXZzKVtpXSA+IDApCisJCSAgICBjaGVja0NvZGVzKHZhcl9pLCBuLCBjb250cmFzdCwgaSk7CiAJCWlmIChqbmV4dCA9PSBqc3RhcnQpIHsKIAkJICAgIGlmIChJTlRFR0VSKG5sZXZzKVtpXSA+IDApIHsKIAkJCWludCBhZGogPSBpc0xvZ2ljYWwodmFyX2kpPzE6MDsKSW5kZXg6IHRlc3RzL3JlZy1mdXp6LlIKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gdGVzdHMvcmVnLWZ1enouUgkocmV2aXNpb24gOTEwMTQpCisrKyB0ZXN0cy9yZWctZnV6ei5SCSh3b3JraW5nIGNvcHkpCkBAIC01NTIsNiArNTUyLDQ4IEBAIHN0b3BpZm5vdChpZGVudGljYWwoYXR0cih0dCwgInRlcm0ubGFiZWxzIiksICI6YiIpKQogIyMgd3JvdGUgb25lIGJ5dGUgcGFzdCB0aGUgbGFiZWwgYnVmZmVyIGluIFIgPD0gNC42LjIgKHZpc2libGUgdW5kZXIgQVNhbikKIAogCisjIyBtb2RlbC5tYXRyaXgoKSBvZiBhIGZhY3RvciB3aXRoIGNvZGVzIHRoYXQgaXRzIGNvbnRyYXN0IG1hdHJpeCBoYXMgbm8gcm93IGZvcgorbG9jYWwoeworICAgIG8gPC0gZmFjdG9yKGMoMSwgMiwgMywgMSwgMiwgMyksIG9yZGVyZWQgPSBUUlVFKQorICAgIGcgPC0gZmFjdG9yKHJlcChjKCJ1IiwgInYiKSwgMykpCisgICAgaCA8LSBzdXBwcmVzc1dhcm5pbmdzKG8gKiBnKSAjIGNvZGVzIHVwIHRvIDYsIHRocmVlIGxldmVscworICAgIHogPC0gc3RydWN0dXJlKDA6MiwgbGV2ZWxzID0gYygiYSIsICJiIiksIGNsYXNzID0gImZhY3RvciIpCisgICAgZiA8LSBmYWN0b3IoYygiYSIsICJiIiwgImMiKSkKKyAgICBhdHRyKGYsICJjb250cmFzdHMiKSA8LSBtYXRyaXgoYygwLCAxKSwgMkwpCisgICAgeCA8LSBjKDEsIDIsIDMpCisgICAgZXJycyA8LSBsaXN0KHRyeUNpZChtb2RlbC5tYXRyaXgofiBoKSksIHRyeUNpZChtb2RlbC5tYXRyaXgofiB6KSksCisgICAgICAgICAgICAgICAgIHRyeUNpZChtb2RlbC5tYXRyaXgofiBmKSksIHRyeUNpZChtb2RlbC5tYXRyaXgofiB4OnopKSkKKyAgICBzdG9waWZub3QodmFwcGx5KGVycnMsIGluaGVyaXRzLCBOQSwgd2hhdCA9ICJlcnJvciIpLAorICAgICAgICAgICAgICBncmVwbCgiY29kZXMgb3V0c2lkZSB0aGUgcm93cyBvZiBpdHMgY29udHJhc3QgbWF0cml4IiwKKyAgICAgICAgICAgICAgICAgICAgdmFwcGx5KGVycnMsIGNvbmRpdGlvbk1lc3NhZ2UsICIiKSwgZml4ZWQgPSBUUlVFKSkKKyAgICAjIyBhIGZhY3RvciBhcnJheSB3aXRoIHRocmVlIHJvd3MgYW5kIG5vIGNvZGVzCisgICAgcyA8LSBzdHJ1Y3R1cmUoaW50ZWdlcigpLCBkaW0gPSBjKDNMLCAxTCwgMEwpLCBsZXZlbHMgPSBjKCJhIiwgImIiKSwKKyAgICAgICAgICAgICAgICAgICBjbGFzcyA9ICJmYWN0b3IiKQorICAgIGVyciA8LSB0cnlDaWQobW9kZWwubWF0cml4KH4gcywgbW9kZWwuZnJhbWUofiBzLCBuYS5hY3Rpb24gPSBuYS5wYXNzKSkpCisgICAgc3RvcGlmbm90KGluaGVyaXRzKGVyciwgImVycm9yIiksCisgICAgICAgICAgICAgIGdyZXBsKCJmZXdlciBlbGVtZW50cyB0aGFuIHJvd3MiLCBjb25kaXRpb25NZXNzYWdlKGVyciksCisgICAgICAgICAgICAgICAgICAgIGZpeGVkID0gVFJVRSkpCisgICAgIyMgdW5jaGFuZ2VkOiBOQSBjb2RlcywgYW5kIGNvbnRyYXN0cyB3aXRoIGEgcm93IGZvciBldmVyeSBjb2RlCisgICAgZlsyTF0gPC0gTkEKKyAgICBhdHRyKGYsICJjb250cmFzdHMiKSA8LSBtYXRyaXgoYygwLCAxLCAyKSwgM0wpCisgICAgbW0gPC0gbW9kZWwubWF0cml4KH4gZiwgbW9kZWwuZnJhbWUofiBmLCBuYS5hY3Rpb24gPSBuYS5wYXNzKSkKKyAgICBzdG9waWZub3QoaWRlbnRpY2FsKHVubmFtZShtbVssIDJMXSksIGMoMCwgTkEsIDIpKSkKKyAgICAjIyB1bmNoYW5nZWQ6IGEgbG9naWNhbCByZXNwb25zZSBpbiBhbiBpbnRlcmFjdGlvbiwgd2hpY2ggaXMgbm90CisgICAgIyMgY29udmVydGVkIHRvIGEgZmFjdG9yCisgICAgZCA8LSBkYXRhLmZyYW1lKHkgPSBjKFRSVUUsIEZBTFNFLCBUUlVFLCBOQSksIHggPSBjKDEsIDIsIDMsIDQpKQorICAgIG1tIDwtIG1vZGVsLm1hdHJpeCh5IH4geTp4LCBtb2RlbC5mcmFtZSh5IH4geTp4LCBkLCBuYS5hY3Rpb24gPSBuYS5wYXNzKSkKKyAgICBzdG9waWZub3QoaWRlbnRpY2FsKHVubmFtZShtbVssIC0xTF0pLAorICAgICAgICAgICAgICAgICAgICAgICAgY2JpbmQoYygwLCAyLCAwLCBOQSksIGMoMSwgMCwgMywgTkEpKSkpCisgICAgIyMgdW5jaGFuZ2VkOiB3aXRob3V0IGNvbnRyYXN0IGNvbHVtbnMsIG5vIGNvZGUgaXMgcmVhZAorICAgIGF0dHIocywgImNvbnRyYXN0cyIpIDwtIG1hdHJpeCgwLCAyTCwgMEwpCisgICAgbW0gPC0gc3VwcHJlc3NXYXJuaW5ncygKKyAgICAgICAgbW9kZWwubWF0cml4KH4gcywgbW9kZWwuZnJhbWUofiBzLCBuYS5hY3Rpb24gPSBuYS5wYXNzKSkpCisgICAgc3RvcGlmbm90KGlkZW50aWNhbChkaW0obW0pLCBjKDNMLCAxTCkpKQorfSkKKyMjIHJlYWQgcGFzdCB0aGUgZW5kIG9mIHRoZSBjb250cmFzdCBtYXRyaXggb3Igb2YgdGhlIGNvZGVzLCBvciBjcmFzaGVkLAorIyMgaW4gUiA8PSA0LjYuMgorCisKICMjIGRlcGFyc2UoKSBvZiBhIGA9YCBjYWxsIGluIGxpc3QoKSwgZXhwcmVzc2lvbigpIG9yIHF1b3RlKCkgLS0gUFIjMTkzNTIKIGxvY2FsKHsKICAgICBlcSA8LSBxdW90ZShgPWAoYSwgMSkpCg==",
+          "creation_time": "2026-12-02T17:19:44Z",
+          "content_type": "text/plain",
+          "is_patch": true,
+          "file_name": "model-matrix-factor-codes.diff",
+          "is_obsolete": false,
+          "summary": "patch: check factor codes against the contrast matrix (against r91014)",
+          "creator": "kevinushey",
+          "bug_id": 19393,
+          "flags": []
+        },
+        {
+          "data": "IyMgbW9kZWwubWF0cml4KCkgaW5kZXhlcyB0aGUgcm93cyBvZiBhIGZhY3RvcidzIGNvbnRyYXN0IG1hdHJpeCBieSB0aGUKIyMgZmFjdG9yJ3MgY29kZXMgYW5kIG5ldmVyIGNvbXBhcmVzIHRoZSB0d28uICBFYWNoIGNhbGwgYmVsb3cgc2hvdWxkIGdpdmUKIyMgYW4gZXJyb3IuICBJbiBSIDw9IDQuNi4yIHRoZSBmaXJzdCB0aHJlZSByZXR1cm4gYSBtYXRyaXggd2hvc2UgbWFya2VkCiMjIHJvd3Mgd2VyZSByZWFkIGZyb20gcGFzdCB0aGUgZW5kIG9mIHRoZSBjb250cmFzdCBtYXRyaXggKHZpc2libGUgdW5kZXIKIyMgQVNhbiBvciB2YWxncmluZCBmb3IgY2FzZSAyKSwgYW5kIHRoZSBmb3VydGggcmVhZHMgY29kZXMgdGhhdCBkbyBub3QKIyMgZXhpc3QuICBFdmVyeSBsaW5lIHByaW50ZWQgc2hvdWxkIGVuZCBpbiBUUlVFLgoKZ2F2ZUVycm9yIDwtIGZ1bmN0aW9uKGV4cHIpCiAgICBpbmhlcml0cyh0cnlDYXRjaChleHByLCBlcnJvciA9IGlkZW50aXR5KSwgImVycm9yIikKCiMjIDEuIEFyaXRobWV0aWMgb24gYW4gb3JkZXJlZCBhbmQgYW4gdW5vcmRlcmVkIGZhY3RvciBvbmx5IHdhcm5zLCBhbmQKIyMgICAgcmV0dXJucyB0aGUgcHJvZHVjdCBvZiB0aGUgY29kZXMgd2l0aCB0aGUgY2xhc3MgYW5kIGxldmVscyBvZiB0aGUKIyMgICAgZmlyc3Q6IGNvZGVzIDEgNCAzIDIgMiA2IHdpdGggdGhyZWUgbGV2ZWxzLgpvIDwtIGZhY3RvcihjKDEsIDIsIDMsIDEsIDIsIDMpLCBvcmRlcmVkID0gVFJVRSkKZyA8LSBmYWN0b3IocmVwKGMoInUiLCAidiIpLCAzKSkKaCA8LSBzdXBwcmVzc1dhcm5pbmdzKG8gKiBnKQpjYXQoIjEuIGNvZGVzIGFib3ZlIG5sZXZlbHMgKHJvd3MgMiBhbmQgNik6ICAgICAgZXJyb3IgPSIsCiAgICBnYXZlRXJyb3IobW9kZWwubWF0cml4KH4gaCkpLCAiXG4iKQoKIyMgMi4gVGhlIHNhbWUgd2l0aCBhIGNvbnRyYXN0IG1hdHJpeCBsYXJnZSBlbm91Z2ggdG8gZ2V0IGl0cyBvd24KIyMgICAgYWxsb2NhdGlvbiwgc28gdGhhdCBhIG1lbW9yeSBjaGVja2VyIHNlZXMgdGhlIHJlYWQ6IGNvZGUgMjEgd2l0aAojIyAgICAyMCBsZXZlbHMuCmYgPC0gc3RydWN0dXJlKGMoMToyMCwgMjFMKSwgbGV2ZWxzID0gYXMuY2hhcmFjdGVyKDE6MjApLCBjbGFzcyA9ICJmYWN0b3IiKQpjYXQoIjIuIGNvZGUgMjEgd2l0aCAyMCBsZXZlbHMgKHJvdyAyMSk6ICAgICAgICAgZXJyb3IgPSIsCiAgICBnYXZlRXJyb3IobW9kZWwubWF0cml4KH4gZikpLCAiXG4iKQoKIyMgMy4gQSAiY29udHJhc3RzIiBhdHRyaWJ1dGUgd2l0aCBmZXdlciByb3dzIHRoYW4gdGhlIGZhY3RvciBoYXMgbGV2ZWxzLgprIDwtIGZhY3RvcihjKCJhIiwgImIiLCAiYyIpKQphdHRyKGssICJjb250cmFzdHMiKSA8LSBtYXRyaXgoYygwLCAxKSwgMkwpCmNhdCgiMy4gMi1yb3cgY29udHJhc3RzIGZvciAzIGxldmVscyAocm93IDMpOiAgICBlcnJvciA9IiwKICAgIGdhdmVFcnJvcihtb2RlbC5tYXRyaXgofiBrKSksICJcbiIpCgojIyA0LiBBIGZhY3RvciBhcnJheSB3aXRoIHRocmVlIHJvd3MgYW5kIG5vIGVsZW1lbnRzLiAgVGhpcyBvbmUgY2FuIGNyYXNoCiMjICAgIFIgPD0gNC42LjIgKGJ1cyBlcnJvciBvbiBtYWNPUyBhcm02NCksIHNvIGl0IGNvbWVzIGxhc3QuCnMgPC0gc3RydWN0dXJlKGludGVnZXIoKSwgZGltID0gYygzTCwgMUwsIDBMKSwgbGV2ZWxzID0gYygiYSIsICJiIiksCiAgICAgICAgICAgICAgIGNsYXNzID0gImZhY3RvciIpCm1mIDwtIG1vZGVsLmZyYW1lKH4gcywgbmEuYWN0aW9uID0gbmEucGFzcykKY2F0KCI0LiBmYWN0b3IgYXJyYXkgd2l0aCByb3dzIGFuZCBubyBlbGVtZW50czogIGVycm9yID0iLAogICAgZ2F2ZUVycm9yKG1vZGVsLm1hdHJpeCh+IHMsIG1mKSksICJcbiIpCg==",
+          "size": 1870,
+          "last_change_time": "2026-12-02T17:19:44Z",
+          "id": 4231,
+          "is_private": false,
+          "is_obsolete": false,
+          "file_name": "model-matrix-factor-codes-repro.R",
+          "is_patch": false,
+          "flags": [],
+          "bug_id": 19393,
+          "summary": "reproducer",
+          "creator": "kevinushey",
+          "content_type": "text/plain",
+          "creation_time": "2026-12-02T17:19:44Z"
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-02 17:19:44"
+}
