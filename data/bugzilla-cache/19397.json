@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "keywords": [],
+        "alias": [],
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "whiteboard": "",
+        "flags": [],
+        "summary": "non-central qt() never returns for some p below pnorm(-ncp)",
+        "id": 19397,
+        "op_sys": "All",
+        "platform": "All",
+        "last_change_time": "2026-12-03T18:34:17Z",
+        "priority": "P3",
+        "product": "R",
+        "see_also": [],
+        "is_creator_accessible": true,
+        "groups": [],
+        "is_confirmed": true,
+        "creation_time": "2026-12-03T18:34:06Z",
+        "classification": "Unclassified",
+        "status": "NEW",
+        "cc_detail": [],
+        "deadline": {},
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "target_milestone": "---",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "url": "",
+        "resolution": "",
+        "creator": "kevinushey",
+        "component": "Accuracy",
+        "assigned_to": "R-core",
+        "is_open": true,
+        "cc": [],
+        "depends_on": [],
+        "dupe_of": {},
+        "severity": "normal",
+        "creator_detail": {
+          "real_name": "Kevin Ushey",
+          "name": "kevinushey",
+          "id": 1044
+        }
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "19397": {
+        "comments": [
+          {
+            "creation_time": "2026-12-03T18:34:06Z",
+            "id": 104653,
+            "is_private": false,
+            "text": "## Summary\n\n`qt(p, df, ncp)` never returns, and cannot be interrupted, for some `p` below `pnorm(-ncp)`, e.g. `qt(1e-20, df = 1000, ncp = 9)`. Fixes a reproducible hang reachable from plain R code.\n\n## Details\n\n`qnt()` in `src/nmath/qnt.c` inverts `pnt()` by bisection and stops on a relative tolerance. For `ncp` above about 8.3 the computed `pnt()` jumps at 0, from exactly 0 just left of it to `pnorm(-ncp)`. For `p` inside the jump the interval closes on 0 until `lx` is the smallest subnormal and `ux` is 0; the midpoint then rounds to `-0` and the tolerance to 0, so the loop never ends. Seen in R 4.6.1; the code is the same in trunk r91024.\n\nReproducible example: attached as `qt-ncp-bisection-hang-repro.R`; it prints \"no result after 10 s\" for three calls, each run in a child process, where a result is expected at once.\n\nProposed patch: attached as `qt-ncp-bisection-hang.diff`; it leaves the loop when the midpoint equals one of the ends, which changes no result of a search that ended before, and adds a regression test. The three calls then return 0.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/570, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while fuzzing R's distribution functions with OSS-Fuzz.",
+            "count": 0,
+            "creator": "kevinushey",
+            "is_markdown": true,
+            "attachment_id": {},
+            "time": "2026-12-03T18:34:06Z",
+            "bug_id": 19397,
+            "tags": []
+          },
+          {
+            "attachment_id": 4235,
+            "is_markdown": false,
+            "creator": "kevinushey",
+            "time": "2026-12-03T18:34:16Z",
+            "bug_id": 19397,
+            "tags": [],
+            "creation_time": "2026-12-03T18:34:16Z",
+            "id": 104654,
+            "is_private": false,
+            "text": "Created attachment 4235\npatch: stop the qnt() bisection when its midpoint equals one of the ends (against r91024)",
+            "count": 1
+          },
+          {
+            "count": 2,
+            "text": "Created attachment 4236\nreproducer: three qt() calls, each in a child R process with a 10 s limit",
+            "is_private": false,
+            "id": 104655,
+            "creation_time": "2026-12-03T18:34:17Z",
+            "tags": [],
+            "time": "2026-12-03T18:34:17Z",
+            "bug_id": 19397,
+            "creator": "kevinushey",
+            "attachment_id": 4236,
+            "is_markdown": false
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19397": [
+        {
+          "content_type": "text/plain",
+          "creation_time": "2026-12-03T18:34:16Z",
+          "is_obsolete": false,
+          "is_patch": true,
+          "file_name": "qt-ncp-bisection-hang.diff",
+          "flags": [],
+          "creator": "kevinushey",
+          "summary": "patch: stop the qnt() bisection when its midpoint equals one of the ends (against r91024)",
+          "bug_id": 19397,
+          "is_private": false,
+          "id": 4235,
+          "last_change_time": "2026-12-03T18:34:16Z",
+          "size": 1409,
+          "data": "SW5kZXg6IHNyYy9ubWF0aC9xbnQuYwo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbm1hdGgvcW50LmMJKHJldmlzaW9uIDkxMDI0KQorKysgc3JjL25tYXRoL3FudC5jCSh3b3JraW5nIGNvcHkpCkBAIC02MSw2ICs2MSwxMCBAQCBkb3VibGUgcW50KGRvdWJsZSBwLCBkb3VibGUgZGYsIGRvdWJsZSBuY3AsIGludCBsb3dlcl90YWlsLCBpbnQgbG9nX3ApCiAgICAgLyogMi4gaW50ZXJ2YWwgKGx4LHV4KSAgaGFsdmluZyA6ICovCiAgICAgZG8gewogCW54ID0gMC41ICogKGx4ICsgdXgpOyAvLyBjb3VsZCBiZSB6ZXJvCisJLyogbmV4dCB0byB6ZXJvIHRoZSByZWxhdGl2ZSB0ZXN0IGJlbG93IG5ldmVyIGhvbGRzLCBzbyBhbHNvIHN0b3AKKwkgICB3aGVuIG5vIGRvdWJsZSBpcyBsZWZ0IGJldHdlZW4gbHggYW5kIHV4ICovCisJaWYgKG54ID09IGx4IHx8IG54ID09IHV4KQorCSAgICBicmVhazsKIAlpZiAocG50KG54LCBkZiwgbmNwLCBUUlVFLCBGQUxTRSkgPiBwKSB1eCA9IG54OyBlbHNlIGx4ID0gbng7CiAgICAgfQogICAgIHdoaWxlICgodXggLSBseCkgPiBhY2N1ICogZm1heDIoZmFicyhseCksIGZhYnModXgpKSk7CkluZGV4OiB0ZXN0cy9yZWctZnV6ei5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHRlc3RzL3JlZy1mdXp6LlIJKHJldmlzaW9uIDkxMDI0KQorKysgdGVzdHMvcmVnLWZ1enouUgkod29ya2luZyBjb3B5KQpAQCAtNTg2LDYgKzU4NiwxNyBAQCBsb2NhbCh7CiAjIyBhbmQgeFtbXV0gPC0gTlVMTCBkZWxldGVkIGFsbCBlbGVtZW50cywgaW4gUiA8PSA0LjYuMgogCiAKKyMjIG5vbi1jZW50cmFsIHF0KCkgZm9yIHAgYmVsb3cgcG5vcm0oLW5jcCksIHdoZXJlIHRoZSBjb21wdXRlZCBwdCgpIGp1bXBzIGF0IDAKK2xvY2FsKHsKKyAgICBxIDwtIHN1cHByZXNzV2FybmluZ3MoYyhxdCgxZS0yMCwgZGYgPSAxMDAwLCBuY3AgPSA5KSwKKyAgICAgICAgICAgICAgICAgICAgICAgICAgICBxdCgxZS0yMCwgZGYgPSAxZS0yMCwgbmNwID0gOSksCisgICAgICAgICAgICAgICAgICAgICAgICAgICAgcXQoLTFlLTI3MCwgZGYgPSAxZS0zMDAsIG5jcCA9IDE4LAorICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGxvd2VyLnRhaWwgPSBGQUxTRSwgbG9nLnAgPSBUUlVFKSkpCisgICAgc3RvcGlmbm90KGlzLmZpbml0ZShxKSwgcSA8PSAwKQorfSkKKyMjIGhhbHZlZCBpdHMgc2VhcmNoIGludGVydmFsIG9udG8gMCBmb3JldmVyLCBuZXZlciByZXR1cm5pbmcsIGluIFIgPD0gNC42LjIKKworCiAKICMjIGtlZXAgYXQgZW5kCiByYmluZChsYXN0ID0gIHByb2MudGltZSgpIC0gLnB0LAo="
+        },
+        {
+          "data": "IyMgTm9uLWNlbnRyYWwgcXQoKSBmb3IgcCBiZWxvdyBwbm9ybSgtbmNwKTogdGhlIHNlYXJjaCBpbiBxbnQoKSBuZXZlciBlbmRzLAojIyBhbmQgaXQgY2Fubm90IGJlIGludGVycnVwdGVkLCBzbyBlYWNoIGNhbGwgcnVucyBpbiBhIGNoaWxkIFIgcHJvY2VzcwojIyB0aGF0IGlzIGtpbGxlZCBhZnRlciAxMCBzZWNvbmRzLgpjYWxscyA8LSBjKCJxdCgxZS0yMCwgZGYgPSAxMDAwLCBuY3AgPSA5KSIsCiAgICAgICAgICAgInF0KDFlLTIwLCBkZiA9IDFlLTIwLCBuY3AgPSA5KSIsCiAgICAgICAgICAgInF0KC0xZS0yNzAsIGRmID0gMWUtMzAwLCBuY3AgPSAxOCwgbG93ZXIudGFpbCA9IEZBTFNFLCBsb2cucCA9IFRSVUUpIikKcnNjcmlwdCA8LSBmaWxlLnBhdGgoUi5ob21lKCJiaW4iKSwgIlJzY3JpcHQiKQpmb3IgKGNsIGluIGNhbGxzKSB7CiAgICBvdXQgPC0gc3VwcHJlc3NXYXJuaW5ncyhzeXN0ZW0yKHJzY3JpcHQsIGMoIi1lIiwgc2hRdW90ZShjbCkpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBzdGRvdXQgPSBUUlVFLCBzdGRlcnIgPSBUUlVFLCB0aW1lb3V0ID0gMTApKQogICAgdGltZWQub3V0IDwtIGlkZW50aWNhbChhdHRyKG91dCwgInN0YXR1cyIpLCAxMjRMKQogICAgY2F0KGNsLCAiOiIsIGlmICh0aW1lZC5vdXQpICJubyByZXN1bHQgYWZ0ZXIgMTAgcyIgZWxzZSBvdXQsICJcbiIpCn0KIyMgUiA0LjYuMTogIm5vIHJlc3VsdCBhZnRlciAxMCBzIiBmb3IgYWxsIHRocmVlLgojIyBFeHBlY3RlZDogZWFjaCByZXR1cm5zIGF0IG9uY2UgKCJbMV0gMCIgd2l0aCB0aGUgcGF0Y2gpLgo=",
+          "last_change_time": "2026-12-03T18:34:17Z",
+          "size": 809,
+          "id": 4236,
+          "is_private": false,
+          "file_name": "qt-ncp-bisection-hang-repro.R",
+          "is_patch": false,
+          "is_obsolete": false,
+          "bug_id": 19397,
+          "summary": "reproducer: three qt() calls, each in a child R process with a 10 s limit",
+          "creator": "kevinushey",
+          "flags": [],
+          "creation_time": "2026-12-03T18:34:17Z",
+          "content_type": "text/plain"
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-03 18:34:17"
+}
