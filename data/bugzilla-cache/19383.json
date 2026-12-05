@@ -1,0 +1,331 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "platform": "x86_64/x64/amd64 (64-bit)",
+        "op_sys": "Linux-RHEL",
+        "id": 19383,
+        "is_confirmed": false,
+        "is_creator_accessible": true,
+        "groups": [],
+        "product": "R",
+        "see_also": [],
+        "last_change_time": "2026-12-04T22:19:18Z",
+        "priority": "P5",
+        "assigned_to_detail": {
+          "id": 16,
+          "name": "R-core",
+          "real_name": "R-core"
+        },
+        "alias": [],
+        "keywords": [],
+        "summary": "agrepl() with a back reference never returns",
+        "flags": [],
+        "whiteboard": "",
+        "cc": [
+          "elin.waring"
+        ],
+        "depends_on": [],
+        "is_open": true,
+        "assigned_to": "R-core",
+        "creator_detail": {
+          "name": "olafm",
+          "id": 591,
+          "real_name": "Olaf Mersmann"
+        },
+        "severity": "normal",
+        "dupe_of": {},
+        "target_milestone": "---",
+        "deadline": {},
+        "cc_detail": [
+          {
+            "real_name": "Elin Waring",
+            "name": "elin.waring",
+            "id": 3299
+          }
+        ],
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "creation_time": "2026-11-29T21:48:56Z",
+        "classification": "Unclassified",
+        "status": "UNCONFIRMED",
+        "creator": "olafm",
+        "component": "Low-level",
+        "resolution": "",
+        "url": "",
+        "version": "R 4.6.x",
+        "blocks": []
+      }
+    ]
+  },
+  "comments": {
+    "comments": {},
+    "bugs": {
+      "19383": {
+        "comments": [
+          {
+            "tags": [],
+            "bug_id": 19383,
+            "creator": "olafm",
+            "count": 0,
+            "text": "Running\n\n```\nagrepl(\"(.)\\\\1{3,}\", \"a\", max.distance = 0, fixed = FALSE)\n```\n\nhangs R indefinitely. It's somewhere deep in the TRE code before I gave up on triaging this.\n\nAgain, originally found via fuzzing.",
+            "creation_time": "2026-11-29T21:48:56Z",
+            "time": "2026-11-29T21:48:56Z",
+            "attachment_id": {},
+            "is_markdown": true,
+            "id": 104582,
+            "is_private": false
+          },
+          {
+            "time": "2026-11-30T07:51:52Z",
+            "bug_id": 19383,
+            "creator": "elin.waring",
+            "is_markdown": true,
+            "attachment_id": {},
+            "tags": [],
+            "creation_time": "2026-11-30T07:51:52Z",
+            "is_private": false,
+            "id": 104590,
+            "text": "I can confirm that it does hang as written.\n\nHowever\n\n```\nagrepl(\"(.)\\\\1{3,}\", \"a\", max.distance = list(\"all\" = 0), fixed = FALSE)\n\n```\n> [1] FALSE\n\n\nChanging the max.distance to a number greater than 0 (and/or fixed to TRUE) also prevents the hang.  \n\n\nWe could add  \n\n```\nif (max.distance == 0) {\n        max.distance <- list(\"all\" = 0)\n}\n```\n\n(But shouldn't it be that if max.distance = 0  `agrepl()`  falls back to `grepl()`?  )",
+            "count": 1
+          },
+          {
+            "creator": "elin.waring",
+            "is_markdown": true,
+            "attachment_id": {},
+            "time": "2026-11-30T19:40:46Z",
+            "bug_id": 19383,
+            "tags": [],
+            "creation_time": "2026-11-30T19:40:46Z",
+            "is_private": false,
+            "id": 104613,
+            "text": "Also I wanted to mention that from my experimentation it is not the backtracking itself that causes the hang.  That is:\n\n```\nagrepl(\"(.)\\\\1\", \"a\", max.distance = 0, fixed = FALSE)\n```\nworks fine as does\n\n```\nagrepl(\"(.){3,}\", \"a\", max.distance = 0, fixed = FALSE)\n```\nThe regex matches any 3 character string, but ideas like changing the length of the string or the number of repetitions still hang. \n\n```\ngrepl(\"(.)\\\\1{3,}\", \"a\", fixed = FALSE)\n```\nHowever works fine.  So I actually think that  the work around of changing  the max.distance to an object is a less good solution compared to \n\n```\nif (max.distance == 0) {\n        grepl(pattern, x, ignore.case, value, fixed, useBytes)\n      return()\n}\n```\n\nHowever (and I can't say I have looked at the C code)  I also note that for `max.distance = 0` .abounds_match sets the bounds to `c(0, NA, NA, NA, NA)`  and I wonder if in this specific case it should be `c(0, 0, 0, 0, 0)`  because if the total of all costs is 0 the individual elements have to also be 0. \n\n```\n\n> base::.amatch_costs()\n   insertions     deletions substitutions \n            1             1             1 \n \n```\nWhich can't be possible if the total cost is 0.",
+            "count": 2
+          },
+          {
+            "bug_id": 19383,
+            "creator": "elin.waring",
+            "tags": [],
+            "text": "Created attachment 4220\nproposed patch\n\nTesting at \nhttps://github.com/r-devel/r-svn/pull/565",
+            "count": 3,
+            "creation_time": "2026-11-30T21:31:22Z",
+            "time": "2026-11-30T21:31:22Z",
+            "is_markdown": true,
+            "attachment_id": 4220,
+            "is_private": false,
+            "id": 104614
+          },
+          {
+            "bug_id": 19383,
+            "time": "2026-11-30T22:18:49Z",
+            "creator": "olafm",
+            "attachment_id": {},
+            "is_markdown": true,
+            "tags": [],
+            "text": "As far as I can tell, the patch would not cover these cases, right?\n\n```\nagrepl(\"(.)\\\\1{3,}\", \"a\", costs = c(i = 0, d = 0, s = 0), fixed = FALSE)\nagrep(\"(.)\\\\1{3,}\", \"a\", costs = c(i = 0, d = 0, s = 0), fixed = FALSE)\nagrepl(\"(.)\\\\1{3,}\", \"a\", costs = list(insertions = 0, deletions = 0, substitutions = 0), fixed = FALSE)\n```\n\n `aregexc()` also seems to be affected by the same underlying issue (in the C code?).\nAll of these calls hang for me (even with the proposed patch).\n```\naregexec(\"(.)\\\\1{3,}\", \"a\", max.distance = 0, fixed = FALSE)\naregexec(\"(.)\\\\1{3,}\", \"a\", max.distance = list(cost = 0), fixed = FALSE)\naregexec(\"(.)\\\\1{3,}\", \"a\", costs = c(i = 0, d = 0, s = 0), fixed = FALSE)\n```",
+            "count": 4,
+            "creation_time": "2026-11-30T22:18:49Z",
+            "id": 104618,
+            "is_private": false
+          },
+          {
+            "id": 104619,
+            "is_private": false,
+            "attachment_id": 4223,
+            "is_markdown": true,
+            "time": "2026-12-01T03:56:23Z",
+            "text": "Created attachment 4223\nUpdated patch\n\nAdding some additional handling.",
+            "count": 5,
+            "creation_time": "2026-12-01T03:56:23Z",
+            "creator": "elin.waring",
+            "bug_id": 19383,
+            "tags": []
+          },
+          {
+            "time": "2026-12-01T04:09:43Z",
+            "bug_id": 19383,
+            "is_markdown": true,
+            "creator": "elin.waring",
+            "attachment_id": 4224,
+            "tags": [],
+            "creation_time": "2026-12-01T04:09:43Z",
+            "id": 104620,
+            "is_private": false,
+            "text": "Created attachment 4224\nUpdated patch v2",
+            "count": 6
+          },
+          {
+            "tags": [],
+            "bug_id": 19383,
+            "time": "2026-12-01T16:21:38Z",
+            "creator": "elin.waring",
+            "attachment_id": 4225,
+            "is_markdown": true,
+            "is_private": false,
+            "id": 104625,
+            "creation_time": "2026-12-01T16:21:38Z",
+            "count": 7,
+            "text": "Created attachment 4225\nUpdated patch v3"
+          },
+          {
+            "tags": [],
+            "attachment_id": 4226,
+            "creator": "elin.waring",
+            "is_markdown": true,
+            "bug_id": 19383,
+            "time": "2026-12-01T16:25:54Z",
+            "id": 104626,
+            "is_private": false,
+            "creation_time": "2026-12-01T16:25:54Z",
+            "count": 8,
+            "text": "Created attachment 4226\nUpdated patch v4\n\nApologies for all the messages."
+          },
+          {
+            "tags": [],
+            "creator": "elin.waring",
+            "bug_id": 19383,
+            "count": 9,
+            "text": "Created attachment 4227\nv5\n\nThis is why the way to approach an issue is to analyze what is actually causing it (and if it is a real issue) rather than to try to solve a specific list of special cases.  In this case I think that it is not beyond possibility for a user to set the max.distance to 0 and to, at the same time, directly or indirectly set the total costs to something that is not 0.  Yes, it would reflect a misunderstanding by the user, but the result of that should not be a process that hangs.",
+            "creation_time": "2026-12-01T19:50:38Z",
+            "attachment_id": 4227,
+            "is_markdown": true,
+            "time": "2026-12-01T19:50:38Z",
+            "id": 104629,
+            "is_private": false
+          },
+          {
+            "id": 104671,
+            "is_private": false,
+            "time": "2026-12-04T21:13:40Z",
+            "attachment_id": {},
+            "is_markdown": true,
+            "creation_time": "2026-12-04T21:13:40Z",
+            "text": "I was able to reproduce the hang with this short C program\n\n```\n#include <locale.h>\n#include <stdio.h>\n\n#include <tre/tre.h>\n\nint main(void) {\n    regex_t re;\n    regaparams_t params;\n    regamatch_t match;\n\n    setlocale(LC_ALL, \"\");\n\n    tre_regcomp(&re, \"(.)\\\\1{3,}\", REG_EXTENDED);\n    tre_regaparams_default(&params);\n    params.max_cost = 0;\n    tre_regaexec(&re, \"a\", &match, params, 0);\n\n    return 0;\n}\n```\n\nso I think it's a TRE and not an R issue.",
+            "count": 10,
+            "bug_id": 19383,
+            "creator": "olafm",
+            "tags": []
+          },
+          {
+            "text": "This is in TRE, and the TRE 0.9.0 sync (PR#19331) leaves it unchanged; upstream master has the same code.\n\nThe backtracking matcher, used for any pattern with a back reference, compares the referenced text at `str_byte - 1`, which is right only when every character is one byte. Through the multibyte entry points (`tre_regexec()`, `tre_regaexec()`) in a UTF-8 locale, at the end of the subject it compares the reference with the last character again. That reports a match that is not there, and under `+` or `{n,}` it repeats without advancing.\n\nIn R those entry points are reached by `agrep()`, `agrepl()` and `aregexec()` with ASCII input and a zero maximum cost, and by `list.files(pattern =)`. So results are affected as well as run time: `agrepl(\"(.)\\\\1\", \"ab\", max.distance = 0, fixed = FALSE)` is TRUE, `list.files(pattern = \"(.)\\\\1\")` lists every file, and `list.files(pattern = \"(.)\\\\1+\")` hangs. `grepl()` and `regexec()` give the right answers because grep.c matches ASCII input as bytes, as do `useBytes = TRUE` and a C locale.\n\nAn open upstream pull request restores the correct comparison: https://github.com/laurikari/tre/pull/164. Applied to the TRE sources now in R-devel, the same patterns through `tre_regexec()` and `tre_regaexec()` give the expected results and TRE's test suite passes.",
+            "count": 11,
+            "creation_time": "2026-12-04T22:19:18Z",
+            "bug_id": 19383,
+            "creator": "kevinushey",
+            "tags": [],
+            "is_private": false,
+            "id": 104672,
+            "time": "2026-12-04T22:19:18Z",
+            "attachment_id": {},
+            "is_markdown": true
+          }
+        ]
+      }
+    }
+  },
+  "attachments": {
+    "bugs": {
+      "19383": [
+        {
+          "data": "IHNyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgfCA2ICsrKysrKw0KIDEgZmlsZSBjaGFuZ2VkLCA2IGluc2VydGlvbnMoKykNCg0KZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQppbmRleCAwMTE2YmRkNzljZi4uYjhkOGY4MGRiYTUgMTAwNjQ0DQotLS0gYS9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQorKysgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQpAQCAtMjc1LDYgKzI3NSw5IEBAIGZ1bmN0aW9uKHBhdHRlcm4sIHgsIG1heC5kaXN0YW5jZSA9IDAuMSwgY29zdHMgPSBOVUxMLA0KICAgICAgICAgIGlnbm9yZS5jYXNlID0gRkFMU0UsIHZhbHVlID0gRkFMU0UsIGZpeGVkID0gVFJVRSwNCiAgICAgICAgICB1c2VCeXRlcyA9IEZBTFNFKQ0KIHsNCisgICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwKSB7DQorICAgICAgcmV0dXJuKGdyZXAocGF0dGVybiwgeCwgaWdub3JlLmNhc2UsIGZpeGVkLCB1c2VCeXRlcykpDQorICAgIH0NCiAgICAgcGF0dGVybiA8LSBhcy5jaGFyYWN0ZXIocGF0dGVybikNCiAgICAgaWYoIWlzLmNoYXJhY3Rlcih4KSkgeCA8LSBhcy5jaGFyYWN0ZXIoeCkNCiANCkBAIC0yOTAsNiArMjkzLDkgQEAgYWdyZXBsIDwtDQogZnVuY3Rpb24ocGF0dGVybiwgeCwgbWF4LmRpc3RhbmNlID0gMC4xLCBjb3N0cyA9IE5VTEwsDQogICAgICAgICAgaWdub3JlLmNhc2UgPSBGQUxTRSwgZml4ZWQgPSBUUlVFLCB1c2VCeXRlcyA9IEZBTFNFKQ0KIHsNCisgICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwKSB7DQorICAgICAgcmV0dXJuKGdyZXBsKHBhdHRlcm4sIHgsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQogICAgIHBhdHRlcm4gPC0gYXMuY2hhcmFjdGVyKHBhdHRlcm4pDQogICAgIGlmKCFpcy5jaGFyYWN0ZXIoeCkpIHggPC0gYXMuY2hhcmFjdGVyKHgpDQog",
+          "last_change_time": "2026-12-01T03:56:23Z",
+          "size": 957,
+          "id": 4220,
+          "is_private": false,
+          "file_name": "file_19383.txt",
+          "is_patch": true,
+          "is_obsolete": true,
+          "bug_id": 19383,
+          "creator": "elin.waring",
+          "summary": "proposed patch",
+          "flags": [],
+          "creation_time": "2026-11-30T21:31:22Z",
+          "content_type": "text/plain"
+        },
+        {
+          "size": 1676,
+          "last_change_time": "2026-12-01T04:09:43Z",
+          "data": "ZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQppbmRleCAwMTE2YmRkNzljLi5kMmNjNGE0ZjhjIDEwMDY0NA0KLS0tIGEvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KKysrIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KQEAgLTI3NSw2ICsyNzUsOSBAQCBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCB2YWx1ZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsDQogICAgICAgICAgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwIHwgc3VtKGFzLm51bWVyaWMoY29zdHMpKSA9PSAwIHwgc3VtKGFzLm51bWVyaWMobWF4LmRpc3RhbmNlKSkgew0KKyAgICAgIHJldHVybihncmVwKHBhdHRlcm4sIHgsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQogICAgIHBhdHRlcm4gPC0gYXMuY2hhcmFjdGVyKHBhdHRlcm4pDQogICAgIGlmKCFpcy5jaGFyYWN0ZXIoeCkpIHggPC0gYXMuY2hhcmFjdGVyKHgpDQogDQpAQCAtMjkwLDYgKzI5Myw5IEBAIGFncmVwbCA8LQ0KIGZ1bmN0aW9uKHBhdHRlcm4sIHgsIG1heC5kaXN0YW5jZSA9IDAuMSwgY29zdHMgPSBOVUxMLA0KICAgICAgICAgIGlnbm9yZS5jYXNlID0gRkFMU0UsIGZpeGVkID0gVFJVRSwgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgIGlmIChtYXguZGlzdGFuY2UgPT0gMCB8IHN1bShhcy5udW1lcmljKGNvc3RzKSkgPT0gMCB8IHN1bShhcy5udW1lcmljKG1heC5kaXN0YW5jZSkpIHsNCisgICAgICByZXR1cm4oZ3JlcGwocGF0dGVybiwgeCwgaWdub3JlLmNhc2UsIGZpeGVkLCB1c2VCeXRlcykpDQorICAgIH0NCiAgICAgcGF0dGVybiA8LSBhcy5jaGFyYWN0ZXIocGF0dGVybikNCiAgICAgaWYoIWlzLmNoYXJhY3Rlcih4KSkgeCA8LSBhcy5jaGFyYWN0ZXIoeCkNCiANCmRpZmYgLS1naXQgYS9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlIgYi9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCmluZGV4IGFkODQ3NTYyZmUuLjZmNGIwMjMyYzQgMTAwNjQ0DQotLS0gYS9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCisrKyBiL3NyYy9saWJyYXJ5L3V0aWxzL1IvYWRpc3QuUg0KQEAgLTgzLDYgKzgzLDExIEBAIGFyZWdleGVjIDwtDQogZnVuY3Rpb24ocGF0dGVybiwgdGV4dCwgbWF4LmRpc3RhbmNlID0gMC4xLCBjb3N0cyA9IE5VTEwsDQogICAgICAgICAgaWdub3JlLmNhc2UgPSBGQUxTRSwgZml4ZWQgPSBGQUxTRSwgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgIGlmICggbWF4LmRpc3RhbmNlID09IDAgfCBzdW0oYXMubnVtZXJpYyhjb3N0cykpIHwgDQorICAgICAgICBzdW0oYXMubnVtZXJpYyhtYXguZGlzdGFuY2UpKSkgew0KKyAgICAgIHJldHVybihyZWdleGVjKHBhdHRlcm4sIHRleHQsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQorDQogICAgICMjIFRSRSBuZWVkcyBpbnRlZ2VyIGNvc3RzOiBjb2VyY2UgaGVyZSBmb3Igc2ltcGxpY2l0eS4NCiAgICAgY29zdHMgPC0gYXMuaW50ZWdlciguYW1hdGNoX2Nvc3RzKGNvc3RzKSkNCiAgICAgYm91bmRzIDwtIC5hbWF0Y2hfYm91bmRzKG1heC5kaXN0YW5jZSk=",
+          "id": 4223,
+          "is_private": false,
+          "is_obsolete": true,
+          "is_patch": true,
+          "file_name": "file_19383.txt",
+          "flags": [],
+          "summary": "Updated patch",
+          "creator": "elin.waring",
+          "bug_id": 19383,
+          "content_type": "text/plain",
+          "creation_time": "2026-12-01T03:56:23Z"
+        },
+        {
+          "content_type": "text/plain",
+          "creation_time": "2026-12-01T04:09:43Z",
+          "flags": [],
+          "bug_id": 19383,
+          "creator": "elin.waring",
+          "summary": "Updated patch v2",
+          "is_obsolete": true,
+          "file_name": "file_19383.txt",
+          "is_patch": true,
+          "is_private": false,
+          "id": 4224,
+          "data": "ZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQppbmRleCAwMTE2YmRkNzljLi5lNzhiOGQwMTdiIDEwMDY0NA0KLS0tIGEvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KKysrIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KQEAgLTI3NSw2ICsyNzUsOSBAQCBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCB2YWx1ZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsDQogICAgICAgICAgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwIHwgc3VtKGFzLm51bWVyaWMoY29zdHMpKSA9PSAwIHwgc3VtKGFzLm51bWVyaWMobWF4LmRpc3RhbmNlKSkpIHsNCisgICAgICByZXR1cm4oZ3JlcChwYXR0ZXJuLCB4LCBpZ25vcmUuY2FzZSwgZml4ZWQsIHVzZUJ5dGVzKSkNCisgICAgfQ0KICAgICBwYXR0ZXJuIDwtIGFzLmNoYXJhY3RlcihwYXR0ZXJuKQ0KICAgICBpZighaXMuY2hhcmFjdGVyKHgpKSB4IDwtIGFzLmNoYXJhY3Rlcih4KQ0KIA0KQEAgLTI5MCw2ICsyOTMsOSBAQCBhZ3JlcGwgPC0NCiBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsIHVzZUJ5dGVzID0gRkFMU0UpDQogew0KKyAgICBpZiAobWF4LmRpc3RhbmNlID09IDAgfCBzdW0oYXMubnVtZXJpYyhjb3N0cykpID09IDAgfCBzdW0oYXMubnVtZXJpYyhtYXguZGlzdGFuY2UpKSkgew0KKyAgICAgIHJldHVybihncmVwbChwYXR0ZXJuLCB4LCBpZ25vcmUuY2FzZSwgZml4ZWQsIHVzZUJ5dGVzKSkNCisgICAgfQ0KICAgICBwYXR0ZXJuIDwtIGFzLmNoYXJhY3RlcihwYXR0ZXJuKQ0KICAgICBpZighaXMuY2hhcmFjdGVyKHgpKSB4IDwtIGFzLmNoYXJhY3Rlcih4KQ0KIA0KZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L3V0aWxzL1IvYWRpc3QuUiBiL3NyYy9saWJyYXJ5L3V0aWxzL1IvYWRpc3QuUg0KaW5kZXggYWQ4NDc1NjJmZS4uNmY0YjAyMzJjNCAxMDA2NDQNCi0tLSBhL3NyYy9saWJyYXJ5L3V0aWxzL1IvYWRpc3QuUg0KKysrIGIvc3JjL2xpYnJhcnkvdXRpbHMvUi9hZGlzdC5SDQpAQCAtODMsNiArODMsMTEgQEAgYXJlZ2V4ZWMgPC0NCiBmdW5jdGlvbihwYXR0ZXJuLCB0ZXh0LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCBmaXhlZCA9IEZBTFNFLCB1c2VCeXRlcyA9IEZBTFNFKQ0KIHsNCisgICAgaWYgKCBtYXguZGlzdGFuY2UgPT0gMCB8IHN1bShhcy5udW1lcmljKGNvc3RzKSkgfCANCisgICAgICAgIHN1bShhcy5udW1lcmljKG1heC5kaXN0YW5jZSkpKSB7DQorICAgICAgcmV0dXJuKHJlZ2V4ZWMocGF0dGVybiwgdGV4dCwgaWdub3JlLmNhc2UsIGZpeGVkLCB1c2VCeXRlcykpDQorICAgIH0NCisNCiAgICAgIyMgVFJFIG5lZWRzIGludGVnZXIgY29zdHM6IGNvZXJjZSBoZXJlIGZvciBzaW1wbGljaXR5Lg0KICAgICBjb3N0cyA8LSBhcy5pbnRlZ2VyKC5hbWF0Y2hfY29zdHMoY29zdHMpKQ0KICAgICBib3VuZHMgPC0gLmFtYXRjaF9ib3VuZHMobWF4LmRpc3RhbmNlKQ0K",
+          "size": 1680,
+          "last_change_time": "2026-12-01T16:21:38Z"
+        },
+        {
+          "content_type": "text/plain",
+          "creation_time": "2026-12-01T16:21:38Z",
+          "flags": [],
+          "creator": "elin.waring",
+          "summary": "Updated patch v3",
+          "bug_id": 19383,
+          "is_obsolete": true,
+          "is_patch": true,
+          "file_name": "file_19383.txt",
+          "id": 4225,
+          "is_private": false,
+          "last_change_time": "2026-12-01T16:25:54Z",
+          "size": 1688,
+          "data": "ZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQppbmRleCAwMTE2YmRkNzljLi42NzUxODE5ZDE3IDEwMDY0NA0KLS0tIGEvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KKysrIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KQEAgLTI3NSw2ICsyNzUsOSBAQCBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCB2YWx1ZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsDQogICAgICAgICAgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwIHwgc3VtKGFzLm51bWVyaWMoY29zdHMpKSA9PSAwIHwgc3VtKGFzLm51bWVyaWMobWF4LmRpc3RhbmNlKSkgPT0gMCkgew0KKyAgICAgIHJldHVybihncmVwKHBhdHRlcm4sIHgsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQogICAgIHBhdHRlcm4gPC0gYXMuY2hhcmFjdGVyKHBhdHRlcm4pDQogICAgIGlmKCFpcy5jaGFyYWN0ZXIoeCkpIHggPC0gYXMuY2hhcmFjdGVyKHgpDQogDQpAQCAtMjkwLDYgKzI5Myw5IEBAIGFncmVwbCA8LQ0KIGZ1bmN0aW9uKHBhdHRlcm4sIHgsIG1heC5kaXN0YW5jZSA9IDAuMSwgY29zdHMgPSBOVUxMLA0KICAgICAgICAgIGlnbm9yZS5jYXNlID0gRkFMU0UsIGZpeGVkID0gVFJVRSwgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgIGlmIChtYXguZGlzdGFuY2UgPT0gMCB8IHN1bShhcy5udW1lcmljKGNvc3RzKSkgPT0gMCB8IHN1bShhcy5udW1lcmljKG1heC5kaXN0YW5jZSkpID09IDApIHsNCisgICAgICByZXR1cm4oZ3JlcGwocGF0dGVybiwgeCwgaWdub3JlLmNhc2UsIGZpeGVkLCB1c2VCeXRlcykpDQorICAgIH0NCiAgICAgcGF0dGVybiA8LSBhcy5jaGFyYWN0ZXIocGF0dGVybikNCiAgICAgaWYoIWlzLmNoYXJhY3Rlcih4KSkgeCA8LSBhcy5jaGFyYWN0ZXIoeCkNCiANCmRpZmYgLS1naXQgYS9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlIgYi9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCmluZGV4IGFkODQ3NTYyZmUuLjZmNGIwMjMyYzQgMTAwNjQ0DQotLS0gYS9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCisrKyBiL3NyYy9saWJyYXJ5L3V0aWxzL1IvYWRpc3QuUg0KQEAgLTgzLDYgKzgzLDExIEBAIGFyZWdleGVjIDwtDQogZnVuY3Rpb24ocGF0dGVybiwgdGV4dCwgbWF4LmRpc3RhbmNlID0gMC4xLCBjb3N0cyA9IE5VTEwsDQogICAgICAgICAgaWdub3JlLmNhc2UgPSBGQUxTRSwgZml4ZWQgPSBGQUxTRSwgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgIGlmICggbWF4LmRpc3RhbmNlID09IDAgfCBzdW0oYXMubnVtZXJpYyhjb3N0cykpIHwgDQorICAgICAgICBzdW0oYXMubnVtZXJpYyhtYXguZGlzdGFuY2UpKSkgew0KKyAgICAgIHJldHVybihyZWdleGVjKHBhdHRlcm4sIHRleHQsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQorDQogICAgICMjIFRSRSBuZWVkcyBpbnRlZ2VyIGNvc3RzOiBjb2VyY2UgaGVyZSBmb3Igc2ltcGxpY2l0eS4NCiAgICAgY29zdHMgPC0gYXMuaW50ZWdlciguYW1hdGNoX2Nvc3RzKGNvc3RzKSkNCiAgICAgYm91bmRzIDwtIC5hbWF0Y2hfYm91bmRzKG1heC5kaXN0YW5jZSk="
+        },
+        {
+          "data": "ZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQppbmRleCAwMTE2YmRkNzljLi42NzUxODE5ZDE3IDEwMDY0NA0KLS0tIGEvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KKysrIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KQEAgLTI3NSw2ICsyNzUsOSBAQCBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCB2YWx1ZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsDQogICAgICAgICAgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwIHwgc3VtKGFzLm51bWVyaWMoY29zdHMpKSA9PSAwIHwgc3VtKGFzLm51bWVyaWMobWF4LmRpc3RhbmNlKSkgPT0gMCkgew0KKyAgICAgIHJldHVybihncmVwKHBhdHRlcm4sIHgsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQogICAgIHBhdHRlcm4gPC0gYXMuY2hhcmFjdGVyKHBhdHRlcm4pDQogICAgIGlmKCFpcy5jaGFyYWN0ZXIoeCkpIHggPC0gYXMuY2hhcmFjdGVyKHgpDQogDQpAQCAtMjkwLDYgKzI5Myw5IEBAIGFncmVwbCA8LQ0KIGZ1bmN0aW9uKHBhdHRlcm4sIHgsIG1heC5kaXN0YW5jZSA9IDAuMSwgY29zdHMgPSBOVUxMLA0KICAgICAgICAgIGlnbm9yZS5jYXNlID0gRkFMU0UsIGZpeGVkID0gVFJVRSwgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgIGlmIChtYXguZGlzdGFuY2UgPT0gMCB8IHN1bShhcy5udW1lcmljKGNvc3RzKSkgPT0gMCB8IHN1bShhcy5udW1lcmljKG1heC5kaXN0YW5jZSkpID09IDApIHsNCisgICAgICByZXR1cm4oZ3JlcGwocGF0dGVybiwgeCwgaWdub3JlLmNhc2UsIGZpeGVkLCB1c2VCeXRlcykpDQorICAgIH0NCiAgICAgcGF0dGVybiA8LSBhcy5jaGFyYWN0ZXIocGF0dGVybikNCiAgICAgaWYoIWlzLmNoYXJhY3Rlcih4KSkgeCA8LSBhcy5jaGFyYWN0ZXIoeCkNCiANCmRpZmYgLS1naXQgYS9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlIgYi9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCmluZGV4IGFkODQ3NTYyZmUuLmFlMDFhOTczN2EgMTAwNjQ0DQotLS0gYS9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCisrKyBiL3NyYy9saWJyYXJ5L3V0aWxzL1IvYWRpc3QuUg0KQEAgLTgzLDYgKzgzLDExIEBAIGFyZWdleGVjIDwtDQogZnVuY3Rpb24ocGF0dGVybiwgdGV4dCwgbWF4LmRpc3RhbmNlID0gMC4xLCBjb3N0cyA9IE5VTEwsDQogICAgICAgICAgaWdub3JlLmNhc2UgPSBGQUxTRSwgZml4ZWQgPSBGQUxTRSwgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgIGlmICggbWF4LmRpc3RhbmNlID09IDAgfCBzdW0oYXMubnVtZXJpYyhjb3N0cykpIHwgDQorICAgICAgICBzdW0oYXMubnVtZXJpYyhtYXguZGlzdGFuY2UpKSA9PSAwKSB7DQorICAgICAgcmV0dXJuKHJlZ2V4ZWMocGF0dGVybiwgdGV4dCwgaWdub3JlLmNhc2UsIGZpeGVkLCB1c2VCeXRlcykpDQorICAgIH0NCisNCiAgICAgIyMgVFJFIG5lZWRzIGludGVnZXIgY29zdHM6IGNvZXJjZSBoZXJlIGZvciBzaW1wbGljaXR5Lg0KICAgICBjb3N0cyA8LSBhcy5pbnRlZ2VyKC5hbWF0Y2hfY29zdHMoY29zdHMpKQ0KICAgICBib3VuZHMgPC0gLmFtYXRjaF9ib3VuZHMobWF4LmRpc3RhbmNlKQ0K",
+          "last_change_time": "2026-12-01T19:50:38Z",
+          "size": 1695,
+          "is_private": false,
+          "id": 4226,
+          "bug_id": 19383,
+          "creator": "elin.waring",
+          "summary": "Updated patch v4",
+          "flags": [],
+          "file_name": "file_19383.txt",
+          "is_patch": true,
+          "is_obsolete": true,
+          "creation_time": "2026-12-01T16:25:54Z",
+          "content_type": "text/plain"
+        },
+        {
+          "creation_time": "2026-12-01T19:50:38Z",
+          "content_type": "text/plain",
+          "file_name": "file_19383.txt",
+          "is_patch": true,
+          "is_obsolete": false,
+          "bug_id": 19383,
+          "creator": "elin.waring",
+          "summary": "v5",
+          "flags": [],
+          "id": 4227,
+          "is_private": false,
+          "data": "ZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9ncmVwLlIgYi9zcmMvbGlicmFyeS9iYXNlL1IvZ3JlcC5SDQppbmRleCAwMTE2YmRkNzljLi5lMzYwZDI2MjI0IDEwMDY0NA0KLS0tIGEvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KKysrIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2dyZXAuUg0KQEAgLTI3NSw2ICsyNzUsOSBAQCBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCB2YWx1ZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsDQogICAgICAgICAgdXNlQnl0ZXMgPSBGQUxTRSkNCiB7DQorICAgaWYgKG1heC5kaXN0YW5jZSA9PSAwIHwgIWlzLm51bGwoY29zdHMpICYgc3VtKGFzLm51bWVyaWMoY29zdHMpKSA9PSAwICB8IHN1bShhcy5udW1lcmljKG1heC5kaXN0YW5jZSkpID09IDApIHsNCisgICAgICByZXR1cm4oZ3JlcChwYXR0ZXJuLCB4LCBpZ25vcmUuY2FzZSwgZml4ZWQsIHVzZUJ5dGVzKSkNCisgICAgfQ0KICAgICBwYXR0ZXJuIDwtIGFzLmNoYXJhY3RlcihwYXR0ZXJuKQ0KICAgICBpZighaXMuY2hhcmFjdGVyKHgpKSB4IDwtIGFzLmNoYXJhY3Rlcih4KQ0KIA0KQEAgLTI5MCw2ICsyOTMsOSBAQCBhZ3JlcGwgPC0NCiBmdW5jdGlvbihwYXR0ZXJuLCB4LCBtYXguZGlzdGFuY2UgPSAwLjEsIGNvc3RzID0gTlVMTCwNCiAgICAgICAgICBpZ25vcmUuY2FzZSA9IEZBTFNFLCBmaXhlZCA9IFRSVUUsIHVzZUJ5dGVzID0gRkFMU0UpDQogew0KKyAgICBpZiAobWF4LmRpc3RhbmNlID09IDAgfCAhaXMubnVsbChjb3N0cykgJiBzdW0oYXMubnVtZXJpYyhjb3N0cykpID09IDAgfCBzdW0oYXMubnVtZXJpYyhtYXguZGlzdGFuY2UpKSA9PSAwKSB7DQorICAgICAgcmV0dXJuKGdyZXBsKHBhdHRlcm4sIHgsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQogICAgIHBhdHRlcm4gPC0gYXMuY2hhcmFjdGVyKHBhdHRlcm4pDQogICAgIGlmKCFpcy5jaGFyYWN0ZXIoeCkpIHggPC0gYXMuY2hhcmFjdGVyKHgpDQogDQpkaWZmIC0tZ2l0IGEvc3JjL2xpYnJhcnkvdXRpbHMvUi9hZGlzdC5SIGIvc3JjL2xpYnJhcnkvdXRpbHMvUi9hZGlzdC5SDQppbmRleCBhZDg0NzU2MmZlLi5lMDY4MThhZDQyIDEwMDY0NA0KLS0tIGEvc3JjL2xpYnJhcnkvdXRpbHMvUi9hZGlzdC5SDQorKysgYi9zcmMvbGlicmFyeS91dGlscy9SL2FkaXN0LlINCkBAIC04Myw2ICs4MywxMSBAQCBhcmVnZXhlYyA8LQ0KIGZ1bmN0aW9uKHBhdHRlcm4sIHRleHQsIG1heC5kaXN0YW5jZSA9IDAuMSwgY29zdHMgPSBOVUxMLA0KICAgICAgICAgIGlnbm9yZS5jYXNlID0gRkFMU0UsIGZpeGVkID0gRkFMU0UsIHVzZUJ5dGVzID0gRkFMU0UpDQogew0KKyAgICBpZiAoIG1heC5kaXN0YW5jZSA9PSAwIHwgIWlzLm51bGwoY29zdHMpICYgc3VtKGFzLm51bWVyaWMoY29zdHMpKSB8IA0KKyAgICAgICAgc3VtKGFzLm51bWVyaWMobWF4LmRpc3RhbmNlKSkgPT0gMCkgew0KKyAgICAgIHJldHVybihyZWdleGVjKHBhdHRlcm4sIHRleHQsIGlnbm9yZS5jYXNlLCBmaXhlZCwgdXNlQnl0ZXMpKQ0KKyAgICB9DQorDQogICAgICMjIFRSRSBuZWVkcyBpbnRlZ2VyIGNvc3RzOiBjb2VyY2UgaGVyZSBmb3Igc2ltcGxpY2l0eS4NCiAgICAgY29zdHMgPC0gYXMuaW50ZWdlciguYW1hdGNoX2Nvc3RzKGNvc3RzKSkNCiAgICAgYm91bmRzIDwtIC5hbWF0Y2hfYm91bmRzKG1heC5kaXN0YW5jZSkNCg==",
+          "size": 1750,
+          "last_change_time": "2026-12-01T19:50:38Z"
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-12-04 22:19:18"
+}
