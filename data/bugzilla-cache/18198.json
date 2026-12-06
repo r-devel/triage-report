@@ -1,0 +1,229 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "is_confirmed": false,
+        "groups": [],
+        "is_creator_accessible": true,
+        "see_also": [],
+        "product": "R",
+        "priority": "P5",
+        "last_change_time": "2026-12-06T02:18:28Z",
+        "platform": "Other",
+        "op_sys": "macOS",
+        "id": 18198,
+        "summary": "[PATCH] Improve performance of default format guessing in `format.POSIXlt()`",
+        "flags": [],
+        "whiteboard": "",
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "alias": [],
+        "keywords": [],
+        "creator_detail": {
+          "id": 3237,
+          "name": "davis",
+          "real_name": "Davis Vaughan"
+        },
+        "severity": "normal",
+        "dupe_of": {},
+        "depends_on": [],
+        "cc": [],
+        "is_open": true,
+        "assigned_to": "R-core",
+        "component": "Language",
+        "creator": "davis",
+        "url": "",
+        "resolution": "",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "target_milestone": "---",
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "deadline": {},
+        "cc_detail": [],
+        "classification": "Unclassified",
+        "status": "UNCONFIRMED",
+        "creation_time": "2021-09-23T19:38:03Z"
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "18198": {
+        "comments": [
+          {
+            "id": 97758,
+            "is_private": false,
+            "creation_time": "2021-09-23T19:38:03Z",
+            "count": 0,
+            "text": "Created attachment 2917\nDon't retain names while unlisting time components\n\n`format.POSIXlt()` will attempt to \"guess\" at a default format if none is supplied. This is surprisingly slow when compared to supplying a format directly.\n\n```\nx <- rep(as.POSIXlt(\"2019-01-01\"), 1e6)\n\nbench::mark(\n  format(x), \n  format(x, format = \"%Y-%m-%d\"), \n  iterations = 10\n)\n#> # A tibble: 2 x 6\n#>   expression                          min   median `itr/sec` mem_alloc `gc/sec`\n#>   <bch:expr>                     <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>\n#> 1 format(x)                         1.37s    1.41s     0.684   328.5MB    2.12 \n#> 2 format(x, format = \"%Y-%m-%d\") 530.46ms 566.58ms     1.70     57.2MB    0.682\n```\n\nIt turns out that most of the difference here is due to a call to `unlist()` in `format.POSIXlt()` that unlists the time components [1]. Since the list is named (i.e. with `\"sec\"`, `\"min\"`, `\"hour\"`), those names are propagated onto the output, and this is actually what takes most of the time. These names are not required anywhere, so setting `use.names = FALSE` here would give us performance that is much closer to supplying the format directly.\n\n```\nx <- rep(as.POSIXlt(\"2019-01-01\"), 1e6)\nx <- unclass(x)[1:3]\n\nbench::mark(\n  unlist(x),\n  unlist(x, use.names = FALSE),\n  iterations = 10,\n  check = FALSE\n)\n#> # A tibble: 2 × 6\n#>   expression                        min   median `itr/sec` mem_alloc `gc/sec`\n#>   <bch:expr>                   <bch:tm> <bch:tm>     <dbl> <bch:byt>    <dbl>\n#> 1 unlist(x)                    576.56ms 580.09ms      1.72    76.8MB     7.76\n#> 2 unlist(x, use.names = FALSE)   6.73ms   8.64ms    112.      22.9MB    28.0\n```\n\nNote that `format.POSIXlt()` is used in many places, like the `as.character()` methods for Date and POSIXct, so this would have multiple benefits.\n\nAttached is a patch that simply sets `use.names = FALSE` in that `unlist()` call.\n\n[1] https://github.com/wch/r-source/blob/3096c0b727f4ff3dca1b5dbf1e0a61ef8ce94b00/src/library/base/R/datetime.R#L388",
+            "tags": [],
+            "bug_id": 18198,
+            "time": "2021-09-23T19:38:03Z",
+            "is_markdown": true,
+            "attachment_id": 2917,
+            "creator": "davis"
+          },
+          {
+            "id": 97760,
+            "is_private": false,
+            "creation_time": "2021-09-24T07:04:32Z",
+            "count": 1,
+            "text": "Created attachment 2918\nNo unlist; process secs only if there is nonzero",
+            "tags": [],
+            "bug_id": 18198,
+            "time": "2021-09-24T07:04:32Z",
+            "attachment_id": 2918,
+            "creator": "suharto_anggono",
+            "is_markdown": true
+          },
+          {
+            "count": 2,
+            "text": "Created attachment 2919\nNo unlist; iteratively eliminate secs",
+            "is_private": false,
+            "id": 97761,
+            "creation_time": "2021-09-24T07:06:05Z",
+            "tags": [],
+            "time": "2021-09-24T07:06:05Z",
+            "bug_id": 18198,
+            "is_markdown": true,
+            "attachment_id": 2919,
+            "creator": "suharto_anggono"
+          },
+          {
+            "creator": "suharto_anggono",
+            "is_markdown": true,
+            "attachment_id": 2920,
+            "bug_id": 18198,
+            "time": "2021-09-24T07:48:35Z",
+            "tags": [],
+            "creation_time": "2021-09-24T07:48:35Z",
+            "is_private": false,
+            "id": 97762,
+            "text": "Created attachment 2920\nNo unlist; process secs only if there is nonzero\n\nAvoid warning from `any`, in case that `x$min` or `x$hour` is double",
+            "count": 3
+          },
+          {
+            "text": "Created attachment 2921\nNo unlist; iteratively eliminate secs",
+            "count": 4,
+            "creation_time": "2021-09-24T07:49:50Z",
+            "is_private": false,
+            "id": 97763,
+            "bug_id": 18198,
+            "time": "2021-09-24T07:49:50Z",
+            "is_markdown": true,
+            "creator": "suharto_anggono",
+            "attachment_id": 2921,
+            "tags": []
+          },
+          {
+            "tags": [],
+            "creator": "kevinushey",
+            "bug_id": 18198,
+            "creation_time": "2026-12-06T02:18:28Z",
+            "count": 5,
+            "text": "The change from attachment 2917 is in the current sources: format.POSIXlt() calls unlist(unclass(x_)[1L:3L], use.names = FALSE). With R 4.6.1 and R-devel, format(x) for the 1e6-element example takes 0.42 s against 0.37 s with an explicit format. I think this can be closed.",
+            "attachment_id": {},
+            "is_markdown": true,
+            "time": "2026-12-06T02:18:28Z",
+            "id": 104699,
+            "is_private": false
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "18198": [
+        {
+          "creation_time": "2021-09-23T19:38:03Z",
+          "content_type": "text/plain",
+          "bug_id": 18198,
+          "creator": "davis",
+          "summary": "Don't retain names while unlisting time components",
+          "flags": [],
+          "file_name": "faster-format-posixlt.patch",
+          "is_patch": true,
+          "is_obsolete": false,
+          "id": 2917,
+          "is_private": false,
+          "data": "ZGlmZiAtLWdpdCBhL3NyYy9saWJyYXJ5L2Jhc2UvUi9kYXRldGltZS5SIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2RhdGV0aW1lLlIKaW5kZXggMGQ1MGE1Nzc2Yy4uN2YyYTc3ZjAzOSAxMDA2NDQKLS0tIGEvc3JjL2xpYnJhcnkvYmFzZS9SL2RhdGV0aW1lLlIKKysrIGIvc3JjL2xpYnJhcnkvYmFzZS9SL2RhdGV0aW1lLlIKQEAgLTM4NSw3ICszODUsNyBAQCBmb3JtYXQuUE9TSVhsdCA8LSBmdW5jdGlvbih4LCBmb3JtYXQgPSAiIiwgdXNldHogPSBGQUxTRSwgLi4uKQogICAgIGlmKCFpbmhlcml0cyh4LCAiUE9TSVhsdCIpKSBzdG9wKCJ3cm9uZyBjbGFzcyIpCiAgICAgaWYoYW55KGYwIDwtIGZvcm1hdCA9PSAiIikpIHsKICAgICAgICAgIyMgbmVlZCBsaXN0IFsgbWV0aG9kIGhlcmUuCi0JdGltZXMgPC0gdW5saXN0KHVuY2xhc3MoeClbMUw6M0xdKVtmMF0KKwl0aW1lcyA8LSB1bmxpc3QodW5jbGFzcyh4KVsxTDozTF0sIHVzZS5uYW1lcyA9IEZBTFNFKVtmMF0KIAlzZWNzIDwtIHgkc2VjW2YwXTsgc2VjcyA8LSBzZWNzWyFpcy5uYShzZWNzKV0KICAgICAgICAgbnAgPC0gZ2V0T3B0aW9uKCJkaWdpdHMuc2VjcyIpCiAgICAgICAgIG5wIDwtIGlmKGlzLm51bGwobnApKSAwTCBlbHNlIG1pbig2TCwgbnAp",
+          "last_change_time": "2021-09-23T19:38:03Z",
+          "size": 630
+        },
+        {
+          "creation_time": "2021-09-24T07:04:32Z",
+          "content_type": "text/plain",
+          "is_patch": true,
+          "file_name": "datetime.patch",
+          "is_obsolete": true,
+          "creator": "suharto_anggono",
+          "summary": "No unlist; process secs only if there is nonzero",
+          "bug_id": 18198,
+          "flags": [],
+          "is_private": false,
+          "id": 2918,
+          "last_change_time": "2021-09-24T07:48:35Z",
+          "size": 892,
+          "data": "LS0tIGRhdGV0aW1lLlIJMjAyMS0wOS0yNCAwNjo0NDozNS4wNDc5NjY0MDcgKzAwMDAKKysrIGRhdGV0aW1lX25ldy5SCTIwMjEtMDktMjQgMDY6NDQ6MzUuMDQzOTY2NDQxICswMDAwCkBAIC0zODQsMTAgKzM4NCw4IEBACiB7CiAgICAgaWYoIWluaGVyaXRzKHgsICJQT1NJWGx0IikpIHN0b3AoIndyb25nIGNsYXNzIikKICAgICBpZihhbnkoZjAgPC0gZm9ybWF0ID09ICIiKSkgewotICAgICAgICAjIyBuZWVkIGxpc3QgWyBtZXRob2QgaGVyZS4KLQl0aW1lcyA8LSB1bmxpc3QodW5jbGFzcyh4KVsxTDozTF0pW2YwXQogCXNlY3MgPC0geCRzZWNbZjBdOyBzZWNzIDwtIHNlY3NbIWlzLm5hKHNlY3MpXQotICAgICAgICBucCA8LSBnZXRPcHRpb24oImRpZ2l0cy5zZWNzIikKKyAgICAgICAgbnAgPC0gaWYoaGFzLnNlY3MgPC0gYW55KGFzLmxvZ2ljYWwoc2VjcykpKSBnZXRPcHRpb24oImRpZ2l0cy5zZWNzIikgIyBlbHNlIE5VTEwKICAgICAgICAgbnAgPC0gaWYoaXMubnVsbChucCkpIDBMIGVsc2UgbWluKDZMLCBucCkKICAgICAgICAgaWYobnAgPj0gMUwpCiAgICAgICAgICAgICBmb3IgKGkgaW4gc2VxX2xlbihucCktIDFMKQpAQCAtMzk2LDcgKzM5NCw3IEBACiAgICAgICAgICAgICAgICAgICAgIGJyZWFrCiAgICAgICAgICAgICAgICAgfQogCWZvcm1hdFtmMF0gPC0KLQkgICAgaWYoYWxsKHRpbWVzWyFpcy5uYSh0aW1lcyldID09IDApKSAiJVktJW0tJWQiCisJICAgIGlmKCFoYXMuc2VjcyAmJiAhYW55KHgkbWluW2YwXSwgeCRob3VyW2YwXSwgbmEucm0gPSBUUlVFKSkgIiVZLSVtLSVkIgogCSAgICBlbHNlIGlmKG5wID09IDBMKSAiJVktJW0tJWQgJUg6JU06JVMiCiAJICAgIGVsc2UgcGFzdGUwKCIlWS0lbS0lZCAlSDolTTolT1MiLCBucCkKICAgICB9Cg=="
+        },
+        {
+          "creation_time": "2021-09-24T07:06:05Z",
+          "content_type": "text/plain",
+          "summary": "No unlist; iteratively eliminate secs",
+          "creator": "suharto_anggono",
+          "bug_id": 18198,
+          "flags": [],
+          "is_patch": true,
+          "file_name": "datetime2.patch",
+          "is_obsolete": true,
+          "id": 2919,
+          "is_private": false,
+          "size": 1001,
+          "last_change_time": "2021-09-24T07:49:50Z",
+          "data": "LS0tIGRhdGV0aW1lLlIJMjAyMS0wOS0yNCAwNjo0NDozNS4wNDc5NjY0MDcgKzAwMDAKKysrIGRhdGV0aW1lX25ldzIuUgkyMDIxLTA5LTI0IDA2OjQ0OjM1LjA0Nzk2NjQwNyArMDAwMApAQCAtMzg0LDE5ICszODQsMTggQEAKIHsKICAgICBpZighaW5oZXJpdHMoeCwgIlBPU0lYbHQiKSkgc3RvcCgid3JvbmcgY2xhc3MiKQogICAgIGlmKGFueShmMCA8LSBmb3JtYXQgPT0gIiIpKSB7Ci0gICAgICAgICMjIG5lZWQgbGlzdCBbIG1ldGhvZCBoZXJlLgotCXRpbWVzIDwtIHVubGlzdCh1bmNsYXNzKHgpWzFMOjNMXSlbZjBdCiAJc2VjcyA8LSB4JHNlY1tmMF07IHNlY3MgPC0gc2Vjc1shaXMubmEoc2VjcyldCisJbnMgPC0gbGVuZ3RoKHNlY3MgPC0gc2Vjc1thcy5sb2dpY2FsKHNlY3MpXSkKICAgICAgICAgbnAgPC0gZ2V0T3B0aW9uKCJkaWdpdHMuc2VjcyIpCiAgICAgICAgIG5wIDwtIGlmKGlzLm51bGwobnApKSAwTCBlbHNlIG1pbig2TCwgbnApCiAgICAgICAgIGlmKG5wID49IDFMKQogICAgICAgICAgICAgZm9yIChpIGluIHNlcV9sZW4obnApLSAxTCkKLSAgICAgICAgICAgICAgICBpZihhbGwoIGFicyhzZWNzIC0gcm91bmQoc2VjcywgaSkpIDwgMWUtNiApKSB7CisgICAgICAgICAgICAgICAgaWYoIWxlbmd0aChzZWNzIDwtIHNlY3NbIGFicyhzZWNzIC0gcm91bmQoc2VjcywgaSkpID49IDFlLTYgXSkpIHsKICAgICAgICAgICAgICAgICAgICAgbnAgPC0gaQogICAgICAgICAgICAgICAgICAgICBicmVhawogICAgICAgICAgICAgICAgIH0KIAlmb3JtYXRbZjBdIDwtCi0JICAgIGlmKGFsbCh0aW1lc1shaXMubmEodGltZXMpXSA9PSAwKSkgIiVZLSVtLSVkIgorCSAgICBpZighbnMgJiYgIWFueSh4JG1pbltmMF0sIHgkaG91cltmMF0sIG5hLnJtID0gVFJVRSkpICIlWS0lbS0lZCIKIAkgICAgZWxzZSBpZihucCA9PSAwTCkgIiVZLSVtLSVkICVIOiVNOiVTIgogCSAgICBlbHNlIHBhc3RlMCgiJVktJW0tJWQgJUg6JU06JU9TIiwgbnApCiAgICAgfQo="
+        },
+        {
+          "is_private": false,
+          "id": 2920,
+          "data": "LS0tIGRhdGV0aW1lLlIJMjAyMS0wOS0yNCAwNjo0NDozNS4wNDc5NjY0MDcgKzAwMDAKKysrIGRhdGV0aW1lX25ldy5SCTIwMjEtMDktMjQgMDY6NDQ6MzUuMDQzOTY2NDQxICswMDAwCkBAIC0zODQsMTAgKzM4NCw4IEBACiB7CiAgICAgaWYoIWluaGVyaXRzKHgsICJQT1NJWGx0IikpIHN0b3AoIndyb25nIGNsYXNzIikKICAgICBpZihhbnkoZjAgPC0gZm9ybWF0ID09ICIiKSkgewotICAgICAgICAjIyBuZWVkIGxpc3QgWyBtZXRob2QgaGVyZS4KLQl0aW1lcyA8LSB1bmxpc3QodW5jbGFzcyh4KVsxTDozTF0pW2YwXQogCXNlY3MgPC0geCRzZWNbZjBdOyBzZWNzIDwtIHNlY3NbIWlzLm5hKHNlY3MpXQotICAgICAgICBucCA8LSBnZXRPcHRpb24oImRpZ2l0cy5zZWNzIikKKyAgICAgICAgbnAgPC0gaWYoIShzMCA8LSBhbGwoc2VjcyA9PSAwKSkpIGdldE9wdGlvbigiZGlnaXRzLnNlY3MiKSAjIGVsc2UgTlVMTAogICAgICAgICBucCA8LSBpZihpcy5udWxsKG5wKSkgMEwgZWxzZSBtaW4oNkwsIG5wKQogICAgICAgICBpZihucCA+PSAxTCkKICAgICAgICAgICAgIGZvciAoaSBpbiBzZXFfbGVuKG5wKS0gMUwpCkBAIC0zOTYsNyArMzk0LDcgQEAKICAgICAgICAgICAgICAgICAgICAgYnJlYWsKICAgICAgICAgICAgICAgICB9CiAJZm9ybWF0W2YwXSA8LQotCSAgICBpZihhbGwodGltZXNbIWlzLm5hKHRpbWVzKV0gPT0gMCkpICIlWS0lbS0lZCIKKwkgICAgaWYoczAgJiYgYWxsKHgkbWluW2YwXSA9PSAwTCwgeCRob3VyW2YwXSA9PSAwTCwgbmEucm0gPSBUUlVFKSkgIiVZLSVtLSVkIgogCSAgICBlbHNlIGlmKG5wID09IDBMKSAiJVktJW0tJWQgJUg6JU06JVMiCiAJICAgIGVsc2UgcGFzdGUwKCIlWS0lbS0lZCAlSDolTTolT1MiLCBucCkKICAgICB9Cg==",
+          "size": 886,
+          "last_change_time": "2021-09-24T07:48:35Z",
+          "creation_time": "2021-09-24T07:48:35Z",
+          "content_type": "text/plain",
+          "file_name": "datetime.patch",
+          "is_patch": true,
+          "is_obsolete": false,
+          "bug_id": 18198,
+          "summary": "No unlist; process secs only if there is nonzero",
+          "creator": "suharto_anggono",
+          "flags": []
+        },
+        {
+          "is_private": false,
+          "id": 2921,
+          "data": "LS0tIGRhdGV0aW1lLlIJMjAyMS0wOS0yNCAwNjo0NDozNS4wNDc5NjY0MDcgKzAwMDAKKysrIGRhdGV0aW1lX25ldzIuUgkyMDIxLTA5LTI0IDA2OjQ0OjM1LjA0Nzk2NjQwNyArMDAwMApAQCAtMzg0LDE5ICszODQsMTggQEAKIHsKICAgICBpZighaW5oZXJpdHMoeCwgIlBPU0lYbHQiKSkgc3RvcCgid3JvbmcgY2xhc3MiKQogICAgIGlmKGFueShmMCA8LSBmb3JtYXQgPT0gIiIpKSB7Ci0gICAgICAgICMjIG5lZWQgbGlzdCBbIG1ldGhvZCBoZXJlLgotCXRpbWVzIDwtIHVubGlzdCh1bmNsYXNzKHgpWzFMOjNMXSlbZjBdCiAJc2VjcyA8LSB4JHNlY1tmMF07IHNlY3MgPC0gc2Vjc1shaXMubmEoc2VjcyldCisJczAgPC0gIWxlbmd0aChzZWNzIDwtIHNlY3Nbc2VjcyAhPSAwXSkKICAgICAgICAgbnAgPC0gZ2V0T3B0aW9uKCJkaWdpdHMuc2VjcyIpCiAgICAgICAgIG5wIDwtIGlmKGlzLm51bGwobnApKSAwTCBlbHNlIG1pbig2TCwgbnApCiAgICAgICAgIGlmKG5wID49IDFMKQogICAgICAgICAgICAgZm9yIChpIGluIHNlcV9sZW4obnApLSAxTCkKLSAgICAgICAgICAgICAgICBpZihhbGwoIGFicyhzZWNzIC0gcm91bmQoc2VjcywgaSkpIDwgMWUtNiApKSB7CisgICAgICAgICAgICAgICAgaWYoIWxlbmd0aChzZWNzIDwtIHNlY3NbIGFicyhzZWNzIC0gcm91bmQoc2VjcywgaSkpID49IDFlLTYgXSkpIHsKICAgICAgICAgICAgICAgICAgICAgbnAgPC0gaQogICAgICAgICAgICAgICAgICAgICBicmVhawogICAgICAgICAgICAgICAgIH0KIAlmb3JtYXRbZjBdIDwtCi0JICAgIGlmKGFsbCh0aW1lc1shaXMubmEodGltZXMpXSA9PSAwKSkgIiVZLSVtLSVkIgorCSAgICBpZihzMCAmJiBhbGwoeCRtaW5bZjBdID09IDBMLCB4JGhvdXJbZjBdID09IDBMLCBuYS5ybSA9IFRSVUUpKSAiJVktJW0tJWQiCiAJICAgIGVsc2UgaWYobnAgPT0gMEwpICIlWS0lbS0lZCAlSDolTTolUyIKIAkgICAgZWxzZSBwYXN0ZTAoIiVZLSVtLSVkICVIOiVNOiVPUyIsIG5wKQogICAgIH0K",
+          "last_change_time": "2021-09-24T07:49:50Z",
+          "size": 1005,
+          "content_type": "text/plain",
+          "creation_time": "2021-09-24T07:49:50Z",
+          "flags": [],
+          "bug_id": 18198,
+          "creator": "suharto_anggono",
+          "summary": "No unlist; iteratively eliminate secs",
+          "is_obsolete": false,
+          "file_name": "datetime2.patch",
+          "is_patch": true
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-06 02:18:28"
+}

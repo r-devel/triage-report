@@ -1,6 +1,6 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-04._
+_Automatically generated from the R Bugzilla dump updated 2026-12-06._
 
 ## Changes in past month
 
@@ -80,7 +80,7 @@ These Triage Team patches should be looked at next.
 #### Accuracy
 
 * [Bug 19277](https://bugs.r-project.org/show_bug.cgi?id=19277) — sample() without replacement draws zero-weight and least likely items with wrong probabilities (major patch, 2026-11-02)
-* [Bug 19397](https://bugs.r-project.org/show_bug.cgi?id=19397) — non-central qt() never returns for some p below pnorm(-ncp) (minor patch, 2026-12-03)
+* [Bug 19399](https://bugs.r-project.org/show_bug.cgi?id=19399) — non-central qchisq() never returns when the quantile is a small subnormal number (minor patch, 2026-12-05)
 
 #### I/O
 

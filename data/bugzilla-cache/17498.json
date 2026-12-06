@@ -1,0 +1,96 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "platform": "All",
+        "id": 17498,
+        "op_sys": "All",
+        "groups": [],
+        "is_creator_accessible": true,
+        "is_confirmed": false,
+        "priority": "P5",
+        "last_change_time": "2026-12-05T20:19:59Z",
+        "see_also": [],
+        "product": "R",
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "keywords": [],
+        "alias": [],
+        "flags": [],
+        "summary": "Wilcoxon two-sample test is not the same as the Mann-Whitney test",
+        "whiteboard": "",
+        "cc": [],
+        "depends_on": [],
+        "assigned_to": "R-core",
+        "is_open": true,
+        "severity": "enhancement",
+        "creator_detail": {
+          "real_name": "Rodney Sparapani",
+          "name": "rsparapa",
+          "id": 3183
+        },
+        "dupe_of": {},
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "cc_detail": [],
+        "deadline": {},
+        "target_milestone": "---",
+        "status": "UNCONFIRMED",
+        "classification": "Unclassified",
+        "creation_time": "2018-11-07T17:27:23Z",
+        "component": "Accuracy",
+        "creator": "rsparapa",
+        "version": "R 3.5.0",
+        "blocks": [],
+        "resolution": "",
+        "url": ""
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "comments": {},
+    "bugs": {
+      "17498": {
+        "comments": [
+          {
+            "is_markdown": false,
+            "attachment_id": {},
+            "creator": "rsparapa",
+            "time": "2018-11-07T17:27:23Z",
+            "bug_id": 17498,
+            "tags": [],
+            "text": "In the documentation for wilcox.test, the two-sample Wilcoxon Test is equated with the Mann-Whitney test.  Although, the tests can be demonstrated to be equivalent, they are not the exact same test numerically.  What wilcox.test is doing is really the Mann-Whitney test and not the two-sample Wilcoxon.  The name of wilcox.test gives you the impression that a Wilcoxon two-sample is being performed, but that is not the case.  There are various ways to fix this.  Of course, wilcox.test has been available for many years so backwards compatibility is important.  I would suggest adding an option like two.sample that defaults to \"Mann-Whitney\", but accepts \n\"Wilcoxon\" to perform the actual Wilcoxon test.  The difference between the tests is clearly explained in the reference supplied in the wilcox.test documentation (well, it is certainly explained in the second edition which is all I have access to). Myles Hollander and Douglas A. Wolfe (1973).  _Nonparametric\n     Statistical Methods_.  New York: John Wiley & Sons.  Pages 27-33\n     (one-sample), 68-75 (two-sample).\n     Or second edition (1999).",
+            "count": 0,
+            "creation_time": "2018-11-07T17:27:23Z",
+            "id": 94146,
+            "is_private": false
+          },
+          {
+            "bug_id": 17498,
+            "time": "2026-12-05T20:19:59Z",
+            "creator": "kevinushey",
+            "attachment_id": {},
+            "is_markdown": true,
+            "tags": [],
+            "text": "The Note in ?wilcox.test describes the two definitions and says which one R uses; that text dates from 2005. So the current behaviour is as documented, and what remains is a wish for an option to return the unadjusted rank sum.",
+            "count": 1,
+            "creation_time": "2026-12-05T20:19:59Z",
+            "id": 104682,
+            "is_private": false
+          }
+        ]
+      }
+    }
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "17498": []
+    }
+  },
+  "source_changed": "2026-12-05 20:19:59"
+}

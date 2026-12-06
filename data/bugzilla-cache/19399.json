@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "cc_detail": [],
+        "deadline": {},
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "target_milestone": "---",
+        "creation_time": "2026-12-05T19:59:00Z",
+        "classification": "Unclassified",
+        "status": "NEW",
+        "creator": "kevinushey",
+        "component": "Accuracy",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "url": "",
+        "resolution": "",
+        "depends_on": [],
+        "cc": [],
+        "assigned_to": "R-core",
+        "is_open": true,
+        "severity": "normal",
+        "creator_detail": {
+          "name": "kevinushey",
+          "id": 1044,
+          "real_name": "Kevin Ushey"
+        },
+        "dupe_of": {},
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "name": "R-core",
+          "id": 16
+        },
+        "keywords": [],
+        "alias": [],
+        "flags": [],
+        "summary": "non-central qchisq() never returns when the quantile is a small subnormal number",
+        "whiteboard": "",
+        "platform": "All",
+        "id": 19399,
+        "op_sys": "All",
+        "is_creator_accessible": true,
+        "groups": [],
+        "is_confirmed": true,
+        "last_change_time": "2026-12-05T19:59:10Z",
+        "priority": "P3",
+        "product": "R",
+        "see_also": []
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "19399": {
+        "comments": [
+          {
+            "text": "## Summary\n\n`qchisq(p, df, ncp)` never returns, and cannot be interrupted, when the quantile is a small subnormal number, e.g. `qchisq(1e-157, df = 1, ncp = 0)`. Fixes a reproducible hang reachable from plain R code.\n\n## Details\n\n`qnchisq()` in `src/nmath/qnchisq.c` inverts `pnchisq_raw()` by bisection and stops when the interval is narrower than `1e-13` times its midpoint. Below about 4.9e-311 neighbouring doubles are further apart than that, so once `lx` and `ux` are neighbours there, the midpoint rounds to one of them and the loop never ends. Both tails are affected. Seen in R 4.6.1; the code is the same in trunk r91033.\n\nReproducible example: attached as `qchisq-ncp-bisection-hang-repro.R`; it prints \"no result after 10 s\" for four calls, each run in a child process, where a result is expected at once.\n\nProposed patch: attached as `qchisq-ncp-bisection-hang.diff`; as for `qnt()` in PR#19397, it leaves the loop when the midpoint equals one of the ends, which changes no result of a search that ended before, and adds a regression test. The four calls then return values between 1.4e-320 and 2e-312.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/571, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while fuzzing R's distribution functions with OSS-Fuzz.",
+            "count": 0,
+            "creation_time": "2026-12-05T19:59:00Z",
+            "is_private": false,
+            "id": 104676,
+            "creator": "kevinushey",
+            "attachment_id": {},
+            "is_markdown": true,
+            "bug_id": 19399,
+            "time": "2026-12-05T19:59:00Z",
+            "tags": []
+          },
+          {
+            "tags": [],
+            "is_markdown": false,
+            "creator": "kevinushey",
+            "attachment_id": 4238,
+            "time": "2026-12-05T19:59:09Z",
+            "bug_id": 19399,
+            "count": 1,
+            "text": "Created attachment 4238\npatch: stop the qnchisq() bisection when its midpoint equals one of the ends (against r91033)",
+            "id": 104677,
+            "is_private": false,
+            "creation_time": "2026-12-05T19:59:09Z"
+          },
+          {
+            "tags": [],
+            "is_markdown": false,
+            "creator": "kevinushey",
+            "attachment_id": 4239,
+            "bug_id": 19399,
+            "time": "2026-12-05T19:59:10Z",
+            "is_private": false,
+            "id": 104678,
+            "creation_time": "2026-12-05T19:59:10Z",
+            "count": 2,
+            "text": "Created attachment 4239\nreproducer: four qchisq() calls, each in a child R process with a 10 s limit"
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "bugs": {
+      "19399": [
+        {
+          "file_name": "qchisq-ncp-bisection-hang.diff",
+          "is_patch": true,
+          "is_obsolete": false,
+          "bug_id": 19399,
+          "summary": "patch: stop the qnchisq() bisection when its midpoint equals one of the ends (against r91033)",
+          "creator": "kevinushey",
+          "flags": [],
+          "creation_time": "2026-12-05T19:59:09Z",
+          "content_type": "text/plain",
+          "data": "SW5kZXg6IHNyYy9ubWF0aC9xbmNoaXNxLmMKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gc3JjL25tYXRoL3FuY2hpc3EuYwkocmV2aXNpb24gOTEwMzMpCisrKyBzcmMvbm1hdGgvcW5jaGlzcS5jCSh3b3JraW5nIGNvcHkpCkBAIC05NSwxMCArOTUsMTQgQEAgZG91YmxlIHFuY2hpc3EoZG91YmxlIHAsIGRvdWJsZSBkZiwgZG91YmxlIG5jcCwgaW50IGxvd2VyX3RhaWwsIGludCBsb2dfcCkKIAkgICAgbHggKj0gMC41KTsKICAgICB9CiAKLSAgICAvKiAyLiBpbnRlcnZhbCAobHgsdXgpICBoYWx2aW5nIDogKi8KKyAgICAvKiAyLiBpbnRlcnZhbCAobHgsdXgpICBoYWx2aW5nIDoKKyAgICAgKiAgICBhbW9uZyBzdWJub3JtYWxzIHRoZSByZWxhdGl2ZSB0ZXN0IGJlbG93IG5ldmVyIGhvbGRzLCBzbyBhbHNvCisgICAgICogICAgc3RvcCB3aGVuIG5vIGRvdWJsZSBpcyBsZWZ0IGJldHdlZW4gbHggYW5kIHV4ICovCiAgICAgaWYobG93ZXJfdGFpbCkgewogCWRvIHsKIAkgICAgbnggPSAwLjUgKiAobHggKyB1eCk7CisJICAgIGlmIChueCA9PSBseCB8fCBueCA9PSB1eCkKKwkJYnJlYWs7CiAJICAgIGlmIChwbmNoaXNxX3JhdyhueCwgZGYsIG5jcCwgYWNjdSwgcmFjYywgMTAwMDAwLCBUUlVFLCBGQUxTRSkgPiBwKQogCQl1eCA9IG54OwogCSAgICBlbHNlCkBAIC0xMDgsNiArMTEyLDggQEAgZG91YmxlIHFuY2hpc3EoZG91YmxlIHAsIGRvdWJsZSBkZiwgZG91YmxlIG5jcCwgaW50IGxvd2VyX3RhaWwsIGludCBsb2dfcCkKICAgICB9IGVsc2UgewogCWRvIHsKIAkgICAgbnggPSAwLjUgKiAobHggKyB1eCk7CisJICAgIGlmIChueCA9PSBseCB8fCBueCA9PSB1eCkKKwkJYnJlYWs7CiAJICAgIGlmIChwbmNoaXNxX3JhdyhueCwgZGYsIG5jcCwgYWNjdSwgcmFjYywgMTAwMDAwLCBGQUxTRSwgRkFMU0UpIDwgcCkKIAkJdXggPSBueDsKIAkgICAgZWxzZQpJbmRleDogdGVzdHMvcmVnLWZ1enouUgo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSB0ZXN0cy9yZWctZnV6ei5SCShyZXZpc2lvbiA5MTAzMykKKysrIHRlc3RzL3JlZy1mdXp6LlIJKHdvcmtpbmcgY29weSkKQEAgLTY2OCw2ICs2NjgsMTggQEAgbG9jYWwoewogIyMgaGFsdmVkIGl0cyBzZWFyY2ggaW50ZXJ2YWwgb250byAwIGZvcmV2ZXIsIG5ldmVyIHJldHVybmluZywgaW4gUiA8PSA0LjYuMgogCiAKKyMjIG5vbi1jZW50cmFsIHFjaGlzcSgpIHdpdGggYSBzdWJub3JtYWwgcXVhbnRpbGUKK2xvY2FsKHsKKyAgICBxIDwtIGMocWNoaXNxKDFlLTE1NywgZGYgPSAxLCBuY3AgPSAwKSwKKyAgICAgICAgICAgcWNoaXNxKDFlLTgwLCBkZiA9IDAuNSwgbmNwID0gMCksCisgICAgICAgICAgIHFjaGlzcSgxZS0zMTIsIGRmID0gMiwgbmNwID0gMCksCisgICAgICAgICAgIHFjaGlzcSgwLjUsIGRmID0gMC4wMDE5LCBuY3AgPSAwLCBsb3dlci50YWlsID0gRkFMU0UpKQorICAgIHN0b3BpZm5vdChpcy5maW5pdGUocSksIHEgPiAwLCBxIDwgMWUtMzA3KQorfSkKKyMjIGhhbHZlZCBpdHMgc2VhcmNoIGludGVydmFsIGRvd24gdG8gdHdvIG5laWdoYm91cmluZyBzdWJub3JtYWxzIGFuZCB3ZW50IG9uCisjIyBmb3JldmVyLCBuZXZlciByZXR1cm5pbmcsIGluIFIgPD0gNC42LjIKKworCiAKICMjIGtlZXAgYXQgZW5kCiByYmluZChsYXN0ID0gIHByb2MudGltZSgpIC0gLnB0LAo=",
+          "size": 1760,
+          "last_change_time": "2026-12-05T19:59:09Z",
+          "id": 4238,
+          "is_private": false
+        },
+        {
+          "data": "IyMgTm9uLWNlbnRyYWwgcWNoaXNxKCkgd2l0aCBhIHF1YW50aWxlIGJlbG93IGFib3V0IDQuOWUtMzExOiB0aGUgc2VhcmNoIGluCiMjIHFuY2hpc3EoKSBuZXZlciBlbmRzLCBhbmQgaXQgY2Fubm90IGJlIGludGVycnVwdGVkLCBzbyBlYWNoIGNhbGwgcnVucyBpbgojIyBhIGNoaWxkIFIgcHJvY2VzcyB0aGF0IGlzIGtpbGxlZCBhZnRlciAxMCBzZWNvbmRzLgpjYWxscyA8LSBjKCJxY2hpc3EoMWUtMTU3LCBkZiA9IDEsIG5jcCA9IDApIiwKICAgICAgICAgICAicWNoaXNxKDFlLTgwLCBkZiA9IDAuNSwgbmNwID0gMCkiLAogICAgICAgICAgICJxY2hpc3EoMWUtMzEyLCBkZiA9IDIsIG5jcCA9IDApIiwKICAgICAgICAgICAicWNoaXNxKDAuNSwgZGYgPSAwLjAwMTksIG5jcCA9IDAsIGxvd2VyLnRhaWwgPSBGQUxTRSkiKQpyc2NyaXB0IDwtIGZpbGUucGF0aChSLmhvbWUoImJpbiIpLCAiUnNjcmlwdCIpCmZvciAoY2wgaW4gY2FsbHMpIHsKICAgIG91dCA8LSBzdXBwcmVzc1dhcm5pbmdzKHN5c3RlbTIocnNjcmlwdCwgYygiLWUiLCBzaFF1b3RlKGNsKSksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0ZG91dCA9IFRSVUUsIHN0ZGVyciA9IFRSVUUsIHRpbWVvdXQgPSAxMCkpCiAgICB0aW1lZC5vdXQgPC0gaWRlbnRpY2FsKGF0dHIob3V0LCAic3RhdHVzIiksIDEyNEwpCiAgICBjYXQoY2wsICI6IiwgaWYgKHRpbWVkLm91dCkgIm5vIHJlc3VsdCBhZnRlciAxMCBzIiBlbHNlIG91dCwgIlxuIikKfQojIyBSIDQuNi4xOiAibm8gcmVzdWx0IGFmdGVyIDEwIHMiIGZvciBhbGwgZm91ci4KIyMgRXhwZWN0ZWQ6IGVhY2ggcmV0dXJucyBhdCBvbmNlICh3aXRoIHRoZSBwYXRjaDogMS41NzA3OTZlLTMxNCwKIyMgMS4zNTA3NzVlLTMyMCwgMmUtMzEyIGFuZCAxLjUwMzE3ZS0zMTcpLgo=",
+          "size": 914,
+          "last_change_time": "2026-12-05T19:59:10Z",
+          "id": 4239,
+          "is_private": false,
+          "file_name": "qchisq-ncp-bisection-hang-repro.R",
+          "is_patch": false,
+          "is_obsolete": false,
+          "bug_id": 19399,
+          "creator": "kevinushey",
+          "summary": "reproducer: four qchisq() calls, each in a child R process with a 10 s limit",
+          "flags": [],
+          "creation_time": "2026-12-05T19:59:10Z",
+          "content_type": "text/plain"
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-12-05 19:59:10"
+}

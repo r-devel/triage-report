@@ -1,0 +1,173 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "target_milestone": "---",
+        "cc_detail": [
+          {
+            "name": "btyner",
+            "id": 430,
+            "real_name": "Benjamin Tyner"
+          }
+        ],
+        "deadline": {},
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "creation_time": "2016-11-04T17:06:07Z",
+        "classification": "Unclassified",
+        "status": "UNCONFIRMED",
+        "creator": "suharto_anggono",
+        "component": "Wishlist",
+        "resolution": "",
+        "url": "https://stat.ethz.ch/pipermail/r-devel/2016-November/073338.html",
+        "blocks": [],
+        "version": "R 3.3.*",
+        "cc": [
+          "btyner"
+        ],
+        "depends_on": [],
+        "is_open": true,
+        "assigned_to": "R-core",
+        "creator_detail": {
+          "id": 963,
+          "name": "suharto_anggono",
+          "real_name": "Suharto Anggono"
+        },
+        "severity": "enhancement",
+        "dupe_of": {},
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "alias": [],
+        "keywords": [],
+        "summary": "Wishlist: as.formula(<character>) not to eval arbitrarily",
+        "flags": [],
+        "whiteboard": "",
+        "platform": "ix86 (32-bit)",
+        "op_sys": "Windows 32-bit",
+        "id": 17177,
+        "is_confirmed": false,
+        "is_creator_accessible": true,
+        "groups": [],
+        "product": "R",
+        "see_also": [],
+        "last_change_time": "2026-12-05T20:18:50Z",
+        "priority": "P5"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "17177": {
+        "comments": [
+          {
+            "tags": [],
+            "time": "2016-11-04T17:06:07Z",
+            "bug_id": 17177,
+            "is_markdown": false,
+            "creator": "suharto_anggono",
+            "attachment_id": {},
+            "id": 92776,
+            "is_private": false,
+            "creation_time": "2016-11-04T17:06:07Z",
+            "count": 0,
+            "text": "Examples in https://stat.ethz.ch/pipermail/r-devel/2016-November/073338.html surprised me. They are reproduced below.\n\nR> as.formula(\"x\")\nError: evaluation nested too deeply: infinite recursion / options(expressions=)?\n\nR> as.formula(\"env\")\nError: object of type 'special' is not subsettable\nR> as.formula(\"...\")\nError in eval(expr, envir, enclos) : '...' used in an incorrect context\nR> y <- \"response ~ pred1 + pred2\"\nR> as.formula(\"y\")\nresponse ~ pred1 + pred2\nR> f <- function(x) { y <- \"foo ~ bar\" ; as.formula(x) }\nR> f(\"y\")\nresponse ~ pred1 + pred2\n<environment: 0x03276548>\nR> sessionInfo()\nR version 3.3.2 (2016-10-31)\nPlatform: i386-w64-mingw32/i386 (32-bit)\nRunning under: Windows XP (build 2600) Service Pack 2\n\nlocale:\n[1] LC_COLLATE=English_United States.1252\n[2] LC_CTYPE=English_United States.1252\n[3] LC_MONETARY=English_United States.1252\n[4] LC_NUMERIC=C\n[5] LC_TIME=English_United States.1252\n\nattached base packages:\n[1] stats     graphics  grDevices utils     datasets  methods   base\n\n\nThe following statement from https://stat.ethz.ch/pipermail/r-devel/2016-November/073338.html summarizes quite well.\nThe character method for formula works well if its 'x' argument looks like\na formula, but it doesn't act consistently otherwise.\n\nQuestions in https://stat.ethz.ch/pipermail/r-devel/2016-November/073339.html:\nIs it possible to add a note to the help page regarding the conclusion (or\neven the edge cases)?\nis it possible to add any validation for x in formula.character?\n\nMy own wish for as.formula(<character>) is not to do 'eval' arbitrarily or not to do 'eval' at all."
+          },
+          {
+            "tags": [],
+            "creator": "suharto_anggono",
+            "bug_id": 17177,
+            "creation_time": "2016-11-04T17:10:26Z",
+            "count": 1,
+            "text": "Created attachment 2179\nAttempted change\n\nChanged definition of the internal function 'notnull' in 'formula.default' is my attempt to get rid of \"not subsettable\" error.",
+            "is_markdown": false,
+            "attachment_id": 2179,
+            "time": "2016-11-04T17:10:26Z",
+            "is_private": false,
+            "id": 92777
+          },
+          {
+            "tags": [],
+            "bug_id": 17177,
+            "creator": "btyner",
+            "creation_time": "2016-11-04T17:52:49Z",
+            "count": 2,
+            "text": "Another one:\n\n> as.formula(\"text\")\nError: object of type 'closure' is not subsettable",
+            "time": "2016-11-04T17:52:49Z",
+            "attachment_id": {},
+            "is_markdown": false,
+            "is_private": false,
+            "id": 92778
+          },
+          {
+            "tags": [],
+            "creator": "btyner",
+            "is_markdown": false,
+            "attachment_id": {},
+            "time": "2016-11-07T15:19:55Z",
+            "bug_id": 17177,
+            "is_private": false,
+            "id": 92782,
+            "creation_time": "2016-11-07T15:19:55Z",
+            "count": 3,
+            "text": "Never mind; I'd forgotten about graphics::text\n\n(In reply to Benjamin Tyner from comment #2)\n> Another one:\n> \n> > as.formula(\"text\")\n> Error: object of type 'closure' is not subsettable"
+          },
+          {
+            "text": "(In reply to Suharto Anggono from comment #1)\n> Created attachment 2179 [details]\n> Attempted change\n> \n> Changed definition of the internal function 'notnull' in 'formula.default'\n> is my attempt to get rid of \"not subsettable\" error.\n\nPlease take a look at this.\n\nIn current R devel (r76409), validation for 'x' has been added in 'formula.character'. I think \"call\" case in 'formula.default' should have it, too.",
+            "count": 4,
+            "creation_time": "2019-04-21T11:53:31Z",
+            "id": 94370,
+            "is_private": false,
+            "bug_id": 17177,
+            "time": "2019-04-21T11:53:31Z",
+            "is_markdown": false,
+            "attachment_id": {},
+            "creator": "suharto_anggono",
+            "tags": []
+          },
+          {
+            "bug_id": 17177,
+            "time": "2026-12-05T20:18:50Z",
+            "creator": "kevinushey",
+            "is_markdown": true,
+            "attachment_id": {},
+            "tags": [],
+            "creation_time": "2026-12-05T20:18:50Z",
+            "id": 104681,
+            "is_private": false,
+            "text": "The examples from comment 0 now give a clean error in R 4.6.1 and R-devel, e.g. as.formula(\"x\") gives 'invalid formula \"x\": not a call', and as.formula(\"y\") no longer evaluates y. What remains from comment 4 is formula.default: formula(quote(x)) still fails with \"object of type 'symbol' is not subsettable\".",
+            "count": 5
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "17177": [
+        {
+          "creation_time": "2016-11-04T17:10:26Z",
+          "content_type": "text/plain",
+          "bug_id": 17177,
+          "creator": "suharto_anggono",
+          "summary": "Attempted change",
+          "flags": [],
+          "file_name": "models.diff",
+          "is_patch": true,
+          "is_obsolete": false,
+          "id": 2179,
+          "is_private": false,
+          "data": "LS0tIG1vZGVscy5SCTIwMTYtMTEtMDIgMjI6MTM6MjIuNjU2MjUwMDAwICswNzAwCisrKyBtb2RlbHNfbmV3LlIJMjAxNi0xMS0wNCAyMzowMzoyNi40MDYyNTAwMDAgKzA3MDAKQEAgLTEsNyArMSw3IEBACiAjICBGaWxlIHNyYy9saWJyYXJ5L3N0YXRzL1IvbW9kZWxzLlIKICMgIFBhcnQgb2YgdGhlIFIgcGFja2FnZSwgaHR0cHM6Ly93d3cuUi1wcm9qZWN0Lm9yZwogIwotIyAgQ29weXJpZ2h0IChDKSAxOTk1LTIwMTUgVGhlIFIgQ29yZSBUZWFtCisjICBDb3B5cmlnaHQgKEMpIDE5OTUtMjAxNiBUaGUgUiBDb3JlIFRlYW0KICMKICMgIFRoaXMgcHJvZ3JhbSBpcyBmcmVlIHNvZnR3YXJlOyB5b3UgY2FuIHJlZGlzdHJpYnV0ZSBpdCBhbmQvb3IgbW9kaWZ5CiAjICBpdCB1bmRlciB0aGUgdGVybXMgb2YgdGhlIEdOVSBHZW5lcmFsIFB1YmxpYyBMaWNlbnNlIGFzIHB1Ymxpc2hlZCBieQpAQCAtMTksOCArMTksOCBAQAogZm9ybXVsYSA8LSBmdW5jdGlvbih4LCAuLi4pIFVzZU1ldGhvZCgiZm9ybXVsYSIpCiBmb3JtdWxhLmRlZmF1bHQgPC0gZnVuY3Rpb24gKHggPSBOVUxMLCBlbnYgPSBwYXJlbnQuZnJhbWUoKSwgLi4uKQogewotICAgIG5vdEF0b21pYyA8LSAhaXMuYXRvbWljKHgpCi0gICAgbm90bnVsbCA8LSBmdW5jdGlvbih6KSBub3RBdG9taWMgJiYgIWlzLm51bGwoeikKKyAgICBmb3JjZSh4KSAgIyBpZiBlcnJvciwgbGV0IGl0IHN0b3AgZmlyc3QKKyAgICBub3RudWxsIDwtIGZ1bmN0aW9uKHopICFpcy5udWxsKHRyeUNhdGNoKHosIGVycm9yID0gZnVuY3Rpb24oZSkgTlVMTCkpCiAKICAgICBpZiAobm90bnVsbCh4JGZvcm11bGEpKSBldmFsKHgkZm9ybXVsYSkKICAgICBlbHNlIGlmIChub3RudWxsKHgkdGVybXMpKSB7eiA8LSB4JHRlcm1zOyBvbGRDbGFzcyh6KSA8LSAiZm9ybXVsYSI7IHp9CkBAIC0yOSw4ICsyOSwxMiBAQAogICAgIGVsc2UgewogICAgICAgICBmb3JtIDwtIHN3aXRjaChtb2RlKHgpLAogICAgICAgICAgICAgICAgICAgICAgICBOVUxMID0gc3RydWN0dXJlKE5VTEwsIGNsYXNzID0gImZvcm11bGEiKSwKLSAgICAgICAgICAgICAgICAgICAgICAgY2hhcmFjdGVyID0gZm9ybXVsYShldmFsKHBhcnNlKHRleHQgPSB4LCBrZWVwLnNvdXJjZSA9IEZBTFNFKVtbMUxdXSkpLAotICAgICAgICAgICAgICAgICAgICAgICBjYWxsID0gZXZhbCh4KSwgc3RvcCgiaW52YWxpZCBmb3JtdWxhIikpCisgICAgICAgICAgICAgICAgICAgICAgIGNoYXJhY3RlciA9IGlmIChpcy5jaGFyYWN0ZXIoCisgICAgICAgICAgICAgICAgICAgICAgICAgICBmb3JtIDwtIHBhcnNlKHRleHQgPSB4LCBrZWVwLnNvdXJjZSA9IEZBTFNFKVtbMUxdXQorICAgICAgICAgICAgICAgICAgICAgICAgICAgKSkgc3RvcCgiaW52YWxpZCBmb3JtdWxhIikgZWxzZSBmb3JtdWxhKGZvcm0pLAorICAgICAgICAgICAgICAgICAgICAgICBjYWxsID0gaWYgKGlzLm5hbWUoeiA8LSB4W1sxTF1dKSAmJiBhcy5jaGFyYWN0ZXIoeikgPT0gIn4iKQorICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZXZhbCh4KSBlbHNlIHN0b3AoImludmFsaWQgZm9ybXVsYSIpLAorICAgICAgICAgICAgICAgICAgICAgICBzdG9wKCJpbnZhbGlkIGZvcm11bGEiKSkKICAgICAgICAgZW52aXJvbm1lbnQoZm9ybSkgPC0gZW52CiAgICAgICAgIGZvcm0KICAgICB9CkBAIC02NSw3ICs2OSw5IEBACiAKIGZvcm11bGEuY2hhcmFjdGVyIDwtIGZ1bmN0aW9uKHgsIGVudiA9IHBhcmVudC5mcmFtZSgpLCAuLi4pCiB7Ci0gICAgZmYgPC0gZm9ybXVsYShldmFsKHBhcnNlKHRleHQ9eCwga2VlcC5zb3VyY2UgPSBGQUxTRSlbWzFMXV0pKQorICAgIGZmIDwtIGlmIChpcy5jaGFyYWN0ZXIoCisgICAgICAgIGZmIDwtIHBhcnNlKHRleHQ9eCwga2VlcC5zb3VyY2UgPSBGQUxTRSlbWzFMXV0KKyAgICAgICAgKSkgc3RvcCgiaW52YWxpZCBmb3JtdWxhIikgZWxzZSBmb3JtdWxhKGZmKQogICAgIGVudmlyb25tZW50KGZmKSA8LSBlbnYKICAgICBmZgogfQo=",
+          "size": 2000,
+          "last_change_time": "2016-11-04T17:10:26Z"
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-05 20:18:50"
+}
