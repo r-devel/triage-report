@@ -7,7 +7,7 @@ _Automatically generated from the R Bugzilla dump updated 2026-12-06._
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 5 | 0 |
-| Additional team patches | 24 | 8 |
+| Additional team patches | 23 | 8 |
 
 ## Triaged bugs
 
@@ -80,7 +80,6 @@ These Triage Team patches should be looked at next.
 #### Accuracy
 
 * [Bug 19277](https://bugs.r-project.org/show_bug.cgi?id=19277) — sample() without replacement draws zero-weight and least likely items with wrong probabilities (major patch, 2026-11-02)
-* [Bug 19399](https://bugs.r-project.org/show_bug.cgi?id=19399) — non-central qchisq() never returns when the quantile is a small subnormal number (minor patch, 2026-12-05)
 
 #### I/O
 
