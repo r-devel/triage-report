@@ -7,7 +7,7 @@ _Automatically generated from the R Bugzilla dump updated 2026-12-08._
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 5 | 0 |
-| Additional team patches | 23 | 13 |
+| Additional team patches | 24 | 13 |
 
 ## Triaged bugs
 
@@ -155,6 +155,7 @@ These Triage Team patches can wait their turn.
 * [Bug 19334](https://bugs.r-project.org/show_bug.cgi?id=19334) — Speed up named-argument matching by comparing symbols instead of strings (major patch, 2026-11-17)
 * [Bug 19365](https://bugs.r-project.org/show_bug.cgi?id=19365) — Improve vectorized operator performance: x > 0.5 runs 1.6 to 3.1 times as fast (major patch, 2026-11-24)
 * [Bug 19368](https://bugs.r-project.org/show_bug.cgi?id=19368) — Improve subassignment performance: x[i] <- y runs 1.2 to 1.4 times as fast (minor patch, 2026-11-26)
+* [Bug 19405](https://bugs.r-project.org/show_bug.cgi?id=19405) — Remove the XDR library dependency; make save(version = 1) and load() of pre-1.4.0 files defunct (major patch, 2026-12-08)
 
 ### P5
 
