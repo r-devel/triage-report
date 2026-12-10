@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-08._
+_Automatically generated from the R Bugzilla dump updated 2026-12-10._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
-| Triaged bugs | 5 | 0 |
-| Additional team patches | 24 | 13 |
+| Triaged bugs | 4 | 0 |
+| Additional team patches | 26 | 8 |
 
 ## Triaged bugs
 
@@ -68,6 +68,7 @@ These are the most important or urgent regular patches from the Triage Team and 
 
 * [Bug 19254](https://bugs.r-project.org/show_bug.cgi?id=19254) — Add fast paths for early exit from is() (major patch, 2026-10-26)
 * [Bug 19257](https://bugs.r-project.org/show_bug.cgi?id=19257) — Pick S4 methods' internal environments' parents intentionally to avoid very large storage/startup costs (minor patch, 2026-10-27)
+* [Bug 19411](https://bugs.r-project.org/show_bug.cgi?id=19411) — .Method not defined in S4 methods called by internal dispatch from a primitive (reg-tests-3.R fails with Matrix 1.7-7) (minor patch, 2026-12-10)
 
 #### Windows GUI / Window specific
 
@@ -101,6 +102,10 @@ These Triage Team patches should be looked at next.
 * [Bug 19384](https://bugs.r-project.org/show_bug.cgi?id=19384) — setTimeLimit() limit reached during JIT compilation is discarded (minor patch, 2026-11-30)
 * [Bug 19385](https://bugs.r-project.org/show_bug.cgi?id=19385) — Interrupt during JIT compilation leaves the JIT off for the rest of the session (minor patch, 2026-11-30)
 * [Bug 19389](https://bugs.r-project.org/show_bug.cgi?id=19389) — Time limit reached during Sys.sleep() is not noticed on Unix-alikes (minor patch, 2026-11-30)
+
+#### Misc
+
+* [Bug 19410](https://bugs.r-project.org/show_bug.cgi?id=19410) — parse_Rd(permissive = TRUE) takes quadratic time in the number of unknown macros (minor patch, 2026-12-09)
 
 #### S4methods
 
