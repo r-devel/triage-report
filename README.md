@@ -7,7 +7,7 @@ _Automatically generated from the R Bugzilla dump updated 2026-12-10._
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 4 | 0 |
-| Additional team patches | 26 | 8 |
+| Additional team patches | 25 | 8 |
 
 ## Triaged bugs
 
@@ -68,7 +68,6 @@ These are the most important or urgent regular patches from the Triage Team and 
 
 * [Bug 19254](https://bugs.r-project.org/show_bug.cgi?id=19254) — Add fast paths for early exit from is() (major patch, 2026-10-26)
 * [Bug 19257](https://bugs.r-project.org/show_bug.cgi?id=19257) — Pick S4 methods' internal environments' parents intentionally to avoid very large storage/startup costs (minor patch, 2026-10-27)
-* [Bug 19411](https://bugs.r-project.org/show_bug.cgi?id=19411) — .Method not defined in S4 methods called by internal dispatch from a primitive (reg-tests-3.R fails with Matrix 1.7-7) (minor patch, 2026-12-10)
 
 #### Windows GUI / Window specific
 
