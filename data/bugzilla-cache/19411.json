@@ -1,0 +1,214 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "platform": "All",
+        "op_sys": "All",
+        "id": 19411,
+        "is_confirmed": true,
+        "groups": [],
+        "is_creator_accessible": true,
+        "see_also": [],
+        "product": "R",
+        "priority": "P2",
+        "last_change_time": "2026-12-11T19:53:07Z",
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "alias": [],
+        "keywords": [],
+        "summary": ".Method not defined in S4 methods called by internal dispatch from a primitive (reg-tests-3.R fails with Matrix 1.7-7)",
+        "flags": [],
+        "whiteboard": "",
+        "depends_on": [],
+        "cc": [
+          "jaganmn2",
+          "Kurt.Hornik",
+          "seb.meyer"
+        ],
+        "is_open": true,
+        "assigned_to": "R-core",
+        "creator_detail": {
+          "id": 1044,
+          "name": "kevinushey",
+          "real_name": "Kevin Ushey"
+        },
+        "severity": "normal",
+        "dupe_of": {},
+        "target_milestone": "---",
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "cc_detail": [
+          {
+            "name": "jaganmn2",
+            "id": 3462,
+            "real_name": "Mikael Jagan"
+          },
+          {
+            "real_name": "Kurt Hornik",
+            "id": 308,
+            "name": "Kurt.Hornik"
+          },
+          {
+            "name": "seb.meyer",
+            "id": 274,
+            "real_name": "Sebastian Meyer"
+          }
+        ],
+        "deadline": {},
+        "classification": "Unclassified",
+        "status": "REOPENED",
+        "creation_time": "2026-12-10T03:30:29Z",
+        "component": "S4methods",
+        "creator": "kevinushey",
+        "url": "",
+        "resolution": "",
+        "version": "R-devel (trunk)",
+        "blocks": []
+      }
+    ]
+  },
+  "comments": {
+    "comments": {},
+    "bugs": {
+      "19411": {
+        "comments": [
+          {
+            "tags": [],
+            "bug_id": 19411,
+            "creator": "kevinushey",
+            "creation_time": "2026-12-10T03:30:29Z",
+            "count": 0,
+            "text": "## Summary\n\nWith Matrix 1.7-7 as the recommended version, `make check` fails on trunk: `tests/reg-tests-3.R` stops at `M + M` with \"object '.Method' not found\". Fixes a reproducible bug: an S4 method that a primitive calls directly from its methods table gets `.Generic` but not `.Method`.\n\n## Details\n\n`R_possible_dispatch()` (`src/main/objects.c`) calls a method found by `R_quick_dispatch()` directly and supplies only `.Generic` (r70724, PR#16929), where `standardGeneric()` also defines `.Method`. Once `setMethod()` has been called for the primitive in a session, a method sees `.Method` on its first call for a signature and not on later ones. The `Ops` methods of Matrix 1.7-7 read `.Method@generic`; R 4.6.1 gives the same error with it. Tested at r91045.\n\nReproducible example: attached as `s4-primitive-dispatch-dot-method-repro.R`; the second `a + a` gives \"object '.Method' not found\", expected `\"+\" \"Arith\"` like the first.\n\nProposed patch: attached as `s4-primitive-dispatch-dot-method.diff`; the direct call supplies `.Method` too, with a test in `tests/classes-methods.R`. With it `make check` and `R CMD check` of Matrix 1.7-7 pass. One side effect: an S4 method on a primitive that calls the S3 `NextMethod()` now gets \"wrong value for .Method\", as through `standardGeneric()`, instead of a C stack overflow.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/586, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while investigating why CI failed on every open pull request at r-devel/r-svn.",
+            "time": "2026-12-10T03:30:29Z",
+            "is_markdown": true,
+            "attachment_id": {},
+            "is_private": false,
+            "id": 104740
+          },
+          {
+            "text": "Created attachment 4250\npatch: supply .Method in the direct call (against r91045)",
+            "count": 1,
+            "creation_time": "2026-12-10T03:30:38Z",
+            "bug_id": 19411,
+            "creator": "kevinushey",
+            "tags": [],
+            "is_private": false,
+            "id": 104741,
+            "time": "2026-12-10T03:30:38Z",
+            "is_markdown": false,
+            "attachment_id": 4250
+          },
+          {
+            "time": "2026-12-10T03:30:38Z",
+            "bug_id": 19411,
+            "is_markdown": false,
+            "creator": "kevinushey",
+            "attachment_id": 4251,
+            "tags": [],
+            "text": "Created attachment 4251\nreproducer",
+            "count": 2,
+            "creation_time": "2026-12-10T03:30:38Z",
+            "id": 104742,
+            "is_private": false
+          },
+          {
+            "tags": [],
+            "bug_id": 19411,
+            "time": "2026-12-10T08:07:19Z",
+            "creator": "Kurt.Hornik",
+            "is_markdown": true,
+            "attachment_id": {},
+            "id": 104743,
+            "is_private": false,
+            "creation_time": "2026-12-10T08:07:19Z",
+            "count": 3,
+            "text": "Great, thanks: committed now to the trunk in c91046."
+          },
+          {
+            "tags": [],
+            "bug_id": 19411,
+            "time": "2026-12-11T14:20:34Z",
+            "creator": "seb.meyer",
+            "is_markdown": true,
+            "attachment_id": {},
+            "count": 4,
+            "text": "Thanks. Matrix 1.7-7 now landed in <CRAN>/src/contrib/4.6-patched/Recommended so also causes `reg-tests-3.Rout.fail` in R-4-6-branch. Is the patch portable? It would also need a NEWS item, I think.",
+            "id": 104756,
+            "is_private": false,
+            "creation_time": "2026-12-11T14:20:34Z"
+          },
+          {
+            "is_private": false,
+            "id": 104759,
+            "time": "2026-12-11T15:36:04Z",
+            "is_markdown": true,
+            "attachment_id": {},
+            "creation_time": "2026-12-11T15:36:04Z",
+            "count": 5,
+            "text": "I am working on improving the patch, which I consider to be incomplete because `.defined` and `.target` are still missing.  I'll port to R-patched the final set of changes, hopefully today.  Reopening for now.",
+            "tags": [],
+            "bug_id": 19411,
+            "creator": "jaganmn2"
+          },
+          {
+            "count": 6,
+            "text": "(In reply to Mikael Jagan from comment #5)\n> I am working on improving the patch, which I consider to be incomplete\n> because `.defined` and `.target` are still missing.  I'll port to R-patched\n> the final set of changes, hopefully today.  Reopening for now.\n\nThanks. To be clear, the patch was intentionally as minimal as possible, as the primary goal was to fix the test failure.",
+            "is_private": false,
+            "id": 104760,
+            "creation_time": "2026-12-11T19:53:07Z",
+            "tags": [],
+            "time": "2026-12-11T19:53:07Z",
+            "bug_id": 19411,
+            "attachment_id": {},
+            "is_markdown": true,
+            "creator": "kevinushey"
+          }
+        ]
+      }
+    }
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19411": [
+        {
+          "creation_time": "2026-12-10T03:30:38Z",
+          "content_type": "text/plain",
+          "summary": "patch: supply .Method in the direct call (against r91045)",
+          "creator": "kevinushey",
+          "bug_id": 19411,
+          "flags": [],
+          "is_patch": true,
+          "file_name": "s4-primitive-dispatch-dot-method.diff",
+          "is_obsolete": false,
+          "is_private": false,
+          "id": 4250,
+          "last_change_time": "2026-12-10T03:30:38Z",
+          "size": 1888,
+          "data": "SW5kZXg6IHNyYy9tYWluL29iamVjdHMuYwo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbWFpbi9vYmplY3RzLmMJKHJldmlzaW9uIDkxMDQ1KQorKysgc3JjL21haW4vb2JqZWN0cy5jCSh3b3JraW5nIGNvcHkpCkBAIC0xNjQyLDggKzE2NDIsMTEgQEAgUl9wb3NzaWJsZV9kaXNwYXRjaChTRVhQIGNhbGwsIFNFWFAgb3AsIFNFWFAgYXJncywgU0VYUCByaG8sCiAgICAgICAgICAgICBpZiAoaW5oZXJpdHModmFsdWUsICJpbnRlcm5hbERpc3BhdGNoTWV0aG9kIikpIHsKICAgICAgICAgICAgICAgICByZXR1cm4oTlVMTCk7CiAgICAgICAgICAgICB9Ci0gICAgICAgICAgICBQUk9URUNUKHN1cHBsaWVkdmFycyA9IGxpc3QxKG1rU3RyaW5nKFBSSU1OQU1FKG9wKSkpKTsKKyAgICAgICAgICAgIC8qIHRoZSBtZXRob2QgaXMgY2FsbGVkIHdpdGhvdXQgc3RhbmRhcmRHZW5lcmljKCksIHdoaWNoCisgICAgICAgICAgICAgICB3b3VsZCBkZWZpbmUgdGhlc2UgaW4gaXRzIGZyYW1lIChzZWUgUl9sb2FkTWV0aG9kKCkpICovCisgICAgICAgICAgICBQUk9URUNUKHN1cHBsaWVkdmFycyA9IGxpc3QyKG1rU3RyaW5nKFBSSU1OQU1FKG9wKSksIHZhbHVlKSk7CiAgICAgICAgICAgICBTRVRfVEFHKHN1cHBsaWVkdmFycywgUl9kb3RfR2VuZXJpYyk7CisgICAgICAgICAgICBTRVRfVEFHKENEUihzdXBwbGllZHZhcnMpLCBSX2RvdF9NZXRob2QpOwogCSAgICAvKiBmb3VuZCBhIG1ldGhvZCwgY2FsbCBpdCB3aXRoIHByb21pc2VkIGFyZ3MgKi8KIAkgICAgaWYoIXByb21pc2VkQXJncykgewogCQlQUk9URUNUKHMgPSBwcm9taXNlQXJncyhDRFIoY2FsbCksIHJobykpOwpJbmRleDogdGVzdHMvY2xhc3Nlcy1tZXRob2RzLlIKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gdGVzdHMvY2xhc3Nlcy1tZXRob2RzLlIJKHJldmlzaW9uIDkxMDQ1KQorKysgdGVzdHMvY2xhc3Nlcy1tZXRob2RzLlIJKHdvcmtpbmcgY29weSkKQEAgLTQ0NSw0ICs0NDUsMjEgQEAgc3RvcGlmbm90KCMjIEltcGxpY2l0IGNvZXJjaW9uIHRvIHN1cGVyY2xhc3MKICMjIGluIFIgPD0gNC42LjIKIAogCisjIyAnLk1ldGhvZCcgaW4gYSBtZXRob2QgY2FsbGVkIGJ5IGludGVybmFsIGRpc3BhdGNoIGZyb20gYSBwcmltaXRpdmUKK3NldENsYXNzKCJBMCIsIHNsb3RzID0gYyh4ID0gIm51bWVyaWMiKSkKK3NldENsYXNzKCJBMSIsIHNsb3RzID0gYyh4ID0gIm51bWVyaWMiKSkKK3NldE1ldGhvZCgiQXJpdGgiLCBjKCJBMCIsICJBMCIpLAorICAgICAgICAgIGZ1bmN0aW9uIChlMSwgZTIpIGMoLkdlbmVyaWMsIC5NZXRob2RAZ2VuZXJpYykpCitzZXRNZXRob2QoIisiLCBjKCJBMSIsICJBMSIpLCBmdW5jdGlvbiAoZTEsIGUyKSBOVUxMKQorYTAgPC0gbmV3KCJBMCIpCitzdG9waWZub3QoaWRlbnRpY2FsKGEwICsgYTAsIGMoIisiLCAiQXJpdGgiKSksCisgICAgICAgICAgaWRlbnRpY2FsKGEwICsgYTAsIGMoIisiLCAiQXJpdGgiKSksICMgd2FzIGVycm9yCisgICAgICAgICAgcmVtb3ZlTWV0aG9kKCIrIiwgYygiQTEiLCAiQTEiKSksCisgICAgICAgICAgcmVtb3ZlTWV0aG9kKCJBcml0aCIsIGMoIkEwIiwgIkEwIikpLAorICAgICAgICAgIHJlbW92ZUNsYXNzKCJBMSIpLAorICAgICAgICAgIHJlbW92ZUNsYXNzKCJBMCIpKQorIyMgdGhlIHNlY29uZCBjYWxsLCBmcm9tIHRoZSBtZXRob2RzIHRhYmxlIG9mICIrIiwgZ2F2ZQorIyMgIm9iamVjdCAnLk1ldGhvZCcgbm90IGZvdW5kIiBpbiBSIDw9IDQuNi4yCisKKwogY2F0KCdUaW1lIGVsYXBzZWQ6ICcsIHByb2MudGltZSgpLCdcbicpCg=="
+        },
+        {
+          "size": 1458,
+          "last_change_time": "2026-12-10T03:30:38Z",
+          "data": "IyMgQW4gUzQgbWV0aG9kIGNhbGxlZCBmb3IgYSBwcmltaXRpdmUgc2VlcyAnLk1ldGhvZCcgb24gaXRzIGZpcnN0IGNhbGwKIyMgZm9yIGEgc2lnbmF0dXJlIGFuZCBub3Qgb24gbGF0ZXIgb25lcywgb25jZSBzZXRNZXRob2QoKSBoYXMgYmVlbgojIyBjYWxsZWQgZm9yIHRoYXQgcHJpbWl0aXZlIGluIHRoZSBzZXNzaW9uLgoKc2V0Q2xhc3MoIkEiLCBzbG90cyA9IGMoeCA9ICJudW1lcmljIikpCnNldENsYXNzKCJCIiwgc2xvdHMgPSBjKHggPSAibnVtZXJpYyIpKQpzZXRNZXRob2QoIkFyaXRoIiwgYygiQSIsICJBIiksCiAgICAgICAgICBmdW5jdGlvbihlMSwgZTIpIGMoLkdlbmVyaWMsIC5NZXRob2RAZ2VuZXJpYykpCnNldE1ldGhvZCgiKyIsIGMoIkIiLCAiQiIpLCBmdW5jdGlvbihlMSwgZTIpIE5VTEwpCgphIDwtIG5ldygiQSIpCmZpcnN0IDwtIHRyeUNhdGNoKGEgKyBhLCBlcnJvciA9IGNvbmRpdGlvbk1lc3NhZ2UpCnNlY29uZCA8LSB0cnlDYXRjaChhICsgYSwgZXJyb3IgPSBjb25kaXRpb25NZXNzYWdlKQpwcmludChmaXJzdCkgICAjICIrIiAiQXJpdGgiOiB0aGUgbWV0aG9kIHdhcyBzZWxlY3RlZCBieSBzdGFuZGFyZEdlbmVyaWMoKQpwcmludChzZWNvbmQpICAjIGV4cGVjdGVkIHRoZSBzYW1lOwogICAgICAgICAgICAgICAjIG9ic2VydmVkICJvYmplY3QgJy5NZXRob2QnIG5vdCBmb3VuZCI6IHRoZSBtZXRob2Qgd2FzCiAgICAgICAgICAgICAgICMgY2FsbGVkIGRpcmVjdGx5IGZyb20gdGhlIG1ldGhvZHMgdGFibGUgb2YgIisiCgojIyBUaGUgc2FtZSBpbiB0aGUgTWF0cml4IGJsb2NrIG9mIHRlc3RzL3JlZy10ZXN0cy0zLlIsIHdoaWNoIGZhaWxzIHdpdGgKIyMgTWF0cml4ID49IDEuNy03OiBpdHMgbWV0aG9kcyBmb3IgdGhlIE9wcyBncm91cCB1c2UgLk1ldGhvZEBnZW5lcmljLgppZiAocmVxdWlyZU5hbWVzcGFjZSgiTWF0cml4IiwgcXVpZXRseSA9IFRSVUUpICYmCiAgICBwYWNrYWdlVmVyc2lvbigiTWF0cml4IikgPj0gIjEuNy43IikgewogICAgbGlicmFyeShNYXRyaXgpCiAgICBNIDwtIE1hdHJpeChkaWFnKDE6MTApLCBzcGFyc2UgPSBUUlVFKQogICAgc2V0Q2xhc3MoIlRlc3RNIiwgc2xvdHMgPSBjKE0gPSAibnVtZXJpYyIpKQogICAgc2V0TWV0aG9kKCIrIiwgYygiVGVzdE0iLCAiVGVzdE0iKSwgZnVuY3Rpb24oZTEsIGUyKSBlMUBNICsgZTJATSkKICAgIHByaW50KGlzKE0gKyBNLCAiTWF0cml4IikpICAgICAgICAgICAgICAgICAgICAgICMgVFJVRQogICAgcHJpbnQodHJ5Q2F0Y2goaXMoTSArIE0sICJNYXRyaXgiKSwgZXJyb3IgPSBjb25kaXRpb25NZXNzYWdlKSkKICAgICMjIGV4cGVjdGVkIFRSVUU7IG9ic2VydmVkICJvYmplY3QgJy5NZXRob2QnIG5vdCBmb3VuZCIKfQoKc3RvcGlmbm90KGlkZW50aWNhbChmaXJzdCwgYygiKyIsICJBcml0aCIpKSwKICAgICAgICAgIGlkZW50aWNhbChzZWNvbmQsIGZpcnN0KSkK",
+          "is_private": false,
+          "id": 4251,
+          "is_obsolete": false,
+          "is_patch": false,
+          "file_name": "s4-primitive-dispatch-dot-method-repro.R",
+          "flags": [],
+          "creator": "kevinushey",
+          "summary": "reproducer",
+          "bug_id": 19411,
+          "content_type": "text/plain",
+          "creation_time": "2026-12-10T03:30:38Z"
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-11 19:53:07"
+}

@@ -1,0 +1,214 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "id": 18909,
+        "op_sys": "All",
+        "platform": "All",
+        "last_change_time": "2026-12-11T12:05:42Z",
+        "priority": "P5",
+        "product": "R",
+        "see_also": [],
+        "is_creator_accessible": true,
+        "groups": [],
+        "is_confirmed": true,
+        "keywords": [],
+        "alias": [],
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "whiteboard": "",
+        "flags": [],
+        "summary": "infinite loop when subtracting certain time series",
+        "assigned_to": "R-core",
+        "is_open": true,
+        "cc": [
+          "edd",
+          "Kurt.Hornik",
+          "maechler"
+        ],
+        "depends_on": [],
+        "dupe_of": {},
+        "severity": "minor",
+        "creator_detail": {
+          "name": "sikchi",
+          "id": 3689,
+          "real_name": "Prakash Sikchi"
+        },
+        "creation_time": "2025-06-10T19:13:55Z",
+        "classification": "Unclassified",
+        "status": "REOPENED",
+        "cc_detail": [
+          {
+            "real_name": "Dirk Eddelbuettel",
+            "name": "edd",
+            "id": 921
+          },
+          {
+            "name": "Kurt.Hornik",
+            "id": 308,
+            "real_name": "Kurt Hornik"
+          },
+          {
+            "name": "maechler",
+            "id": 18,
+            "real_name": "Martin Maechler"
+          }
+        ],
+        "deadline": {},
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "target_milestone": "---",
+        "version": "R 4.4.x",
+        "blocks": [],
+        "url": "",
+        "resolution": "",
+        "creator": "sikchi",
+        "component": "Models"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "18909": {
+        "comments": [
+          {
+            "tags": [],
+            "creator": "sikchi",
+            "attachment_id": 3496,
+            "is_markdown": true,
+            "bug_id": 18909,
+            "time": "2025-06-10T19:13:55Z",
+            "count": 0,
+            "text": "Created attachment 3496\nstats: stack overflow when subtracting certain time series\n\nTo reproduce, run the following code:\n\n  t <- ts(1:711, frequency=2*pi)\n  t - t\n\nResult:\n\n  Error: C stack usage  7969508 is too close to the limit\n\nSee also attached screenshot. \n\nSometimes this bug results in a node stack overflow.\n\nNote that bug seems specific to the combination of parameters to ts(). Deviating slightly from length of 711 or frequency of 2*pi works fine.",
+            "is_private": false,
+            "id": 101802,
+            "creation_time": "2025-06-10T19:13:55Z"
+          },
+          {
+            "count": 1,
+            "text": "That appears to be another (unfortunate) variant of the famous [R FAQ 7.31](https://cran.r-project.org/doc/FAQ/R-FAQ.html#Why-doesn_0027t-R-think-these-numbers-are-equal_003f).  Rounding a little helps:\n\n```\n> t <- ts(1:711, frequency=signif(2*pi, 7))\n> str(t - t)\n Time-Series [1:711] from 1 to 114: 0 0 0 0 0 0 0 0 0 0 ...\n> \n```",
+            "id": 101803,
+            "is_private": false,
+            "creation_time": "2025-06-10T22:22:31Z",
+            "tags": [],
+            "time": "2025-06-10T22:22:31Z",
+            "bug_id": 18909,
+            "is_markdown": true,
+            "creator": "edd",
+            "attachment_id": {}
+          },
+          {
+            "count": 2,
+            "text": "Well, in some sense its \"an inverse\" of FAQ 7.31; as Prakash mentioned the infinite loop problem happens only very rarely,\ne.g., if you keep `frequency = 2*pi`, the only `n` in 1..20000\nfor which it happens is the `n = 711`.\n{{so one question may be *how* he encountered the bug}}.\n\nAnyway, in such cases you always should first look at `traceback()`:\n```\nd <- ts(1:711, frequency=2*pi); d - d\ntraceback()\n```\nwhich prints ~ 2200 lines, ending with\n```\n18: NextMethod(\"[\")\n17: `[.ts`(xtime, (xtime < end) & ((end - 1/xfreq) < xtime))\n16: xtime[(xtime < end) & ((end - 1/xfreq) < xtime)]\n15: window.default(x, ...)\n14: as.ts(window.default(x, ...))\n13: window.ts(sers[[i]], st, en)\n12: window(sers[[i]], st, en)\n11: .cbind.ts(list(e1, e2), c(deparse(substitute(e1))[1L], deparse(substitute(e2))[1L]), \n        union = FALSE)\n10: Ops.ts((xtime < end), ((end - 1/xfreq) < xtime))\n9: NextMethod(\"[\")\n8: `[.ts`(xtime, (xtime < end) & ((end - 1/xfreq) < xtime))\n7: xtime[(xtime < end) & ((end - 1/xfreq) < xtime)]\n6: window.default(x, ...)\n5: as.ts(window.default(x, ...))\n4: window.ts(sers[[i]], st, en)\n3: window(sers[[i]], st, en)\n2: .cbind.ts(list(e1, e2), c(deparse(substitute(e1))[1L], deparse(substitute(e2))[1L]), \n       union = FALSE)\n1: Ops.ts(d, d)\n```\nNow if I start thinking and pondering, I get to the preliminary conclusion that almost surely we should be fixing `stats:::window.default`.\nIts logic is already based on the (in)famous  `getOption(\"ts.eps\")`  which indeed is needed because of double precision / computer arithmetic imperfection, i.e., yes indeed related to FAQ 7.31:\nAnd indeed, with our `d`:\n```\n> window(d, 1, end = 114.1)\nError: C stack usage  9524784 is too close to the limit\n```\nand indeed, as I suspected, it is `ts.eps`:\n```\nwindow(d, 1, end = 114.1, ts.eps = 0.01) # works fine\n```\nand so do all `ts.eps` >= 7e-5 (on my platform).   \n\"Unfortunately\", `ts.eps` is 1e-5 by default.\n\nNote that the `ts.eps` option, including its default 1e-5, had been introduced (for S or S+/S-PLUS) before R existed and we (R core) had used it to fix other (double precision imperfection related) bugs, e.g., bug 17669.  It is well possible (even probable in my book) that a thorough analysis would lead to more careful and sophisticated settings of how and where `ts.eps` is used exactly in the several `ts*()` functions.\n\nFurther note that in addition to `ts.eps` there are 3 places in the `stats/R/ts.R` source file where a hardwired\n `+0.001` has been in use (\"forever\") before rounding.... and I'm pretty sure that that is also not the perfect fuzz amount for all possible situations.\n\nDitto for the hardwired   `nobs <- floor(cycles + 1.01)`  in `ts()`  which has been there (in file `src/library/base/R/ts` (sic!) already in svn rev 335 (from 1997-12-01, long before R 1.0.0 ...).",
+            "is_private": false,
+            "id": 101805,
+            "creation_time": "2025-06-11T10:42:45Z",
+            "tags": [],
+            "time": "2025-06-11T10:42:45Z",
+            "bug_id": 18909,
+            "attachment_id": {},
+            "creator": "maechler",
+            "is_markdown": true
+          },
+          {
+            "tags": [],
+            "bug_id": 18909,
+            "creator": "maechler",
+            "creation_time": "2025-06-11T10:58:12Z",
+            "count": 3,
+            "text": "The content of attachment 3496 has been deleted for the following reason:\n\nirrelevant; the error message is there in the text;  screenshots are strongly discouraged apart possibly for graphics or GUI",
+            "time": "2025-06-11T10:58:12Z",
+            "attachment_id": {},
+            "is_markdown": false,
+            "is_private": false,
+            "id": 101806
+          },
+          {
+            "count": 4,
+            "text": "Created attachment 4241\nwindow.default(): accept the unrounded time of an observation as start or end\n\nI had a look at this and have attached a patch.\n\nAs Martin suspected, it is `window.default()`. Since R 4.3.0, `time()` rounds times within `ts.eps` of an integer, while `window.default()` matches `start` and `end` against these times with the smaller fuzz `ts.eps/frequency(x)`. Here `tsp(d)[2]` is 114.0000096 and `time(d)[711]` is 114, so the end of the series is not found among its own times. High frequencies show the same: `h <- ts(1:3, frequency = 1e6); h - h`.\n\nWith the patch, a `start` or `end` that only matches the unrounded time of an observation selects that observation, and the result gets unrounded times, so `window(d)` is `d` again. Values of `time(x)` still work as boundaries, and `make check` passes.\n\nOn the shape of the patch: I also tried three changes that look simpler, comparing each with trunk on random `window()`, `head()`, `tail()`, `window<-` and arithmetic calls:\n\n- `time(x, ts.eps = 0)` throughout `window.default()`: a boundary taken from `time(x)` can miss its observation, and about 1% of ordinary results get `tsp` values such as 1982.0000000000002.\n- Counting observations from the ends of the series, as for `extend = TRUE`: values of `time(x)` only stay valid boundaries with a wider fuzz, half an observation at high frequencies.\n- Rounding in `time()` by at most `ts.eps/frequency(x)`: `head()`, `tail()` and `window<-` results change for series with times close to integers.\n\nThe patch instead acts only where a boundary is not among `time(x)`, and leaves other calls alone.\n\nThe patch is also at https://github.com/r-devel/r-svn/pull/577, where the CI runs.",
+            "creation_time": "2026-12-08T02:09:02Z",
+            "tags": [],
+            "bug_id": 18909,
+            "creator": "kevinushey",
+            "is_private": false,
+            "id": 104724,
+            "time": "2026-12-08T02:09:02Z",
+            "attachment_id": 4241,
+            "is_markdown": true
+          },
+          {
+            "creator": "Kurt.Hornik",
+            "attachment_id": {},
+            "is_markdown": true,
+            "bug_id": 18909,
+            "time": "2026-12-10T08:13:01Z",
+            "tags": [],
+            "text": "Fixed now in the trunk with c91047.",
+            "count": 5,
+            "creation_time": "2026-12-10T08:13:01Z",
+            "id": 104744,
+            "is_private": false
+          },
+          {
+            "creator": "suharto_anggono",
+            "is_markdown": false,
+            "attachment_id": {},
+            "bug_id": 18909,
+            "time": "2026-12-11T10:15:34Z",
+            "tags": [],
+            "text": "Still not OK:\n\nd <- ts(1:711, frequency=2*pi)\nwindow(d, end = 114.000005)",
+            "count": 6,
+            "creation_time": "2026-12-11T10:15:34Z",
+            "id": 104751,
+            "is_private": false
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "bugs": {
+      "18909": [
+        {
+          "size": {},
+          "last_change_time": "2025-06-10T19:13:55Z",
+          "data": "",
+          "is_private": false,
+          "id": 3496,
+          "creator": "sikchi",
+          "summary": "stats: stack overflow when subtracting certain time series",
+          "bug_id": 18909,
+          "flags": [],
+          "is_patch": false,
+          "file_name": "stats_stack_overflow_subtracting_certain_time_series.png",
+          "is_obsolete": true,
+          "creation_time": "2025-06-10T19:13:55Z",
+          "content_type": "text/plain"
+        },
+        {
+          "data": "SW5kZXg6IHNyYy9saWJyYXJ5L3N0YXRzL1IvdHMuUgo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbGlicmFyeS9zdGF0cy9SL3RzLlIJKHJldmlzaW9uIDkxMDM3KQorKysgc3JjL2xpYnJhcnkvc3RhdHMvUi90cy5SCSh3b3JraW5nIGNvcHkpCkBAIC02OTYsMTUgKzY5NiwzMSBAQCB3aW5kb3cuZGVmYXVsdCA8LSBmdW5jdGlvbih4LCBzdGFydCA9IE5VTEwsIGVuZCA9IE5VTEwsCiAJc3RvcCgiJ3N0YXJ0JyBjYW5ub3QgYmUgYWZ0ZXIgJ2VuZCciKQogCiAgICAgaWYoIWV4dGVuZCkgewotICAgICAgICBpZihhbGwoYWJzKHN0YXJ0IC0geHRpbWUpID4gZXBzXykpCi0gICAgICAgICAgICBzdGFydCA8LSB4dGltZVsoeHRpbWUgPiBzdGFydCkgJiAoKHN0YXJ0ICsgMS94ZnJlcSkgPiB4dGltZSldCi0KLSAgICAgICAgaWYoYWxsKGFicyhlbmQgLSB4dGltZSkgPiBlcHNfKSkKLSAgICAgICAgICAgIGVuZCA8LSB4dGltZVsoeHRpbWUgPCBlbmQpICYgKChlbmQgLSAxL3hmcmVxKSA8IHh0aW1lKV0KKyAgICAgICAgIyMgdGltZSgpIHJvdW5kcyB0aW1lcyBjbG9zZSB0byBhbiBpbnRlZ2VyLCBwb3NzaWJseSBieSBtb3JlIHRoYW4gZXBzXy4KKyAgICAgICAgIyMgJ3N0YXJ0JyBvciAnZW5kJywgZS5nLiwgd2hlbiB0c3AoeClbMToyXSwgbWF5IHRoZW4gbWF0Y2ggdGhlIHVucm91bmRlZAorICAgICAgICAjIyB0aW1lIG9mIGFuIG9ic2VydmF0aW9uIG9ubHk6IHRoZXkgYXJlIHRoYXQgb2JzZXJ2YXRpb24sIGkxIG9yIGkyLCBhbmQKKyAgICAgICAgIyMgdGhlIHJlc3VsdCBnZXRzIHVucm91bmRlZCB0aW1lcyAtLSBQUiMxODkwOQorICAgICAgICB4dGltMCA8LSBpMSA8LSBpMiA8LSBOVUxMCisgICAgICAgIGlmKGFsbChhYnMoc3RhcnQgLSB4dGltZSkgPiBlcHNfKSkgeworICAgICAgICAgICAgeHRpbTAgPC0gdGltZSh4LCB0cy5lcHMgPSAwKQorICAgICAgICAgICAgaWYobGVuZ3RoKGsgPC0gd2hpY2goYWJzKHN0YXJ0IC0geHRpbTApIDw9IGVwc18pKSkKKyAgICAgICAgICAgICAgICBpMSA8LSBrWzFMXQorICAgICAgICAgICAgZWxzZQorICAgICAgICAgICAgICAgIHN0YXJ0IDwtIHh0aW1lWyh4dGltZSA+IHN0YXJ0KSAmICgoc3RhcnQgKyAxL3hmcmVxKSA+IHh0aW1lKV0KKyAgICAgICAgfQorICAgICAgICBpZihhbGwoYWJzKGVuZCAtIHh0aW1lKSA+IGVwc18pKSB7CisgICAgICAgICAgICB4dGltMCA8LSB4dGltMCAlfHwlIHRpbWUoeCwgdHMuZXBzID0gMCkKKyAgICAgICAgICAgIGlmKGxlbmd0aChrIDwtIHdoaWNoKGFicyhlbmQgLSB4dGltMCkgPD0gZXBzXykpKQorICAgICAgICAgICAgICAgIGkyIDwtIGtbbGVuZ3RoKGspXQorICAgICAgICAgICAgZWxzZQorICAgICAgICAgICAgICAgIGVuZCA8LSB4dGltZVsoeHRpbWUgPCBlbmQpICYgKChlbmQgLSAxL3hmcmVxKSA8IHh0aW1lKV0KKyAgICAgICAgfQogCi0gICAgICAgIGkgPC0gc2VxLmludCh0cnVuYygoc3RhcnQgLSB4dHNwWzFMXSkgKiB4ZnJlcSArIDEuNSksCi0gICAgICAgICAgICAgICAgICAgICB0cnVuYygoZW5kICAgLSB4dHNwWzFMXSkgKiB4ZnJlcSArIDEuNSksIGJ5ID0gdGhpbikKKyAgICAgICAgaSA8LSBzZXEuaW50KGkxICV8fCUgdHJ1bmMoKHN0YXJ0IC0geHRzcFsxTF0pICogeGZyZXEgKyAxLjUpLAorICAgICAgICAgICAgICAgICAgICAgaTIgJXx8JSB0cnVuYygoZW5kICAgLSB4dHNwWzFMXSkgKiB4ZnJlcSArIDEuNSksIGJ5ID0gdGhpbikKICAgICAgICAgeSA8LSBpZihpcy5tYXRyaXgoeCkpIHhbaSwgLCBkcm9wID0gRkFMU0VdIGVsc2UgeFtpXQorICAgICAgICBpZighaXMubnVsbChpMSkgfHwgIWlzLm51bGwoaTIpKQorICAgICAgICAgICAgeHRpbWUgPC0geHRpbTAKICAgICAgICAgeXN0YXJ0IDwtIHh0aW1lW2lbMUxdXQogICAgICAgICB5ZW5kIDwtIHh0aW1lW2lbbGVuZ3RoKGkpXV0KICAgICAgICAgYXR0cih5LCAidHNwIikgPC0gYyh5c3RhcnQsIHllbmQsIHlmcmVxKQpJbmRleDogdGVzdHMvcmVnLXRlc3RzLTFlLlIKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gdGVzdHMvcmVnLXRlc3RzLTFlLlIJKHJldmlzaW9uIDkxMDM3KQorKysgdGVzdHMvcmVnLXRlc3RzLTFlLlIJKHdvcmtpbmcgY29weSkKQEAgLTQ2NTEsNiArNDY1MSwyMyBAQCBzdG9waWZub3QoaWRlbnRpY2FsKHVubmFtZShtb2RlbC5leHRyYWN0KG1mLCAid2VpZ2h0cyIpKSwgbW9kZWwud2VpZ2h0cyhtZikpLAogIyMgYmFyZSBuYW1lcyB3ZXJlIGFjY2VwdGVkIHNpbGVudGx5IGluIFIgPD0gNC42LngKIAogCisjIyBhcml0aG1ldGljIGFuZCB3aW5kb3coKSBmb3IgInRzIiB3aGVyZSB0aW1lKCkgcm91bmRzIHRoZSBzdGFydCBvciBlbmQgb2YgdGhlIHNlcmllcyAtLSBQUiMxODkwOQorZCA8LSB0cygxOjcxMSwgZnJlcXVlbmN5ID0gMipwaSkgICAgICAgICAgICAgICAgICAjIHRzcChkKVsyXSBpcyAxMTQuMDAwMDA5NiwgdGltZShkKVs3MTFdIGlzIDExNAoreCA8LSB0cygxOjEwLCBzdGFydCA9IDEuMDAwMDA5LCBmcmVxdWVuY3kgPSAyKnBpKSAjIHRpbWUoeClbMV0gaXMgMQoraCA8LSB0cygxOjQsIGZyZXF1ZW5jeSA9IDFlNikgICAgICAgICAgICAgICAgICAgICAjIGFsbCh0aW1lKGgpID09IDEpCitzdG9waWZub3QoZXhwcnMgPSB7CisgICAgaWRlbnRpY2FsKGQgLSBkLCB0cyhpbnRlZ2VyKDcxMSksIGZyZXF1ZW5jeSA9IDIqcGkpKQorICAgIGlkZW50aWNhbCh4ICsgeCwgdHMoMkwqKDE6MTApLCBzdGFydCA9IDEuMDAwMDA5LCBmcmVxdWVuY3kgPSAyKnBpKSkKKyAgICBpZGVudGljYWwod2luZG93KGQpLCBkKQorICAgIGlkZW50aWNhbCh3aW5kb3coeCksIHgpCisgICAgaWRlbnRpY2FsKHdpbmRvdyhoKSwgaCkKKyAgICBpZGVudGljYWwoYyh3aW5kb3coaCwgZnJlcXVlbmN5ID0gNWU1KSksIGMoMUwsIDNMKSkKKyAgICBpZGVudGljYWwoYyh3aW5kb3coZCwgc3RhcnQgPSAxMTMpKSwgNzA1OjcxMSkKKyAgICBpZGVudGljYWwoYyh3aW5kb3coZCwgZW5kID0gMTE0KSksIDE6NzExKSAjICdlbmQnIG1heSBiZSB0aW1lKGQpWzcxMV0sIGFzIGJlZm9yZQorfSkKKyMjIGdhdmUgaW5maW5pdGUgcmVjdXJzaW9uIGVycm9ycyBpbiBSIDQuMy4wIC0tIDQuNi54CisKKwogIyMgc2VlaygpIG9uIGEgZ3pmaWxlKCkgY29ubmVjdGlvbiwgd2hlbiByZWFkaW5nIGFuZCB3aGVuIHdyaXRpbmcgLS0gUFIjMTY0MjcKIHggPC0gY2hhclRvUmF3KHBhc3RlKGZvcm1hdChzaW4oMToyMDAwMCkpLCBjb2xsYXBzZSA9ICJcbiIpKQogbiA8LSBsZW5ndGgoeCkK",
+          "last_change_time": "2026-12-08T02:09:02Z",
+          "size": 3354,
+          "is_private": false,
+          "id": 4241,
+          "flags": [],
+          "bug_id": 18909,
+          "summary": "window.default(): accept the unrounded time of an observation as start or end",
+          "creator": "kevinushey",
+          "is_obsolete": false,
+          "file_name": "ts-window-unrounded-times.diff",
+          "is_patch": true,
+          "content_type": "text/plain",
+          "creation_time": "2026-12-08T02:09:02Z"
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-12-11 12:05:42"
+}

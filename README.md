@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-10._
+_Automatically generated from the R Bugzilla dump updated 2026-12-11._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 4 | 0 |
-| Additional team patches | 25 | 8 |
+| Additional team patches | 23 | 6 |
 
 ## Triaged bugs
 
@@ -101,10 +101,6 @@ These Triage Team patches should be looked at next.
 * [Bug 19384](https://bugs.r-project.org/show_bug.cgi?id=19384) — setTimeLimit() limit reached during JIT compilation is discarded (minor patch, 2026-11-30)
 * [Bug 19385](https://bugs.r-project.org/show_bug.cgi?id=19385) — Interrupt during JIT compilation leaves the JIT off for the rest of the session (minor patch, 2026-11-30)
 * [Bug 19389](https://bugs.r-project.org/show_bug.cgi?id=19389) — Time limit reached during Sys.sleep() is not noticed on Unix-alikes (minor patch, 2026-11-30)
-
-#### Misc
-
-* [Bug 19410](https://bugs.r-project.org/show_bug.cgi?id=19410) — parse_Rd(permissive = TRUE) takes quadratic time in the number of unknown macros (minor patch, 2026-12-09)
 
 #### S4methods
 

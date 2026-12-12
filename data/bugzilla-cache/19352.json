@@ -1,0 +1,166 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "alias": [],
+        "keywords": [],
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "whiteboard": "",
+        "summary": "deparse()/dput() write a `=` call inside list(), expression() or quote() without parentheses",
+        "flags": [],
+        "op_sys": "Other",
+        "id": 19352,
+        "platform": "Other",
+        "product": "R",
+        "see_also": [],
+        "last_change_time": "2026-12-11T13:12:33Z",
+        "priority": "P5",
+        "is_confirmed": true,
+        "is_creator_accessible": true,
+        "groups": [],
+        "creation_time": "2026-11-20T13:29:50Z",
+        "classification": "Unclassified",
+        "status": "REOPENED",
+        "target_milestone": "---",
+        "cc_detail": [
+          {
+            "id": 3307,
+            "name": "ikrylov",
+            "real_name": "Ivan Krylov"
+          },
+          {
+            "name": "Kurt.Hornik",
+            "id": 308,
+            "real_name": "Kurt Hornik"
+          }
+        ],
+        "deadline": {},
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "url": "",
+        "resolution": "",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "creator": "adam.berkes2002",
+        "component": "Language",
+        "is_open": true,
+        "assigned_to": "R-core",
+        "cc": [
+          "ikrylov",
+          "Kurt.Hornik"
+        ],
+        "depends_on": [],
+        "dupe_of": {},
+        "creator_detail": {
+          "real_name": "Adam Berkeš",
+          "id": 3792,
+          "name": "adam.berkes2002"
+        },
+        "severity": "normal"
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "19352": {
+        "comments": [
+          {
+            "tags": [],
+            "is_markdown": true,
+            "creator": "adam.berkes2002",
+            "attachment_id": {},
+            "time": "2026-11-20T13:29:50Z",
+            "bug_id": 19352,
+            "count": 0,
+            "text": "When a call to `=` is an element of a list or an expression vector, or is wrapped in `quote()` by `control = \"all\"`, `deparse()` writes it as `a = 1` with no parentheses. The text then parses back as a named argument. Depending on the case, you get a different value, an error, or a parse error:\n\n```\n> x <- list(quote(`=`(a, 1)))\n> deparse(x)\n[1] \"list(a = 1)\"\n> str(eval(parse(text = deparse(x))))\nList of 1\n $ a: num 1\n> deparse(x, control = \"all\")\n[1] \"list(quote(a = 1))\"\n> eval(parse(text = deparse(x, control = \"all\")))\nError in quote(a = 1) : supplied argument name 'a' does not match 'expr'\n```\n\nOrdinary parsed code hits it too:\n\n```\n> dput(parse(text = \"x = 1\"))\nexpression(x = 1)\n```\n\nThis reads back as an expression vector named `x` that holds the constant `1`, not the call `x = 1`.\n\nThe `=` branch of `deparse2buff()` adds outer parentheses only when the `fnarg` flag is set (`src/main/deparse.c:1322`):\n\n```\nbool outerparens = fnarg && !strcmp(CHAR(PRINTNAME(op)), \"=\");\n```\n\n`args2buff()` (call arguments) and `attrEntry()` (`structure()` attributes) set `fnarg` before deparsing, so `f((a = 1))` and `structure(1, foo = quote((a = 1)))` come out right. Two callers that also put an expression in argument position don't set it:\n\n- `vec2buff()`, which writes the elements of `list(...)` and `expression(...)` (`deparse.c:1919`);\n- the `quote(` wrapper for language objects (`deparse.c:1134`), which is used with `\"quoteExpressions\"`, e.g. `control = \"all\"`. So `deparse(quote(`=`(a, 1)), control = \"all\")` gives `\"quote(a = 1)\"` even at top level.\n\n`<-` calls are not affected. No warning is given, although `?.deparseOpts` says one is issued when deparsing is impossible. Here it isn't impossible: `quote((a = 1))` works.\n\nVersion:\n```\nR Under development (unstable) (2026-11-20 r90940)\n```\n\nOS:\n```\nLinux Ubuntu, aarch64\n```\n\nFound using fuzz testing.",
+            "is_private": false,
+            "id": 104395,
+            "creation_time": "2026-11-20T13:29:50Z"
+          },
+          {
+            "tags": [],
+            "bug_id": 19352,
+            "time": "2026-11-20T13:31:45Z",
+            "attachment_id": 4135,
+            "creator": "adam.berkes2002",
+            "is_markdown": true,
+            "count": 1,
+            "text": "Created attachment 4135\ndeparse-eq-call-parens-patch\n\nThe attached patch sets `fnarg` in those two places, as `args2buff()` does. The output becomes `list((a = 1))`, `expression((a = 1))`, `list(x = (a = 1))` and `quote((a = 1))`. As with the existing call-argument and attribute cases, the parentheses come back as a `(` call. The output now always parses and never creates a name.",
+            "id": 104396,
+            "is_private": false,
+            "creation_time": "2026-11-20T13:31:45Z"
+          },
+          {
+            "tags": [],
+            "bug_id": 19352,
+            "time": "2026-11-25T07:17:28Z",
+            "creator": "Kurt.Hornik",
+            "is_markdown": true,
+            "attachment_id": {},
+            "id": 104481,
+            "is_private": false,
+            "creation_time": "2026-11-25T07:17:28Z",
+            "count": 2,
+            "text": "Fixed now in the trunk with c90982."
+          },
+          {
+            "creation_time": "2026-12-11T11:22:12Z",
+            "is_private": false,
+            "id": 104752,
+            "text": "This also changes the behaviour of `source()` when it deparses the call to `=` as a stand-alone expression:\n\n```\nsource(textConnection('foo = \"bar\"'), echo=TRUE, keep.source = FALSE)\n## R-released:\n# > foo = \"bar\"\n## R-devel:\n# > (foo = \"bar\")\n```\n\n(`data.table` had an `.Rout.save` test that called `source()` and tripped on it. We have a workaround now.)\n\nThis happens because `source()` slices the expression vector into single-element expression vectors, deparses them into `\"expression(...)\"` and then removes the prefix and the suffix from the resulting string. `source()` could deparse the value inside the single-element expression vector, avoiding the problem:\n\n```\nIndex: src/library/base/R/source.R\n===================================================================\n--- src/library/base/R/source.R\t(revision 91055)\n+++ src/library/base/R/source.R\t(working copy)\n@@ -204,13 +204,13 @@\n \t    if (is.null(srcref)) {\n \t    \tif (!tail) {\n \t\t    # Deparse.  Must drop \"expression(...)\"\n-\t\t    dep <- substr(paste(deparse(ei, width.cutoff = width.cutoff,\n+\t\t    dep <- paste(deparse(ei[[1]], width.cutoff = width.cutoff,\n \t\t\t\t\t\tcontrol = deparseCtrl),\n-\t\t\t\t\tcollapse = \"\\n\"), 12L, 1e+06L)\n+\t\t\t\t\tcollapse = \"\\n\")\n \t\t    dep <- paste0(prompt.echo,\n \t\t\t\t  gsub(\"\\n\", paste0(\"\\n\", continue.echo), dep, fixed=TRUE))\n \t\t    ## We really do want chars here as \\n\\t may be embedded.\n-\t\t    nd <- nchar(dep, \"c\") - 1L\n+\t\t    nd <- nchar(dep, \"c\")\n \t\t}\n \t    }\n \t    if (nd) {\n```\n\n...but this changes some of the saved outputs as well due to the `expression(` prefix interacting with the `width.cutoff`: the first line can now be 12 characters longer than it used to. Here are the differences from `make check-all` after the suggested patch:\n\n```\n  comparing 'eval-etc.Rout' to '../../tests/eval-etc.Rout.save' ... NOTE\n207,208c207,208\n< > dPut <- function(x, control = c(\"quoteExpression\", \"showAttributes\", \n< +     \"niceNames\", \"keepInteger\")) dput(x, control = control)\n---\n> > dPut <- function(x, control = c(\"quoteExpression\", \n> +     \"showAttributes\", \"niceNames\", \"keepInteger\")) dput(x, control = control)\n  comparing 'eval-etc-2.Rout' to '../../tests/eval-etc-2.Rout.save' ... NOTE\n19,20c19,20\n< > dPut <- function(x, control = c(\"quoteExpression\", \"showAttributes\", \n< +     \"niceNames\", \"keepInteger\")) dput(x, control = control)\n---\n> > dPut <- function(x, control = c(\"quoteExpression\", \n> +     \"showAttributes\", \"niceNames\", \"keepInteger\")) dput(x, control = control)\n```\n\n(The two test files `source(\"eval-fns.R\")` while `keep.source` is disabled due to the process not being interactive.)",
+            "count": 3,
+            "time": "2026-12-11T11:22:12Z",
+            "bug_id": 19352,
+            "creator": "ikrylov",
+            "is_markdown": true,
+            "attachment_id": {},
+            "tags": []
+          },
+          {
+            "id": 104755,
+            "is_private": false,
+            "is_markdown": true,
+            "attachment_id": {},
+            "time": "2026-12-11T13:12:33Z",
+            "text": "Thanks, Ivan, that matches what I found.\n\nI think deparsing `ei[[1]]` is the correct way to fix this, but I'd suggest a small change to your diff, using `backtick = TRUE` and removing the options that `expression()` removes for its elements (`quoteExpressions`, `showAttributes`, `delayPromises`). Otherwise non-syntactic symbol statements would echo as `a b` rather than `` `a b` ``, and with `deparseCtrl = \"all\"`, `x <- 1` would echo as `quote(x <- 1)`.\n\nIf keeping backwards compatibility has higher priority, though, another option would be to drop the `expression()` case from my original patch, for the obvious price of reintroducing part of its bug, e.g. the `dput(parse(...))` case.",
+            "count": 4,
+            "creation_time": "2026-12-11T13:12:33Z",
+            "creator": "adam.berkes2002",
+            "bug_id": 19352,
+            "tags": []
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19352": [
+        {
+          "is_private": false,
+          "id": 4135,
+          "size": 2117,
+          "last_change_time": "2026-11-20T13:31:45Z",
+          "data": "SW5kZXg6IHNyYy9tYWluL2RlcGFyc2UuYwo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbWFpbi9kZXBhcnNlLmMJKHJldmlzaW9uIDkwOTQwKQorKysgc3JjL21haW4vZGVwYXJzZS5jCSh3b3JraW5nIGNvcHkpCkBAIC0xMTMzLDYgKzExMzMsNyBAQCBzdGF0aWMgdm9pZCBkZXBhcnNlMmJ1ZmYoU0VYUCBzLCBMb2NhbFBhcnNlRGF0YSAqZCkKIAkgICAgaWYgKGRvcXVvdGUpIHsKIAkJcHJpbnQyYnVmZigicXVvdGUoIiwgZCk7CiAJCWQtPm9wdHMgJj0gU0lNUExFX09QVFM7CisJCWZuYXJnID0gdHJ1ZTsgLy8gcyBpcyB0aGUgYXJndW1lbnQgb2YgcXVvdGUoKQogCSAgICB9IGVsc2UgeyAvLyBgfmAKIAkJZC0+b3B0cyAmPSB+UVVPVEVFWFBSRVNTSU9OUzsKIAkgICAgfQpAQCAtMTkxNSw4ICsxOTE2LDEwIEBAIHN0YXRpYyB2b2lkIHZlYzJidWZmKFNFWFAgdiwgTG9jYWxQYXJzZURhdGEgKmQsCiAJbGluZWJyZWFrKCZsYnJlYWssIGQpOwogCWlmKGRvX25hbWVzKSAvLyBwdXQgJzx0YWc+ID0gJwogCSAgICBkZXBhcnNlMmJ1Zl9uYW1lKG52LCBpLCBkKTsKLQlpZiAoIXNyYzJidWZmKHN2LCBpLCBkKSkKKwlpZiAoIXNyYzJidWZmKHN2LCBpLCBkKSkgeworCSAgICBkLT5mbmFyZyA9IHRydWU7CiAJICAgIGRlcGFyc2UyYnVmZihWRUNUT1JfRUxUKHYsIGkpLCBkKTsKKwl9CiAgICAgfQogICAgIGlmIChsYnJlYWspCiAJZC0+aW5kZW50LS07CkluZGV4OiB0ZXN0cy9yZWctZnV6ei5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHRlc3RzL3JlZy1mdXp6LlIJKHJldmlzaW9uIDkwOTQwKQorKysgdGVzdHMvcmVnLWZ1enouUgkod29ya2luZyBjb3B5KQpAQCAtMzMzLDYgKzMzMywyOSBAQCBzdG9waWZub3QobGVuZ3RoKHUpID09IDk3TCwgaWRlbnRpY2FsKG5jaGFyKHUpLCBjKHAsIDA6MSwgcmVwKDFMLCA5NCkpKSwKICMjIHRpbWVzIHdlcmUgYXJvdW5kIDEgc2VjIGVhY2gsIGluIFIgPD0gNC42LjIKIAogCisjIyBkZXBhcnNlKCkgb2YgYSBgPWAgY2FsbCBpbiBsaXN0KCksIGV4cHJlc3Npb24oKSBvciBxdW90ZSgpIC0tIFBSIzE5MzUyCitsb2NhbCh7CisgICAgZXEgPC0gcXVvdGUoYD1gKGEsIDEpKQorICAgIHN0b3BpZm5vdChleHBycyA9IHsKKyAgICAgICAgaWRlbnRpY2FsKGRlcGFyc2UobGlzdChlcSkpLCAibGlzdCgoYSA9IDEpKSIpCisgICAgICAgIGlkZW50aWNhbChkZXBhcnNlKGxpc3QoeCA9IGVxKSksICJsaXN0KHggPSAoYSA9IDEpKSIpCisgICAgICAgIGlkZW50aWNhbChkZXBhcnNlKGFzLmV4cHJlc3Npb24oZXEpKSwgImV4cHJlc3Npb24oKGEgPSAxKSkiKQorICAgICAgICBpZGVudGljYWwoZGVwYXJzZShlcSwgY29udHJvbCA9ICJhbGwiKSwgInF1b3RlKChhID0gMSkpIikKKyAgICAgICAgaWRlbnRpY2FsKGRlcGFyc2UobGlzdChlcSksIGNvbnRyb2wgPSAiYWxsIiksICJsaXN0KHF1b3RlKChhID0gMSkpKSIpCisgICAgICAgICMjIHVuY2hhbmdlZDoKKyAgICAgICAgaWRlbnRpY2FsKGRlcGFyc2UoZXEpLCAiYSA9IDEiKQorICAgICAgICBpZGVudGljYWwoZGVwYXJzZShsaXN0KHF1b3RlKGEgPC0gMSkpLCBjb250cm9sID0gImFsbCIpLAorICAgICAgICAgICAgICAgICAgImxpc3QocXVvdGUoYSA8LSAxKSkiKQorICAgIH0pCisgICAgZSA8LSBldmFsKHBhcnNlKHRleHQgPSBkZXBhcnNlKHBhcnNlKHRleHQgPSAieCA9IDEiKSkpKQorICAgIGwgPC0gZXZhbChwYXJzZSh0ZXh0ID0gZGVwYXJzZShsaXN0KGVxKSwgY29udHJvbCA9ICJhbGwiKSkpCisgICAgc3RvcGlmbm90KGlzLm51bGwobmFtZXMoZSkpLCBpcy5jYWxsKGVbWzFdXSksCisgICAgICAgICAgICAgIGlkZW50aWNhbChsW1sxXV1bWzJdXSwgZXEpKQorfSkKKyMjIGdhdmUgImxpc3QoYSA9IDEpIiAoYSBuYW1lKSwgInF1b3RlKGEgPSAxKSIgKGFuIGVycm9yKSBvciAibGlzdCh4ID0gYSA9IDEpIgorIyMgKGEgcGFyc2UgZXJyb3IpIGluIFIgPD0gNC42LjIKKworCiAKICMjIGtlZXAgYXQgZW5kCiByYmluZChsYXN0ID0gIHByb2MudGltZSgpIC0gLnB0LAo=",
+          "creation_time": "2026-11-20T13:31:45Z",
+          "content_type": "text/plain",
+          "summary": "deparse-eq-call-parens-patch",
+          "creator": "adam.berkes2002",
+          "bug_id": 19352,
+          "flags": [],
+          "is_patch": true,
+          "file_name": "deparse-eq-call-parens-r90940.patch",
+          "is_obsolete": false
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-11 13:12:33"
+}
