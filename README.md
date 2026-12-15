@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-14._
+_Automatically generated from the R Bugzilla dump updated 2026-12-15._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
-| Triaged bugs | 4 | 0 |
-| Additional team patches | 16 | 8 |
+| Triaged bugs | 3 | 0 |
+| Additional team patches | 14 | 7 |
 
 ## Triaged bugs
 
@@ -30,7 +30,6 @@ _Core developers in CC should not be assumed responsible for action._
 * [Bug 19225](https://bugs.r-project.org/show_bug.cgi?id=19225) — as.list(<environment>) returns misaligned names/values (or an internal SET_VECTOR_ELT error) when an active binding modifies the environment (2026-11-13)
 * [Bug 19325](https://bugs.r-project.org/show_bug.cgi?id=19325) — utils::winMenuAddItem crashes with a heap corruption error (2026-11-18)
 * [Bug 17845](https://bugs.r-project.org/show_bug.cgi?id=17845) — change p.adjust method "bonferroni" to "Dunn-Bonferrroni" (2026-11-21)
-* [Bug 19406](https://bugs.r-project.org/show_bug.cgi?id=19406) — AIX: redefinition of ‘struct fileid’ in src/main/serialize.c (2026-12-13)
 
 ### Recommended closures
 
@@ -82,11 +81,14 @@ These Triage Team patches should be looked at next.
 
 * [Bug 19277](https://bugs.r-project.org/show_bug.cgi?id=19277) — sample() without replacement draws zero-weight and least likely items with wrong probabilities (major patch, 2026-11-02)
 
+#### Graphics
+
+* [Bug 19420](https://bugs.r-project.org/show_bug.cgi?id=19420) — Terminate the string par("lty") returns for a hex line type (minor patch, 2026-12-15)
+
 #### I/O
 
 * [Bug 19390](https://bugs.r-project.org/show_bug.cgi?id=19390) — makePSOCKcluster() stalls when its port is in use at 127.0.0.1 on macOS and Windows; proposed serverSocket(port, host =) (minor patch, 2026-11-30)
 * [Bug 19392](https://bugs.r-project.org/show_bug.cgi?id=19392) — readBin() and readRDS() on a pipe() connection lose data and busy-wait on Windows (major patch, 2026-12-02)
-* [Bug 19416](https://bugs.r-project.org/show_bug.cgi?id=19416) — unserialize() and readRDS() drop the S4 bit of environments (minor patch, 2026-12-14)
 
 #### Low-level
 
@@ -157,7 +159,7 @@ These Triage Team patches can wait their turn.
 * [Bug 19334](https://bugs.r-project.org/show_bug.cgi?id=19334) — Speed up named-argument matching by comparing symbols instead of strings (major patch, 2026-11-17)
 * [Bug 19365](https://bugs.r-project.org/show_bug.cgi?id=19365) — Improve vectorized operator performance: x > 0.5 runs 1.6 to 3.1 times as fast (major patch, 2026-11-24)
 * [Bug 19368](https://bugs.r-project.org/show_bug.cgi?id=19368) — Improve subassignment performance: x[i] <- y runs 1.2 to 1.4 times as fast (minor patch, 2026-11-26)
-* [Bug 19405](https://bugs.r-project.org/show_bug.cgi?id=19405) — Remove the XDR library dependency; make save(version = 1) and load() of pre-1.4.0 files defunct (major patch, 2026-12-08)
+* [Bug 19405](https://bugs.r-project.org/show_bug.cgi?id=19405) — Remove the XDR library dependency; make save(version = 1) and load() of pre-1.4.0 files defunct (minor patch, 2026-12-14, in CC: hornik)
 
 ### P5
 

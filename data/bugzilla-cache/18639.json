@@ -1,42 +1,12 @@
 {
   "bug": {
-    "faults": [],
     "bugs": [
       {
-        "target_milestone": "---",
-        "qa_contact": "",
-        "is_cc_accessible": true,
-        "cc_detail": [
-          {
-            "id": 3688,
-            "name": "jessealderliesten",
-            "real_name": "Jesse Alderliesten"
-          },
-          {
-            "id": 308,
-            "name": "Kurt.Hornik",
-            "real_name": "Kurt Hornik"
-          },
-          {
-            "name": "trevor.l.davis",
-            "id": 3587,
-            "real_name": "Trevor Davis"
-          }
-        ],
-        "deadline": {},
-        "classification": "Unclassified",
-        "status": "UNCONFIRMED",
-        "creation_time": "2023-12-19T01:17:56Z",
-        "component": "Wishlist",
-        "creator": "michaelchirico4",
-        "url": "",
-        "resolution": "",
-        "version": "R-devel (trunk)",
-        "blocks": [],
         "depends_on": [],
         "cc": [
           "jessealderliesten",
           "Kurt.Hornik",
+          "seb.meyer",
           "trevor.l.davis"
         ],
         "is_open": true,
@@ -48,110 +18,147 @@
         },
         "severity": "normal",
         "dupe_of": {},
+        "target_milestone": "---",
+        "deadline": {},
+        "cc_detail": [
+          {
+            "real_name": "Jesse Alderliesten",
+            "name": "jessealderliesten",
+            "id": 3688
+          },
+          {
+            "real_name": "Kurt Hornik",
+            "id": 308,
+            "name": "Kurt.Hornik"
+          },
+          {
+            "name": "seb.meyer",
+            "id": 274,
+            "real_name": "Sebastian Meyer"
+          },
+          {
+            "name": "trevor.l.davis",
+            "id": 3587,
+            "real_name": "Trevor Davis"
+          }
+        ],
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "creation_time": "2023-12-19T01:17:56Z",
+        "classification": "Unclassified",
+        "status": "UNCONFIRMED",
+        "creator": "michaelchirico4",
+        "component": "Wishlist",
+        "resolution": "",
+        "url": "",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "platform": "All",
+        "op_sys": "All",
+        "id": 18639,
+        "is_confirmed": false,
+        "is_creator_accessible": true,
+        "groups": [],
+        "product": "R",
+        "see_also": [],
+        "last_change_time": "2026-12-14T15:19:45Z",
+        "priority": "P5",
         "assigned_to_detail": {
-          "real_name": "R-core",
+          "name": "R-core",
           "id": 16,
-          "name": "R-core"
+          "real_name": "R-core"
         },
         "alias": [],
         "keywords": [],
         "summary": "Export tools:::.split_dependencies",
         "flags": [],
-        "whiteboard": "",
-        "platform": "All",
-        "op_sys": "All",
-        "id": 18639,
-        "is_confirmed": false,
-        "groups": [],
-        "is_creator_accessible": true,
-        "see_also": [],
-        "product": "R",
-        "priority": "P5",
-        "last_change_time": "2026-12-07T08:41:13Z"
+        "whiteboard": ""
       }
-    ]
+    ],
+    "faults": []
   },
   "comments": {
+    "comments": {},
     "bugs": {
       "18639": {
         "comments": [
           {
-            "time": "2023-12-19T01:17:56Z",
-            "is_markdown": true,
-            "attachment_id": {},
+            "creation_time": "2023-12-19T01:17:56Z",
             "is_private": false,
             "id": 100455,
-            "tags": [],
-            "bug_id": 18639,
-            "creator": "michaelchirico4",
-            "count": 0,
             "text": "Please export `tools:::.split_dependencies()`. It's important for any author trying to parse DESCRIPTION files correctly, which has any number of use cases for writing tooling. I've hand-written similar logic dozens of times in subtly incorrect ways, as have other authors. I very quickly find 100 examples in CRAN packages:\n\nhttps://github.com/search?q=org%3Acran+%2Fread%5B.%5Ddcf%5B%28%5D%2F+%2F%5B%27%22%5DDESCRIPTION%2F+%2Fstrsplit%5B%28%5D%2F&type=code\n\nThe function is very stable (I don't see any substantive change in 15 years). Is there any reason to keep it private? It seems like having a canonical mapping from plaintext-in-DESCRIPTION to a corresponding parsed data structure is a good tool to share.",
-            "creation_time": "2023-12-19T01:17:56Z"
+            "count": 0,
+            "bug_id": 18639,
+            "time": "2023-12-19T01:17:56Z",
+            "creator": "michaelchirico4",
+            "is_markdown": true,
+            "attachment_id": {},
+            "tags": []
           },
           {
             "count": 1,
             "text": "If dependency _names_ is all we need, we _could_ fudge `package_dependencies` to work:\n\n```\ndb = cbind(Imports=\"utils (>= 4.6.0), data.table, dplyr (>= 1.0.0)\", Package=\"myPkg\")\ntools::package_dependencies(\"myPkg\", db=db, which=\"Imports\")\n# $myPkg\n# [1] \"utils\"      \"data.table\" \"dplyr\"\n```\n\nOf course, it's pretty unintuitive and drops information about version requirements.",
-            "id": 104025,
-            "is_private": false,
             "creation_time": "2026-10-30T17:27:38Z",
             "tags": [],
-            "time": "2026-10-30T17:27:38Z",
-            "bug_id": 18639,
             "creator": "michaelchirico4",
+            "bug_id": 18639,
+            "is_private": false,
+            "id": 104025,
+            "attachment_id": {},
             "is_markdown": true,
-            "attachment_id": {}
+            "time": "2026-10-30T17:27:38Z"
           },
           {
-            "creation_time": "2026-11-10T16:58:38Z",
-            "count": 2,
-            "text": "In general we can of course export more 'internal' functions from tools.\n\nHowever, I would prefer not exporting things with names starting with a\nperiod (see e.g. what I did for find_calls_in_package_code()), and right\nnow I am also not sure on which *tools.Rd page the new export would best\nfit. \n\nAre there other functions from tools which you (or others) would like to\nsee exported?",
-            "tags": [],
             "bug_id": 18639,
-            "creator": "Kurt.Hornik",
-            "id": 104154,
-            "is_private": false,
             "time": "2026-11-10T16:58:38Z",
             "attachment_id": {},
-            "is_markdown": true
+            "creator": "Kurt.Hornik",
+            "is_markdown": true,
+            "tags": [],
+            "text": "In general we can of course export more 'internal' functions from tools.\n\nHowever, I would prefer not exporting things with names starting with a\nperiod (see e.g. what I did for find_calls_in_package_code()), and right\nnow I am also not sure on which *tools.Rd page the new export would best\nfit. \n\nAre there other functions from tools which you (or others) would like to\nsee exported?",
+            "count": 2,
+            "creation_time": "2026-11-10T16:58:38Z",
+            "is_private": false,
+            "id": 104154
           },
           {
-            "tags": [],
             "time": "2026-11-10T22:23:40Z",
-            "bug_id": 18639,
             "attachment_id": {},
-            "creator": "trevor.l.davis",
             "is_markdown": true,
             "id": 104161,
             "is_private": false,
-            "creation_time": "2026-11-10T22:23:40Z",
+            "bug_id": 18639,
+            "creator": "trevor.l.davis",
+            "tags": [],
+            "text": "> Are there other functions from tools which you (or others) would like to\nsee exported?\n\nMy proof-of-concept patch in my wishlist proposal bug 18929 used the related `tools:::.split_op_version()`.",
             "count": 3,
-            "text": "> Are there other functions from tools which you (or others) would like to\nsee exported?\n\nMy proof-of-concept patch in my wishlist proposal bug 18929 used the related `tools:::.split_op_version()`."
+            "creation_time": "2026-11-10T22:23:40Z"
           },
           {
-            "is_markdown": true,
+            "tags": [],
             "attachment_id": {},
+            "is_markdown": true,
+            "creator": "jessealderliesten",
             "time": "2026-12-01T19:45:48Z",
+            "bug_id": 18639,
+            "count": 4,
+            "text": "(In reply to Kurt Hornik from comment #2)\n> In general we can of course export more 'internal' functions from tools.\n> \n> However, I would prefer not exporting things with names starting with a\n> period (see e.g. what I did for find_calls_in_package_code()), and right\n> now I am also not sure on which *tools.Rd page the new export would best\n> fit. \n> \n> Are there other functions from tools which you (or others) would like to\n> see exported?\n\nExporting `.expand_dependency_type_spec()` would make it easier to use argument `dependencies` in the same way as interpreted by `package_dependencies()` and `dependsOnPkgs()`. It could be added to either of those topics (the former topic is used more widely in the high-priority packages).\n\nExporting `.get_standard_package_dependencies()` would make it possible to handle dependencies of the base packages, which is not possible through `tools::package_dependencies()` because the base packages are not on CRAN. It could go in the same topic as `tools::standard_package_names()` that since R 4.4.0 is the exported version of `.get_standard_package_names()`, and could be named `tools::standard_package_dependencies()`.",
             "id": 104628,
             "is_private": false,
-            "tags": [],
-            "creator": "jessealderliesten",
-            "bug_id": 18639,
-            "creation_time": "2026-12-01T19:45:48Z",
-            "count": 4,
-            "text": "(In reply to Kurt Hornik from comment #2)\n> In general we can of course export more 'internal' functions from tools.\n> \n> However, I would prefer not exporting things with names starting with a\n> period (see e.g. what I did for find_calls_in_package_code()), and right\n> now I am also not sure on which *tools.Rd page the new export would best\n> fit. \n> \n> Are there other functions from tools which you (or others) would like to\n> see exported?\n\nExporting `.expand_dependency_type_spec()` would make it easier to use argument `dependencies` in the same way as interpreted by `package_dependencies()` and `dependsOnPkgs()`. It could be added to either of those topics (the former topic is used more widely in the high-priority packages).\n\nExporting `.get_standard_package_dependencies()` would make it possible to handle dependencies of the base packages, which is not possible through `tools::package_dependencies()` because the base packages are not on CRAN. It could go in the same topic as `tools::standard_package_names()` that since R 4.4.0 is the exported version of `.get_standard_package_names()`, and could be named `tools::standard_package_dependencies()`."
+            "creation_time": "2026-12-01T19:45:48Z"
           },
           {
+            "creator": "jessealderliesten",
+            "bug_id": 18639,
+            "tags": [],
+            "creation_time": "2026-12-01T20:06:09Z",
             "text": "(In reply to Kurt Hornik from comment #2)\n> However, I would prefer not exporting things with names starting with a\n> period (see e.g. what I did for find_calls_in_package_code())\n\nI guess you are referring to [this commit](https://github.com/r-devel/r-svn/commit/85043f870557e72cb05e72b5dd6b6e00a790c714) where you created names for the exported functions by dropping the dot from the name of the internal functions. \n\nThat approach could be useful for `.expand_dependency_type_spec()`. For `.get_standard_package_dependencies()` I would prefer exporting it as `standard_package_dependencies()` to keep the parallelism with `standard_package_names()`.\n\nAlso: The [NEWS](https://stat.ethz.ch/R-manual/R-devel/doc/html/NEWS.html) does **not** show that `find_calls_in_package_code()` etc. are now exported. Should that be added or am I looking at the wrong NEWS file?",
             "count": 5,
-            "creation_time": "2026-12-01T20:06:09Z",
-            "is_private": false,
-            "id": 104630,
-            "time": "2026-12-01T20:06:09Z",
-            "bug_id": 18639,
-            "creator": "jessealderliesten",
-            "attachment_id": {},
             "is_markdown": true,
-            "tags": []
+            "attachment_id": {},
+            "time": "2026-12-01T20:06:09Z",
+            "id": 104630,
+            "is_private": false
           },
           {
             "count": 6,
@@ -160,29 +167,67 @@
             "id": 104709,
             "creation_time": "2026-12-06T16:41:02Z",
             "tags": [],
-            "attachment_id": {},
             "is_markdown": true,
             "creator": "Kurt.Hornik",
+            "attachment_id": {},
             "bug_id": 18639,
             "time": "2026-12-06T16:41:02Z"
           },
           {
-            "id": 104716,
-            "is_private": false,
-            "creation_time": "2026-12-07T08:41:13Z",
-            "count": 7,
-            "text": "Apparently the ethz.ch version of NEWS currently is not up to date: the CRAN version at <https://cran.r-project.org/doc/manuals/r-devel/NEWS.html> is.",
-            "tags": [],
             "bug_id": 18639,
-            "time": "2026-12-07T08:41:13Z",
             "creator": "Kurt.Hornik",
+            "tags": [],
+            "text": "Apparently the ethz.ch version of NEWS currently is not up to date: the CRAN version at <https://cran.r-project.org/doc/manuals/r-devel/NEWS.html> is.",
+            "count": 7,
+            "creation_time": "2026-12-07T08:41:13Z",
+            "time": "2026-12-07T08:41:13Z",
             "is_markdown": true,
-            "attachment_id": {}
+            "attachment_id": {},
+            "is_private": false,
+            "id": 104716
+          },
+          {
+            "is_private": false,
+            "id": 104791,
+            "creation_time": "2026-12-14T11:21:56Z",
+            "count": 8,
+            "text": "Re standard package dependencies: that indeed gives the dependencies of the standard (base and recommended) packages all in one, where the latter of course can also be obtained via package_dependencies().  \nSo perhaps only provide base_package_dependencies()?",
+            "tags": [],
+            "time": "2026-12-14T11:21:56Z",
+            "bug_id": 18639,
+            "is_markdown": true,
+            "attachment_id": {},
+            "creator": "Kurt.Hornik"
+          },
+          {
+            "bug_id": 18639,
+            "creator": "jessealderliesten",
+            "tags": [],
+            "text": "(In reply to Kurt Hornik from comment #8)\n> Re standard package dependencies: that indeed gives the dependencies of the\n> standard (base and recommended) packages all in one, where the latter of\n> course can also be obtained via package_dependencies().  \n> So perhaps only provide base_package_dependencies()?\n\nDepends on how you want to implement it.\n\nIf it is providing a list of the forward dependencies of only the base packages it is fine but then it would be good to add an example showing how to obtain the equivalent dependencies for the recommended packages, e.g.,\n```\n# Obtaining the equivalent dependencies for the recommended packages:\npackage_dependencies(tools::standard_package_names()[[\"recommended\"]],\n                     which = c(\"Depends\", \"Imports\"),\n                     recursive = FALSE, reverse = FALSE)\n```\n\nExporting `tools:::.get_standard_package_dependencies()` but changing the line `names <- unlist(.get_standard_package_names())` to `names <- standard_package_names()[[\"base\"]]` does **not** find reverse dependencies on the **recommended** packages if `reverse = TRUE`.\n\nAlso, if the exported version of `tools:::.get_standard_package_dependencies()`  it is implemented as a function, I would propose some stylistic adjustments:\n\n- Use the exported `tools::standard_package_names()` instead of the internal `tools:::.get_standard_package_names()`\n- Change the order of arguments `reverse` and `recursive` to be the same as in `tools::package_dependencies()`\n- Rename variable `a` to `db` and use named argument matching through `db = db` instead of relying on positional matching of variable `a`.\n\nFor `standard_package_dependencies()` that would give:\n```\nstandard_package_dependencies<- function (recursive = FALSE, reverse = FALSE) {\n  names <- unlist(standard_package_names())\n  paths <- file.path(.Library, names, \"DESCRIPTION\")\n  paths <- paths[file.exists(paths)]\n  which <- c(\"Depends\", \"Imports\")\n  fields <- c(\"Package\", which)\n  db <- do.call(rbind, lapply(paths, function(p) tools:::.read_description(p)[fields]))\n  colnames(db) <- fields\n  package_dependencies(names, db = db, which = which, recursive = recursive, reverse = reverse)\n}\n```",
+            "count": 9,
+            "creation_time": "2026-12-14T14:53:24Z",
+            "time": "2026-12-14T14:53:24Z",
+            "attachment_id": {},
+            "is_markdown": true,
+            "id": 104793,
+            "is_private": false
+          },
+          {
+            "creator": "seb.meyer",
+            "attachment_id": {},
+            "is_markdown": true,
+            "time": "2026-12-14T15:19:45Z",
+            "bug_id": 18639,
+            "tags": [],
+            "creation_time": "2026-12-14T15:19:45Z",
+            "is_private": false,
+            "id": 104794,
+            "text": "(In reply to Kurt Hornik from comment #8)\n> Re standard package dependencies: that indeed gives the dependencies of the\n> standard (base and recommended) packages all in one, where the latter of\n> course can also be obtained via package_dependencies().  \n\nBut it would look at what is in the repositories by default. For the purpose of finding the weak dependencies for `make check-all` (that are not enumerated in tests/README), I think we need to look at the package metadata in `.Library`. This can in fact also be achieved using `package_dependencies()`:\n\n    stdpkgs <- unlist(tools::standard_package_names(), use.names = FALSE)\n    stddeps <- tools::package_dependencies(stdpkgs,\n        which = c(\"Suggests\", \"Enhances\"),\n        db = installed.packages(.Library))\n    needed <- setdiff(unlist(stddeps), stdpkgs)\n\n> So perhaps only provide base_package_dependencies()?\n\nYou mean per base package? Not sure how useful that would be. `which=\"strong\"` dependencies will only be other base packages anyway. For `make check-devel`'s `test-Packages` target you would be more interested in a vector of the weak dependencies of the whole set of base packages.\n\nWhat would be the main purpose?",
+            "count": 10
           }
         ]
       }
-    },
-    "comments": {}
+    }
   },
   "attachments": {
     "attachments": {},
@@ -190,5 +235,5 @@
       "18639": []
     }
   },
-  "source_changed": "2026-12-07 08:41:13"
+  "source_changed": "2026-12-14 15:19:45"
 }

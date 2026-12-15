@@ -1,0 +1,104 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "resolution": "",
+        "url": "",
+        "component": "Low-level",
+        "creator": "michaelchirico4",
+        "classification": "Unclassified",
+        "status": "NEW",
+        "creation_time": "2026-12-14T23:56:01Z",
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "deadline": {},
+        "cc_detail": [
+          {
+            "real_name": "Kevin Ushey",
+            "id": 1044,
+            "name": "kevinushey"
+          }
+        ],
+        "target_milestone": "---",
+        "dupe_of": {},
+        "severity": "normal",
+        "creator_detail": {
+          "real_name": "Michael Chirico",
+          "id": 3256,
+          "name": "michaelchirico4"
+        },
+        "assigned_to": "R-core",
+        "is_open": true,
+        "depends_on": [],
+        "cc": [
+          "kevinushey"
+        ],
+        "whiteboard": "",
+        "flags": [],
+        "summary": "startsWith, endsWith, textConnection, enc2utf8, match, paste0, file.path, and order are all memory-hungry if UTF-8 encoding is needed",
+        "keywords": [],
+        "alias": [],
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "name": "R-core",
+          "id": 16
+        },
+        "priority": "P5",
+        "last_change_time": "2026-12-15T00:23:11Z",
+        "see_also": [],
+        "product": "R",
+        "groups": [],
+        "is_creator_accessible": true,
+        "is_confirmed": true,
+        "id": 19419,
+        "op_sys": "All",
+        "platform": "All"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "19419": {
+        "comments": [
+          {
+            "creation_time": "2026-12-14T23:56:01Z",
+            "text": "Came upon this while reviewing a {data.table} PR: https://github.com/Rdatatable/data.table/pull/7970\n\nSeveral R routines suffer the same issue, where temporary per-element buffers needed by `translateChar*` are released only lazily, leading large vectors to have huge memory footprints (e.g., a 50,000-element 5KiB Latin-1 vector can OOM under `R_MAX_VSIZE=200Mb`).\n\nThe diagnosis is general enough that we can apply it to several places in the codebase. There are two approaches explored -- one is much simpler, and just entails carefully restoring `vmaxset(vmax)` after every iteration in a tight loop. The latter is more involved, but further avoids a transient `RAWSXP` (hence, no `R_alloc` at all), reaping further performance+memory improvements.\n\nExample benchmark script:\n\n```\nHere is the self-contained benchmark script (using `gc()` column names so it works with or without `R_MAX_VSIZE`):\n\n```bash\ns <- iconv(c(paste0(\"a\", strrep(\"\\u00e4\", 5000L)),\n             paste0(\"b\", strrep(\"\\u00e4\", 5000L))), \"UTF-8\", \"latin1\")\nx <- rep(s, 25000L)\nu <- c(paste0(\"a\", strrep(\"\\u00e4\", 5000L)),\n       paste0(\"b\", strrep(\"\\u00e4\", 5000L)))\n\nbench <- function(nm, expr) {\n  g0 <- gc(reset = TRUE)\n  res <- tryCatch(\n    {\n      t <- system.time(val <- force(expr))\n      g1 <- gc()\n      delta_mb <- (g1[\"Vcells\", \"max used\"] - g0[\"Vcells\", \"used\"]) * 8 / 1024^2\n      peak_mb  <- g1[\"Vcells\", \"max used\"] * 8 / 1024^2\n      cat(sprintf(\"%-24s | %6.3f s | peak Vcells: %5.1f Mb (delta %+6.2f Mb)\\n\",\n                  nm, t[\"elapsed\"], peak_mb, delta_mb))\n      val\n    },\n    error = function(e) {\n      cat(sprintf(\"%-24s | ERROR: %s\\n\", nm, conditionMessage(e)))\n      NULL\n    }\n  )\n  invisible(res)\n}\n\nbench(\"enc2utf8(x)\",            enc2utf8(x))\nbench(\"match(x, c(s, U))\",      match(x, c(s, \"\\u0100\")))\nbench(\"paste0(x, U)\",           paste0(x, \"\\u00e4\"))\nbench(\"paste(x, \\\"z\\\", sep=l1)\", paste(x, \"z\", sep = iconv(\"\\u00e9\", \"UTF-8\", \"latin1\")))\nbench(\"file.path(x, \\\"z\\\")\",    file.path(x, \"z\"))\nbench(\"startsWith(x, U[1])\",    startsWith(x, \"a\\u00e4\"))\nbench(\"startsWith(x, c(U1,U2))\", startsWith(x, c(\"a\\u00e4\", \"b\\u00e4\")))\nbench(\"endsWith(x, c(U1,U2))\",  endsWith(x, c(\"\\u00e4\", \"x\")))\nbench(\"order(x[1:5000])\",       order(x[1:5000L]))\nbench(\"textConnection(x)\",      { con <- textConnection(x); r <- readLines(con, 2L); close(con); r })\nbench(\"pushBack(x, con)\",       { con <- textConnection(\"z\"); pushBack(x, con); r <- readLines(con, 2L); close(con); r })\n```\n\nWith results on my machine:\n\n```\n# current trunk (r91080)\nenc2utf8(x)              |  4.803 s | peak Vcells: 483.7 Mb (delta +477.60 Mb)\nmatch(x, c(s, U))        |  5.173 s | peak Vcells: 484.7 Mb (delta +478.19 Mb)\npaste0(x, U)             |  6.227 s | peak Vcells: 492.3 Mb (delta +485.98 Mb)\npaste(x, \"z\", sep=l1)    |  6.382 s | peak Vcells: 532.5 Mb (delta +525.96 Mb)\nfile.path(x, \"z\")        |  7.249 s | peak Vcells: 961.3 Mb (delta +954.84 Mb)\nstartsWith(x, U[1])      |  2.875 s | peak Vcells: 483.9 Mb (delta +477.41 Mb)\nstartsWith(x, c(U1,U2))  |  3.035 s | peak Vcells: 484.3 Mb (delta +477.98 Mb)\nendsWith(x, c(U1,U2))    |  2.959 s | peak Vcells: 484.3 Mb (delta +477.98 Mb)\norder(x[1:5000])         |  9.228 s | peak Vcells: 1033.4 Mb (delta +1027.15 Mb)\ntextConnection(x)        |  6.177 s | peak Vcells: 960.6 Mb (delta +954.47 Mb)\npushBack(x, con)         |  2.593 s | peak Vcells: 483.4 Mb (delta +477.22 Mb)\n\n# minimal patch (#594)\nenc2utf8(x)              |  3.280 s | peak Vcells:  64.0 Mb (delta +57.89 Mb)\nmatch(x, c(s, U))        |  4.049 s | peak Vcells:  64.0 Mb (delta +57.51 Mb)\npaste0(x, U)             |  6.001 s | peak Vcells:  64.0 Mb (delta +57.70 Mb)\npaste(x, \"z\", sep=l1)    |  6.402 s | peak Vcells:  64.0 Mb (delta +57.49 Mb)\nfile.path(x, \"z\")        |  6.220 s | peak Vcells:  64.0 Mb (delta +57.49 Mb)\nstartsWith(x, U[1])      |  2.662 s | peak Vcells:  64.0 Mb (delta +57.49 Mb)\nstartsWith(x, c(U1,U2))  |  2.664 s | peak Vcells:  64.0 Mb (delta +57.70 Mb)\nendsWith(x, c(U1,U2))    |  2.883 s | peak Vcells:  64.0 Mb (delta +57.70 Mb)\norder(x[1:5000])         |  8.784 s | peak Vcells:  64.0 Mb (delta +57.70 Mb)\ntextConnection(x)        |  6.830 s | peak Vcells:  64.0 Mb (delta +57.87 Mb)\npushBack(x, con)         |  3.373 s | peak Vcells:  64.0 Mb (delta +57.86 Mb)\n\n# complete patch (#595)\nenc2utf8(x)              |  1.979 s | peak Vcells:   6.5 Mb (delta  +0.38 Mb)\nmatch(x, c(s, U))        |  2.711 s | peak Vcells:   7.4 Mb (delta  +0.96 Mb)\npaste0(x, U)             |  3.496 s | peak Vcells:   6.7 Mb (delta  +0.40 Mb)\npaste(x, \"z\", sep=l1)    |  3.500 s | peak Vcells:   6.9 Mb (delta  +0.40 Mb)\nfile.path(x, \"z\")        |  3.598 s | peak Vcells:   6.9 Mb (delta  +0.40 Mb)\nstartsWith(x, U[1])      |  1.634 s | peak Vcells:   6.7 Mb (delta  +0.19 Mb)\nstartsWith(x, c(U1,U2))  |  1.628 s | peak Vcells:   6.5 Mb (delta  +0.19 Mb)\nendsWith(x, c(U1,U2))    |  1.449 s | peak Vcells:   6.5 Mb (delta  +0.19 Mb)\norder(x[1:5000])         |  5.781 s | peak Vcells:   6.4 Mb (delta  +0.08 Mb)\ntextConnection(x)        |  2.540 s | peak Vcells:   6.2 Mb (delta  +0.07 Mb)\npushBack(x, con)         |  1.610 s | peak Vcells:   6.1 Mb (delta  +0.00 Mb)\n```\n\nBug #19209 and Bug #19316 are somewhat related.\n\nGitHub PRs https://github.com/r-devel/r-svn/pull/594 and https://github.com/r-devel/r-svn/pull/595. I'll translate them to patches after massaging & digesting them further.",
+            "count": 0,
+            "bug_id": 19419,
+            "creator": "michaelchirico4",
+            "tags": [],
+            "is_private": false,
+            "id": 104804,
+            "time": "2026-12-14T23:56:01Z",
+            "is_markdown": true,
+            "attachment_id": {}
+          },
+          {
+            "attachment_id": {},
+            "is_markdown": true,
+            "time": "2026-12-15T00:23:11Z",
+            "is_private": false,
+            "id": 104805,
+            "creator": "michaelchirico4",
+            "bug_id": 19419,
+            "tags": [],
+            "creation_time": "2026-12-15T00:23:11Z",
+            "text": "The patches also incidentally fix an inconsistency:\n\n```\nb <- \"caf\\xc3\\xa9\"\nEncoding(b) <- \"bytes\"\n\nstartsWith(b, NA_character_)\n# [1] NA\n\nstartsWith(b, c(NA_character_, NA_character_))\n# Unpatched:\n#Error in startsWith(b, c(NA_character_, NA_character_)) :\n#   translating strings with \"bytes\" encoding is not allowed\n\n# Patched:\n# [1] NA NA\n```\n\n(of course when `suffix=` is not all-`NA`, we get the same error as before)",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19419": []
+    }
+  },
+  "source_changed": "2026-12-15 00:23:11"
+}
