@@ -1,0 +1,100 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "status": "NEW",
+        "classification": "Unclassified",
+        "creation_time": "2026-12-15T22:22:31Z",
+        "target_milestone": "---",
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "cc_detail": [],
+        "deadline": {},
+        "url": "",
+        "resolution": "",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "component": "Low-level",
+        "creator": "michaelchirico4",
+        "is_open": true,
+        "assigned_to": "R-core",
+        "cc": [],
+        "depends_on": [],
+        "dupe_of": {},
+        "creator_detail": {
+          "real_name": "Michael Chirico",
+          "name": "michaelchirico4",
+          "id": 3256
+        },
+        "severity": "normal",
+        "alias": [],
+        "keywords": [],
+        "assigned_to_detail": {
+          "id": 16,
+          "name": "R-core",
+          "real_name": "R-core"
+        },
+        "whiteboard": "",
+        "summary": "do_Cstack_info use of '&ans' is incorrect for ASan",
+        "flags": [],
+        "op_sys": "Other",
+        "id": 19421,
+        "platform": "Other",
+        "see_also": [],
+        "product": "R",
+        "priority": "P5",
+        "last_change_time": "2026-12-15T22:22:37Z",
+        "is_confirmed": true,
+        "groups": [],
+        "is_creator_accessible": true
+      }
+    ]
+  },
+  "comments": {
+    "comments": {},
+    "bugs": {
+      "19421": {
+        "comments": [
+          {
+            "bug_id": 19421,
+            "time": "2026-12-15T22:22:31Z",
+            "attachment_id": 4268,
+            "creator": "michaelchirico4",
+            "is_markdown": true,
+            "tags": [],
+            "creation_time": "2026-12-15T22:22:31Z",
+            "is_private": false,
+            "id": 104818,
+            "text": "Created attachment 4268\nAdd a helper that can be tagged attribute_no_sanitizer_instrumentation\n\nUnder ASan, `&ans` won't be on the normal stack, so `R_CStackStart - (uintptr_t) &ans` is not reliable.\n\nIn particular the test in reg-tests-1b.R, circa L2000, `stopifnot(z[2] > z10[2])`, becomes flaky.\n\nFollowing r83082 [1] and r85675 [2], we can just decorate this routine with  `attribute_no_sanitizer_instrumentation` as a fix.\n\n[1] https://github.com/r-devel/r-svn/commit/01dd86430d1507feeb801a497906d9e34525d67c\n[2] https://github.com/r-devel/r-svn/commit/a81192101f73111692b5b924357c316353de2ed3",
+            "count": 0
+          }
+        ]
+      }
+    }
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19421": [
+        {
+          "is_private": false,
+          "id": 4268,
+          "data": "SW5kZXg6IHNyYy9tYWluL3BsYXRmb3JtLmMNCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCi0tLSBzcmMvbWFpbi9wbGF0Zm9ybS5jIChyZXZpc2lvbiA5MTEwMykNCisrKyBzcmMvbWFpbi9wbGF0Zm9ybS5jICh3b3JraW5nIGNvcHkpDQpAQCAtMzQ0Nyw2ICszNDQ3LDEyIEBADQogICAgIHJldHVybiBhbnM7DQogfQ0KIA0KK3N0YXRpYyBpbnRwdHJfdCBhdHRyaWJ1dGVfbm9fc2FuaXRpemVyX2luc3RydW1lbnRhdGlvbg0KK2N1cnJlbnRfY3N0YWNrX3VzYWdlKHZvaWQpDQorew0KKyAgICBpbnQgZHVtbXk7DQorICAgIHJldHVybiBSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmR1bW15KTsNCit9DQogDQogYXR0cmlidXRlX2hpZGRlbiBTRVhQIGRvX0NzdGFja19pbmZvKFNFWFAgY2FsbCwgU0VYUCBvcCwgU0VYUCBhcmdzLCBTRVhQIHJobykNCiB7DQpAQCAtMzQ1Nyw4ICszNDYzLDcgQEANCiAgICAgUFJPVEVDVChubXMgPSBhbGxvY1ZlY3RvcihTVFJTWFAsIDQpKTsNCiAgICAgLyogRklYTUU6IGNvdWxkIGJlIG91dCBvZiByYW5nZSAqLw0KICAgICBJTlRFR0VSKGFucylbMF0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgUl9DU3RhY2tMaW1pdDsNCi0gICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpDQotICAgICAgIChSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmFucykpOw0KKyAgICBJTlRFR0VSKGFucylbMV0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgY3VycmVudF9jc3RhY2tfdXNhZ2UoKTsNCiAgICAgSU5URUdFUihhbnMpWzJdID0gUl9DU3RhY2tEaXI7DQogICAgIElOVEVHRVIoYW5zKVszXSA9IFJfRXZhbERlcHRoOw0KICAgICBTRVRfU1RSSU5HX0VMVChubXMsIDAsIG1rQ2hhcigic2l6ZSIpKTs=",
+          "size": 1019,
+          "last_change_time": "2026-12-15T22:22:37Z",
+          "creation_time": "2026-12-15T22:22:31Z",
+          "content_type": "text/plain",
+          "bug_id": 19421,
+          "creator": "michaelchirico4",
+          "summary": "Add a helper that can be tagged attribute_no_sanitizer_instrumentation",
+          "flags": [],
+          "file_name": "file_19421.txt",
+          "is_patch": true,
+          "is_obsolete": false
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-15 22:22:37"
+}

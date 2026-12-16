@@ -81,10 +81,6 @@ These Triage Team patches should be looked at next.
 
 * [Bug 19277](https://bugs.r-project.org/show_bug.cgi?id=19277) — sample() without replacement draws zero-weight and least likely items with wrong probabilities (major patch, 2026-11-02)
 
-#### Graphics
-
-* [Bug 19420](https://bugs.r-project.org/show_bug.cgi?id=19420) — Terminate the string par("lty") returns for a hex line type (minor patch, 2026-12-15)
-
 #### I/O
 
 * [Bug 19390](https://bugs.r-project.org/show_bug.cgi?id=19390) — makePSOCKcluster() stalls when its port is in use at 127.0.0.1 on macOS and Windows; proposed serverSocket(port, host =) (minor patch, 2026-11-30)
@@ -180,6 +176,7 @@ These patches have not yet been prioritised.
 * [Bug 19096](https://bugs.r-project.org/show_bug.cgi?id=19096) — Update handling of overflow in integer operations (major patch, 2026-06-30)
 * [Bug 19125](https://bugs.r-project.org/show_bug.cgi?id=19125) — Integer arithmetic means '%z' for minute-level offsets is incorrect (minor patch, 2026-08-04)
 * [Bug 19145](https://bugs.r-project.org/show_bug.cgi?id=19145) — MSan issue in context.c reading uninitialized state (minor patch, 2026-09-01)
+* [Bug 19421](https://bugs.r-project.org/show_bug.cgi?id=19421) — do_Cstack_info use of '&ans' is incorrect for ASan (minor patch, 2026-12-15)
 
 #### Misc
 

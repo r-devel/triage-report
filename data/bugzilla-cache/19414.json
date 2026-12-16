@@ -1,0 +1,243 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "dupe_of": {},
+        "severity": "normal",
+        "creator_detail": {
+          "id": 1036,
+          "name": "henrikb",
+          "real_name": "Henrik Bengtsson"
+        },
+        "assigned_to": "R-core",
+        "is_open": true,
+        "depends_on": [],
+        "cc": [
+          "edd",
+          "jaganmn2",
+          "Kurt.Hornik",
+          "seb.meyer"
+        ],
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "resolution": "",
+        "url": "",
+        "component": "Installation",
+        "creator": "henrikb",
+        "classification": "Unclassified",
+        "status": "REOPENED",
+        "creation_time": "2026-12-12T20:26:48Z",
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "cc_detail": [
+          {
+            "real_name": "Dirk Eddelbuettel",
+            "name": "edd",
+            "id": 921
+          },
+          {
+            "id": 3462,
+            "name": "jaganmn2",
+            "real_name": "Mikael Jagan"
+          },
+          {
+            "id": 308,
+            "name": "Kurt.Hornik",
+            "real_name": "Kurt Hornik"
+          },
+          {
+            "name": "seb.meyer",
+            "id": 274,
+            "real_name": "Sebastian Meyer"
+          }
+        ],
+        "deadline": {},
+        "target_milestone": "---",
+        "priority": "P5",
+        "last_change_time": "2026-12-15T16:39:09Z",
+        "see_also": [],
+        "product": "R",
+        "groups": [],
+        "is_creator_accessible": true,
+        "is_confirmed": true,
+        "id": 19414,
+        "op_sys": "Linux",
+        "platform": "Other",
+        "whiteboard": "",
+        "flags": [],
+        "summary": "'configure' should check for 'find' to fail informatively",
+        "keywords": [],
+        "alias": [],
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        }
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "19414": {
+        "comments": [
+          {
+            "time": "2026-12-12T20:26:48Z",
+            "attachment_id": {},
+            "is_markdown": true,
+            "id": 104767,
+            "is_private": false,
+            "tags": [],
+            "bug_id": 19414,
+            "creator": "henrikb",
+            "count": 0,
+            "text": "# Issue\n\nIf there is no `find` tool on the `PATH`, `configure` still succeeds. The following `make` then fails much later, while building the 'translations' package:\n\n    building package 'translations'\n    mkdir -p -- ../../../library/translations\n    make[4]: Entering directory '.../src/library/translations'\n    make[4]: Leaving directory '.../src/library/translations'\n    make[3]: *** [Makefile:23: all] Error 127\n\nNote how there is no information on why it fails. The reason for underlying error not being show is that 'src/library/translations/Makefile.in' redirects stderr to /dev/null.\n\n\nThis is similarly to PR#18510 which reported on what happened if `which` is not on the `PATH`.",
+            "creation_time": "2026-12-12T20:26:48Z"
+          },
+          {
+            "tags": [],
+            "creator": "henrikb",
+            "bug_id": 19414,
+            "creation_time": "2026-12-12T20:30:41Z",
+            "count": 1,
+            "text": "Created attachment 4256\nconfigure: stop with an error if 'find' is missing\n\n# Patch\n\nThe attached patch makes `configure` fail fast with:\n\n    configure: error: find is required but missing\n\nin the same way as it already does for `which` (PR#18510).",
+            "is_markdown": true,
+            "attachment_id": 4256,
+            "time": "2026-12-12T20:30:41Z",
+            "id": 104768,
+            "is_private": false
+          },
+          {
+            "id": 104770,
+            "is_private": false,
+            "time": "2026-12-13T17:12:06Z",
+            "is_markdown": true,
+            "attachment_id": {},
+            "text": "Fixed in the trunk now with c91075.",
+            "count": 2,
+            "creation_time": "2026-12-13T17:12:06Z",
+            "bug_id": 19414,
+            "creator": "Kurt.Hornik",
+            "tags": []
+          },
+          {
+            "tags": [],
+            "is_markdown": true,
+            "creator": "seb.meyer",
+            "attachment_id": {},
+            "bug_id": 19414,
+            "time": "2026-12-13T23:42:04Z",
+            "count": 3,
+            "text": "Thanks. I think the correct fix is to drop these long-obsolete `find` invocations, which I just did in r91078.\n\nOtherwise `find` is not strictly needed: AFAICS, it is only used if `--enable-R-framework` (in Makefile.fw), for `make pdf`, and for a maintainer-level dist-check target. I could successfully build R (>= r91078) and complete check-all without it. So do we still want to check for it in configure? If so, R-admin also needs an update (I just added the `which` requirement discussed in Bug 18510, too). We certainly don't need `find` from GNU findutils as the configure comment from the patch suggests.",
+            "id": 104774,
+            "is_private": false,
+            "creation_time": "2026-12-13T23:42:04Z"
+          },
+          {
+            "tags": [],
+            "bug_id": 19414,
+            "time": "2026-12-15T03:02:17Z",
+            "creator": "henrikb",
+            "attachment_id": {},
+            "is_markdown": true,
+            "id": 104808,
+            "is_private": false,
+            "creation_time": "2026-12-15T03:02:17Z",
+            "count": 4,
+            "text": "I saw your related [r91091](https://github.com/r-devel/r-svn/commit/7acbaf3a4d7ce47ae1d42c3403e64bb9d0f9f85d) commit on `grep`. \n\nI have some old 2017 notes (https://github.com/HenrikBengtsson/Wishlist-for-R/issues/37) where I identified also `cmp` (also difftools) to be a required tool. From a quick retry, I think that is now an optional tool, e.g. `make` will override already built targets. If truly optional, one could have `configure` produce a warning:\n\n```\nconfigure: WARNING: 'cmp' is missing: re-running 'make' will rebuild unchanged targets\n```"
+          },
+          {
+            "is_markdown": true,
+            "attachment_id": {},
+            "creator": "jaganmn2",
+            "bug_id": 19414,
+            "time": "2026-12-15T13:45:30Z",
+            "tags": [],
+            "creation_time": "2026-12-15T13:45:30Z",
+            "is_private": false,
+            "id": 104809,
+            "text": "I would hope that `configure` does not fail for absence of tools not needed for `make all check-all`.  A warning, ideally indicating what won't work without such a tool, seems more appropriate.\n\nWhen configuring without `find`, could we not give an error if `test \"x${want_R_framework}\" != xno` and a warning about `make pdf` otherwise?",
+            "count": 5
+          },
+          {
+            "bug_id": 19414,
+            "creator": "jaganmn2",
+            "tags": [],
+            "creation_time": "2026-12-15T13:59:57Z",
+            "text": "(In reply to Mikael Jagan from comment #5)\n> When configuring without `find`, could we not give an error if `test\n> \"x${want_R_framework}\" != xno` and a warning about `make pdf` otherwise?\n\nOr rather just warn about `make pdf`, because macOS has `find` ... ?",
+            "count": 6,
+            "time": "2026-12-15T13:59:57Z",
+            "is_markdown": true,
+            "attachment_id": {},
+            "is_private": false,
+            "id": 104810
+          },
+          {
+            "text": "(In reply to Henrik Bengtsson from comment #4)\n> From a quick\n> retry, I think that [`cmp`] is now an optional tool, e.g. `make` will override\n> already built targets.\n\nAFAICS, `cmp` is used by the `tools/copy-if-change` and `tools/move-if-change` build helpers, which simply assume that `cmp` is available. This is consistent with what the R Coding Standards in the R Internals manual still say: \"the 'traditional' Unix programming tools, including grep, sed, and awk\" can \"safely be assumed\" when working on base R extensions.\n\n(In reply to Mikael Jagan from comment #6)\n> (In reply to Mikael Jagan from comment #5)\n> > When configuring without `find`, could we not give an error if `test\n> > \"x${want_R_framework}\" != xno` and a warning about `make pdf` otherwise?\n> \n> Or rather just warn about `make pdf`, because macOS has `find` ... ?\n\nPlus an R_MNT_WARN because `make distcheck` also needs `find`? Not sure.\n\nWith `tools/link-recommended` we just got another `awk` user, but `awk` is no longer checked since R 3.3.0 and the very old libtool copy does not do that either:\n\n```\nchecking dynamic linker characteristics... ../trunk/configure: line 16555: awk: command not found\n../trunk/configure: line 16625: awk: command not found\n../trunk/configure: line 17154: awk: command not found\n```\n\nI think keeping track of where we use the *standard* (POSIX-mandated) command-line utilities on Unix-alikes will become tedious. Is it needed? Could a system without these tools still be called Unix-alike? Henrik did not tell us on which kind of rudimentary system he is building R. I'm just wondering if such systems are worth the extra maintenance burden. I'm regularly building R on Alpine Linux with minimal Busybox tools (to test portability), which I was told is already an exotic system...",
+            "count": 7,
+            "creation_time": "2026-12-15T15:08:03Z",
+            "id": 104811,
+            "is_private": false,
+            "bug_id": 19414,
+            "time": "2026-12-15T15:08:03Z",
+            "creator": "seb.meyer",
+            "is_markdown": true,
+            "attachment_id": {},
+            "tags": []
+          },
+          {
+            "creation_time": "2026-12-15T16:28:11Z",
+            "is_private": false,
+            "id": 104814,
+            "text": "> Henrik did not tell us on which kind of rudimentary system he is building R. I'm just wondering if such systems are worth the extra maintenance burden.\n\nI tracked it down to a 2017 attempt to set up a minimal Linux container that could still build R (see below). I can imagine there are other similar efforts out there. \n\nUnless a major hassle, I think it's worth to fail fast when not all tools are available.\n\n```\nFROM amazonlinux:latest\n\n...\n\nENV R_VERSION=3.3.2\nENV R_READLINE=yes\n\nRUN yum install -y diffutils         ## make: 'cmp'; required for modules/lapack\nRUN yum install -y findutils         ## make: 'find'; required for library/translations\nRUN yum install -y which             ## R needs it at runtime, e.g. Sys.which()\nRUN yum install -y gcc-c++\nRUN yum install -y gcc-gfortran\nRUN yum install -y zlib-devel\nRUN yum install -y bzip2-devel\nRUN yum install -y xz-devel          ## liblzma\nRUN yum install -y pcre-devel\nRUN yum install -y curl-devel\n```\n\nSource: https://github.com/HenrikBengtsson/amazonlinux-r-minimal/blob/master/Dockerfile",
+            "count": 8,
+            "creator": "henrikb",
+            "is_markdown": true,
+            "attachment_id": {},
+            "time": "2026-12-15T16:28:11Z",
+            "bug_id": 19414,
+            "tags": []
+          },
+          {
+            "id": 104815,
+            "is_private": false,
+            "is_markdown": true,
+            "attachment_id": {},
+            "time": "2026-12-15T16:39:09Z",
+            "creation_time": "2026-12-15T16:39:09Z",
+            "text": "As a distribution maintainer, I cannot shake the feeling that you are doing it \"possibly wrong\" here .  Why not rely on the existing (Fedora) recipe to build R in a rpm setting?  Is it really worth reinventing this?  Moreover, why now (late 2026) correct for ancient (2017) build systems?\n\nSome things can be expected on a \"Unix-alike / POSIX-standard\" build system as Sebastian already noted. And as we all know, Unix is just a different spelling for \"numerous ways to shoot yourself in the foot\".  It is probably not R's job to do a system audit.  E.g. Sebastian is also aware that when \"working on a port\" (such as Alpine) it is the porters responsibility to ensure all ducks are lined up. I think the same duty arises when doing computer archeology: if you work on a ten-year old system, make sure your ducks are present and in a straight line.",
+            "count": 9,
+            "creator": "edd",
+            "bug_id": 19414,
+            "tags": []
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19414": [
+        {
+          "id": 4256,
+          "is_private": false,
+          "size": 913,
+          "last_change_time": "2026-12-12T20:30:41Z",
+          "data": "LS0tIGEvY29uZmlndXJlLmFjCisrKyBiL2NvbmZpZ3VyZS5hYwpAQCAtNzExLDYgKzcxMSwxMyBAQAogICBBQ19NU0dfRVJST1IoW1t3aGljaCBpcyByZXF1aXJlZCBidXQgbWlzc2luZ11dKQogZmkKIAorIyMgJ2ZpbmQnIChmcm9tIGZpbmR1dGlscykgaXMgdXNlZCB0byBidWlsZCBSLAorIyMgIGUuZy4gd2hlbiBpbnN0YWxsaW5nIHRoZSAndHJhbnNsYXRpb25zJyBwYWNrYWdlCitBQ19DSEVDS19QUk9HKEhBVkVfRklORCwgZmluZCwgeWVzLCBubykKK2lmIHRlc3QgIiR7SEFWRV9GSU5EfSIgIT0geWVzIDsgdGhlbgorICBBQ19NU0dfRVJST1IoW1tmaW5kIGlzIHJlcXVpcmVkIGJ1dCBtaXNzaW5nXV0pCitmaQorCiAjIyBNYWtlCiA6ICR7TUFLRT1tYWtlfQogQUNfU1VCU1QoTUFLRSkKLS0tIGEvZG9jL05FV1MuUmQKKysrIGIvZG9jL05FV1MuUmQKQEAgLTE4NCw2ICsxODQsMTAgQEAKIAogICBcc3Vic2VjdGlvbntJbnN0YWxsYXRpb24gb24gYSBVbml4LUFsaWtlfXsKICAgICBcaXRlbWl6ZXsKKyAgICAgIFxpdGVtIFxjb21tYW5ke2NvbmZpZ3VyZX0gbm93IGNoZWNrcyB0aGF0IFxjb21tYW5ke2ZpbmR9IGlzCisgICAgICBhdmFpbGFibGUsIGFzIGJ1aWxkaW5nIFxSIG90aGVyd2lzZSBmYWlscyB3aXRob3V0IGFuIGluZm9ybWF0aXZlCisgICAgICBlcnJvciBtZXNzYWdlLgorCiAgICAgICBcaXRlbSBJbnN0YWxsaW5nIFxSIChjcmVhdGluZyBcZmlsZXtsaWJSLnBjfSkgbm8gbG9uZ2VyIGZhaWxzIHdpdGggYQogICAgICAgXGNvbW1hbmR7c2VkfSBlcnJvciB3aGVuIHRoZSBuZXcgXG9wdGlvbnstLXBhY2thZ2UtbWV0YWRhdGF9IGxpbmtlciBmbGFnCiAgICAgICBpcyBpbnZvbHZlZDsgYW4gXHNhbXB7c30tY29tbWFuZCBkZWxpbWl0ZXIgb3RoZXIgdGhhbiBcc2FtcHs6fSB3YXMgbmVlZGVkCg==",
+          "creation_time": "2026-12-12T20:30:41Z",
+          "content_type": "text/plain",
+          "is_patch": true,
+          "file_name": "configure-find.patch",
+          "is_obsolete": false,
+          "summary": "configure: stop with an error if 'find' is missing",
+          "creator": "henrikb",
+          "bug_id": 19414,
+          "flags": []
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-15 16:39:09"
+}
