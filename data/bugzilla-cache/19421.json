@@ -1,67 +1,66 @@
 {
   "bug": {
-    "faults": [],
     "bugs": [
       {
-        "status": "NEW",
-        "classification": "Unclassified",
-        "creation_time": "2026-12-15T22:22:31Z",
-        "target_milestone": "---",
-        "qa_contact": "",
-        "is_cc_accessible": true,
-        "cc_detail": [],
-        "deadline": {},
-        "url": "",
-        "resolution": "",
-        "version": "R-devel (trunk)",
-        "blocks": [],
-        "component": "Low-level",
-        "creator": "michaelchirico4",
-        "is_open": true,
-        "assigned_to": "R-core",
-        "cc": [],
-        "depends_on": [],
-        "dupe_of": {},
-        "creator_detail": {
-          "real_name": "Michael Chirico",
-          "name": "michaelchirico4",
-          "id": 3256
-        },
-        "severity": "normal",
-        "alias": [],
-        "keywords": [],
-        "assigned_to_detail": {
-          "id": 16,
-          "name": "R-core",
-          "real_name": "R-core"
-        },
-        "whiteboard": "",
-        "summary": "do_Cstack_info use of '&ans' is incorrect for ASan",
-        "flags": [],
-        "op_sys": "Other",
-        "id": 19421,
-        "platform": "Other",
+        "groups": [],
+        "is_creator_accessible": true,
+        "is_confirmed": true,
+        "priority": "P5",
+        "last_change_time": "2026-12-16T15:55:47Z",
         "see_also": [],
         "product": "R",
-        "priority": "P5",
-        "last_change_time": "2026-12-15T22:22:37Z",
-        "is_confirmed": true,
-        "groups": [],
-        "is_creator_accessible": true
+        "platform": "Other",
+        "id": 19421,
+        "op_sys": "Other",
+        "flags": [],
+        "summary": "do_Cstack_info assumes it can take the stack address of a local variable, which is incorrect for ASan",
+        "whiteboard": "",
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "keywords": [],
+        "alias": [],
+        "severity": "normal",
+        "creator_detail": {
+          "id": 3256,
+          "name": "michaelchirico4",
+          "real_name": "Michael Chirico"
+        },
+        "dupe_of": {},
+        "cc": [],
+        "depends_on": [],
+        "assigned_to": "R-core",
+        "is_open": true,
+        "component": "Low-level",
+        "creator": "michaelchirico4",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "resolution": "",
+        "url": "",
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "cc_detail": [],
+        "deadline": {},
+        "target_milestone": "---",
+        "status": "NEW",
+        "classification": "Unclassified",
+        "creation_time": "2026-12-15T22:22:31Z"
       }
-    ]
+    ],
+    "faults": []
   },
   "comments": {
-    "comments": {},
     "bugs": {
       "19421": {
         "comments": [
           {
+            "attachment_id": 4268,
+            "is_markdown": true,
+            "creator": "michaelchirico4",
             "bug_id": 19421,
             "time": "2026-12-15T22:22:31Z",
-            "attachment_id": 4268,
-            "creator": "michaelchirico4",
-            "is_markdown": true,
             "tags": [],
             "creation_time": "2026-12-15T22:22:31Z",
             "is_private": false,
@@ -71,7 +70,8 @@
           }
         ]
       }
-    }
+    },
+    "comments": {}
   },
   "attachments": {
     "attachments": {},
@@ -83,18 +83,18 @@
           "data": "SW5kZXg6IHNyYy9tYWluL3BsYXRmb3JtLmMNCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCi0tLSBzcmMvbWFpbi9wbGF0Zm9ybS5jIChyZXZpc2lvbiA5MTEwMykNCisrKyBzcmMvbWFpbi9wbGF0Zm9ybS5jICh3b3JraW5nIGNvcHkpDQpAQCAtMzQ0Nyw2ICszNDQ3LDEyIEBADQogICAgIHJldHVybiBhbnM7DQogfQ0KIA0KK3N0YXRpYyBpbnRwdHJfdCBhdHRyaWJ1dGVfbm9fc2FuaXRpemVyX2luc3RydW1lbnRhdGlvbg0KK2N1cnJlbnRfY3N0YWNrX3VzYWdlKHZvaWQpDQorew0KKyAgICBpbnQgZHVtbXk7DQorICAgIHJldHVybiBSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmR1bW15KTsNCit9DQogDQogYXR0cmlidXRlX2hpZGRlbiBTRVhQIGRvX0NzdGFja19pbmZvKFNFWFAgY2FsbCwgU0VYUCBvcCwgU0VYUCBhcmdzLCBTRVhQIHJobykNCiB7DQpAQCAtMzQ1Nyw4ICszNDYzLDcgQEANCiAgICAgUFJPVEVDVChubXMgPSBhbGxvY1ZlY3RvcihTVFJTWFAsIDQpKTsNCiAgICAgLyogRklYTUU6IGNvdWxkIGJlIG91dCBvZiByYW5nZSAqLw0KICAgICBJTlRFR0VSKGFucylbMF0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgUl9DU3RhY2tMaW1pdDsNCi0gICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpDQotICAgICAgIChSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmFucykpOw0KKyAgICBJTlRFR0VSKGFucylbMV0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgY3VycmVudF9jc3RhY2tfdXNhZ2UoKTsNCiAgICAgSU5URUdFUihhbnMpWzJdID0gUl9DU3RhY2tEaXI7DQogICAgIElOVEVHRVIoYW5zKVszXSA9IFJfRXZhbERlcHRoOw0KICAgICBTRVRfU1RSSU5HX0VMVChubXMsIDAsIG1rQ2hhcigic2l6ZSIpKTs=",
           "size": 1019,
           "last_change_time": "2026-12-15T22:22:37Z",
-          "creation_time": "2026-12-15T22:22:31Z",
           "content_type": "text/plain",
-          "bug_id": 19421,
-          "creator": "michaelchirico4",
-          "summary": "Add a helper that can be tagged attribute_no_sanitizer_instrumentation",
+          "creation_time": "2026-12-15T22:22:31Z",
           "flags": [],
+          "bug_id": 19421,
+          "summary": "Add a helper that can be tagged attribute_no_sanitizer_instrumentation",
+          "creator": "michaelchirico4",
+          "is_obsolete": false,
           "file_name": "file_19421.txt",
-          "is_patch": true,
-          "is_obsolete": false
+          "is_patch": true
         }
       ]
     }
   },
-  "source_changed": "2026-12-15 22:22:37"
+  "source_changed": "2026-12-16 15:55:47"
 }

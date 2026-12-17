@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-15._
+_Automatically generated from the R Bugzilla dump updated 2026-12-16._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 3 | 0 |
-| Additional team patches | 14 | 7 |
+| Additional team patches | 14 | 10 |
 
 ## Triaged bugs
 
@@ -176,7 +176,7 @@ These patches have not yet been prioritised.
 * [Bug 19096](https://bugs.r-project.org/show_bug.cgi?id=19096) — Update handling of overflow in integer operations (major patch, 2026-06-30)
 * [Bug 19125](https://bugs.r-project.org/show_bug.cgi?id=19125) — Integer arithmetic means '%z' for minute-level offsets is incorrect (minor patch, 2026-08-04)
 * [Bug 19145](https://bugs.r-project.org/show_bug.cgi?id=19145) — MSan issue in context.c reading uninitialized state (minor patch, 2026-09-01)
-* [Bug 19421](https://bugs.r-project.org/show_bug.cgi?id=19421) — do_Cstack_info use of '&ans' is incorrect for ASan (minor patch, 2026-12-15)
+* [Bug 19421](https://bugs.r-project.org/show_bug.cgi?id=19421) — do_Cstack_info assumes it can take the stack address of a local variable, which is incorrect for ASan (minor patch, 2026-12-15)
 
 #### Misc
 
