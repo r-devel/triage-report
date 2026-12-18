@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "last_change_time": "2026-12-17T07:07:26Z",
+        "priority": "P4",
+        "product": "R",
+        "see_also": [],
+        "is_creator_accessible": true,
+        "groups": [],
+        "is_confirmed": true,
+        "id": 19423,
+        "op_sys": "All",
+        "platform": "All",
+        "whiteboard": "",
+        "flags": [],
+        "summary": "getParseData() takes time quadratic in the length of a line with tabs",
+        "keywords": [],
+        "alias": [],
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "dupe_of": {},
+        "severity": "enhancement",
+        "creator_detail": {
+          "name": "kevinushey",
+          "id": 1044,
+          "real_name": "Kevin Ushey"
+        },
+        "assigned_to": "R-core",
+        "is_open": true,
+        "depends_on": [],
+        "cc": [],
+        "blocks": [],
+        "version": "R-devel (trunk)",
+        "resolution": "",
+        "url": "",
+        "creator": "kevinushey",
+        "component": "Wishlist",
+        "creation_time": "2026-12-17T07:07:15Z",
+        "status": "NEW",
+        "classification": "Unclassified",
+        "cc_detail": [],
+        "deadline": {},
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "target_milestone": "---"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "19423": {
+        "comments": [
+          {
+            "id": 104825,
+            "is_private": false,
+            "time": "2026-12-17T07:07:15Z",
+            "is_markdown": true,
+            "attachment_id": {},
+            "count": 0,
+            "text": "## Summary\n\n`getParseData()` takes time quadratic in the length of a line for every string, backquoted symbol or slot over 1000 bytes on it: one 37 KB line with tabs takes 17 s. Enhancement: a performance fix, results do not change.\n\n## Details\n\nSince r90660 (PR#19204), `getParseData()` recovers the text of such tokens through `getParseText()`, which calls `utils:::substr_with_tabs()` twice per token on its source line. `substr_with_tabs()` recomputes `cumsum()` of the line's widths at every tab, so each call costs the number of tabs times the length of the line. Comments over about 8 KB took this path before r90660 too.\n\nReproducible example: attached as `getparsedata-tabs-repro.R`; it times `getParseData()` on lines of 5, 15 and 30 tab-filled 1250-byte strings: 0.12, 2.25 and 16.9 s in r91107, at most 0.10 s with the patch.\n\nProposed patch: attached as `getparsedata-tabs.diff`, against r91107; `substr_with_tabs()` keeps a running total of the columns the earlier tabs added, with results unchanged on 20,000 random strings, and `tests/reg-fuzz.R` gets a test.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/598, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while investigating timeouts of the `parse` target on OSS-Fuzz.",
+            "creation_time": "2026-12-17T07:07:15Z",
+            "tags": [],
+            "bug_id": 19423,
+            "creator": "kevinushey"
+          },
+          {
+            "text": "Created attachment 4270\nmake substr_with_tabs() linear in the length of the line",
+            "count": 1,
+            "creation_time": "2026-12-17T07:07:25Z",
+            "id": 104826,
+            "is_private": false,
+            "attachment_id": 4270,
+            "creator": "kevinushey",
+            "is_markdown": false,
+            "bug_id": 19423,
+            "time": "2026-12-17T07:07:25Z",
+            "tags": []
+          },
+          {
+            "creation_time": "2026-12-17T07:07:26Z",
+            "text": "Created attachment 4271\ntimes getParseData() on lines of long tab-filled strings",
+            "count": 2,
+            "bug_id": 19423,
+            "creator": "kevinushey",
+            "tags": [],
+            "id": 104827,
+            "is_private": false,
+            "time": "2026-12-17T07:07:26Z",
+            "attachment_id": 4271,
+            "is_markdown": false
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19423": [
+        {
+          "is_obsolete": false,
+          "is_patch": true,
+          "file_name": "getparsedata-tabs.diff",
+          "flags": [],
+          "creator": "kevinushey",
+          "summary": "make substr_with_tabs() linear in the length of the line",
+          "bug_id": 19423,
+          "content_type": "text/plain",
+          "creation_time": "2026-12-17T07:07:25Z",
+          "last_change_time": "2026-12-17T07:07:25Z",
+          "size": 1479,
+          "data": "SW5kZXg6IHNyYy9saWJyYXJ5L3V0aWxzL1Ivc291cmNldXRpbHMuUgo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbGlicmFyeS91dGlscy9SL3NvdXJjZXV0aWxzLlIJKHJldmlzaW9uIDkxMTA3KQorKysgc3JjL2xpYnJhcnkvdXRpbHMvUi9zb3VyY2V1dGlscy5SCSh3b3JraW5nIGNvcHkpCkBAIC0xMjcsOSArMTI3LDEwIEBAIGdldFNyY2ZpbGUgPC0gZnVuY3Rpb24oeCkgewogc3Vic3RyX3dpdGhfdGFicyA8LSBmdW5jdGlvbih4LCBzdGFydCwgc3RvcCwgdGFic2l6ZSA9IDgpIHsKICAgICB3aWR0aHMgPC0gcmVwX2xlbigxLCBuY2hhcih4KSkKICAgICB0YWJzIDwtIHdoaWNoKHN0cnNwbGl0KHgsIiIpW1sxXV0gPT0gIlx0IikKKyAgICBleHRyYSA8LSAwCiAgICAgZm9yIChpIGluIHRhYnMpIHsKLQljb2xzIDwtIGN1bXN1bSh3aWR0aHMpCi0Jd2lkdGhzW2ldIDwtIHRhYnNpemUgLSAoY29sc1tpXSAtIDEpICUlIHRhYnNpemUKKwl3aWR0aHNbaV0gPC0gdGFic2l6ZSAtIChpIC0gMSArIGV4dHJhKSAlJSB0YWJzaXplCisJZXh0cmEgPC0gZXh0cmEgKyB3aWR0aHNbaV0gLSAxCiAgICAgfQogICAgIGNvbHMgPC0gY3Vtc3VtKHdpZHRocykKICAgICBzdGFydCA8LSB3aGljaChjb2xzID49IHN0YXJ0KQpJbmRleDogdGVzdHMvcmVnLWZ1enouUgo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSB0ZXN0cy9yZWctZnV6ei5SCShyZXZpc2lvbiA5MTEwNykKKysrIHRlc3RzL3JlZy1mdXp6LlIJKHdvcmtpbmcgY29weSkKQEAgLTgwMyw2ICs4MDMsMTcgQEAgbG9jYWwoewogIyMgbGlzdC5maWxlcygpIG5ldmVyIHJldHVybmVkLCBhbmQgIiguKVxcMSIgbWF0Y2hlZCAiYWIiLCBpbiBSIDw9IDQuNi4yCiAKIAorIyMgZ2V0UGFyc2VEYXRhKCkgb2YgbG9uZyBzdHJpbmdzIG9uIGEgbGluZSB3aXRoIHRhYnMKK2xvY2FsKHsKKyAgICBzdHIgPC0gcGFzdGUwKCciJywgc3RycmVwKCJhXHRiYlx0IiwgMjUwKSwgJyInKSAjIG92ZXIgdGhlIH4xMDAwIGJ5dGVzIGtlcHQKKyAgICBlIDwtIHBhcnNlKHRleHQgPSBwYXN0ZShyZXAoc3RyLCAxMUwpLCBjb2xsYXBzZSA9ICI7XHQiKSwga2VlcC5zb3VyY2UgPSBUUlVFKQorICAgIHByaW50KHN5c3RlbS50aW1lKGQgPC0gZ2V0UGFyc2VEYXRhKGUpKSkgIyAwLjggcyBpbiByOTExMDcKKyAgICBzdG9waWZub3QoaWRlbnRpY2FsKGQkdGV4dFtkJHRva2VuID09ICJTVFJfQ09OU1QiXSwgcmVwKHN0ciwgMTFMKSkpCit9KQorIyMgdG9vayB0aW1lIHF1YWRyYXRpYyBpbiB0aGUgbGVuZ3RoIG9mIHRoZSBsaW5lIGZvciBldmVyeSBzdWNoIHN0cmluZywgaW4KKyMjIFItZGV2ZWwgc2luY2UgcjkwNjYwCisKKwogCiAjIyBrZWVwIGF0IGVuZAogcmJpbmQobGFzdCA9ICBwcm9jLnRpbWUoKSAtIC5wdCwK",
+          "is_private": false,
+          "id": 4270
+        },
+        {
+          "content_type": "text/plain",
+          "creation_time": "2026-12-17T07:07:26Z",
+          "is_obsolete": false,
+          "file_name": "getparsedata-tabs-repro.R",
+          "is_patch": false,
+          "flags": [],
+          "bug_id": 19423,
+          "summary": "times getParseData() on lines of long tab-filled strings",
+          "creator": "kevinushey",
+          "id": 4271,
+          "is_private": false,
+          "data": "IyMgZ2V0UGFyc2VEYXRhKCkgcmVjb3ZlcnMgdGhlIHRleHQgb2YgZWFjaCBzdHJpbmcsIGJhY2txdW90ZWQgc3ltYm9sIG9yCiMjIHNsb3Qgb3ZlciB+MTAwMCBieXRlcyBmcm9tIGl0cyBzb3VyY2UgbGluZSwgdmlhIHV0aWxzOjo6c3Vic3RyX3dpdGhfdGFicygpLAojIyB3aGljaCBpcyBxdWFkcmF0aWMgaW4gdGhlIGxlbmd0aCBvZiB0aGUgbGluZS4KbG9uZyA8LSBzdHJyZXAoImFcdGJiXHQiLCAyNTApICMgMTI1MCBjaGFyYWN0ZXJzLCA1MDAgb2YgdGhlbSB0YWJzCmZvciAobiBpbiBjKDVMLCAxNUwsIDMwTCkpIHsKICAgIHN0ciA8LSBwYXN0ZTAoJyInLCBsb25nLCAnIicpCiAgICB4IDwtIHBhc3RlKHJlcChzdHIsIG4pLCBjb2xsYXBzZSA9ICI7IikKICAgIGUgPC0gcGFyc2UodGV4dCA9IHgsIGtlZXAuc291cmNlID0gVFJVRSkKICAgIHQgPC0gc3lzdGVtLnRpbWUoZCA8LSBnZXRQYXJzZURhdGEoZSkpW1siZWxhcHNlZCJdXQogICAgc3RvcGlmbm90KGlkZW50aWNhbChkJHRleHRbZCR0b2tlbiA9PSAiU1RSX0NPTlNUIl0sIHJlcChzdHIsIG4pKSkKICAgIGNhdChzcHJpbnRmKCIlMmQgc3RyaW5ncyBvbiBhICUyLjBmIEtCIGxpbmU6ICU2LjJmIHNcbiIsCiAgICAgICAgICAgICAgICBuLCBuY2hhcih4LCAiYnl0ZXMiKSAvIDEwMjQsIHQpKQp9CiMjIHI5MTEwNyAobWFjT1MgYXJtNjQpOiAwLjEyLCAyLjI1IGFuZCAxNi45IHM7IHdpdGggdGhlIHBhdGNoOiAwLjAwLCAwLjAzLCAwLjEwIHMK",
+          "size": 741,
+          "last_change_time": "2026-12-17T07:07:26Z"
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-17 07:07:26"
+}
