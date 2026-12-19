@@ -1,72 +1,145 @@
 {
   "bug": {
+    "faults": [],
     "bugs": [
       {
-        "groups": [],
-        "is_creator_accessible": true,
-        "is_confirmed": true,
+        "last_change_time": "2026-12-18T19:43:47Z",
         "priority": "P5",
-        "last_change_time": "2026-12-16T15:55:47Z",
-        "see_also": [],
         "product": "R",
-        "platform": "Other",
+        "see_also": [],
+        "is_creator_accessible": true,
+        "groups": [],
+        "is_confirmed": true,
         "id": 19421,
         "op_sys": "Other",
+        "platform": "Other",
+        "whiteboard": "",
         "flags": [],
         "summary": "do_Cstack_info assumes it can take the stack address of a local variable, which is incorrect for ASan",
-        "whiteboard": "",
-        "assigned_to_detail": {
-          "name": "R-core",
-          "id": 16,
-          "real_name": "R-core"
-        },
         "keywords": [],
         "alias": [],
-        "severity": "normal",
-        "creator_detail": {
-          "id": 3256,
-          "name": "michaelchirico4",
-          "real_name": "Michael Chirico"
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
         },
         "dupe_of": {},
-        "cc": [],
-        "depends_on": [],
+        "severity": "normal",
+        "creator_detail": {
+          "real_name": "Michael Chirico",
+          "id": 3256,
+          "name": "michaelchirico4"
+        },
         "assigned_to": "R-core",
         "is_open": true,
-        "component": "Low-level",
-        "creator": "michaelchirico4",
-        "version": "R-devel (trunk)",
+        "cc": [
+          "Kurt.Hornik"
+        ],
+        "depends_on": [],
         "blocks": [],
+        "version": "R-devel (trunk)",
         "resolution": "",
         "url": "",
-        "is_cc_accessible": true,
-        "qa_contact": "",
-        "cc_detail": [],
-        "deadline": {},
-        "target_milestone": "---",
-        "status": "NEW",
+        "creator": "michaelchirico4",
+        "component": "Low-level",
+        "creation_time": "2026-12-15T22:22:31Z",
         "classification": "Unclassified",
-        "creation_time": "2026-12-15T22:22:31Z"
+        "status": "NEW",
+        "deadline": {},
+        "cc_detail": [
+          {
+            "id": 308,
+            "name": "Kurt.Hornik",
+            "real_name": "Kurt Hornik"
+          }
+        ],
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "target_milestone": "---"
       }
-    ],
-    "faults": []
+    ]
   },
   "comments": {
     "bugs": {
       "19421": {
         "comments": [
           {
+            "bug_id": 19421,
+            "creator": "michaelchirico4",
+            "tags": [],
+            "text": "Created attachment 4268\nAdd a helper that can be tagged attribute_no_sanitizer_instrumentation\n\nUnder ASan, `&ans` won't be on the normal stack, so `R_CStackStart - (uintptr_t) &ans` is not reliable.\n\nIn particular the test in reg-tests-1b.R, circa L2000, `stopifnot(z[2] > z10[2])`, becomes flaky.\n\nFollowing r83082 [1] and r85675 [2], we can just decorate this routine with  `attribute_no_sanitizer_instrumentation` as a fix.\n\n[1] https://github.com/r-devel/r-svn/commit/01dd86430d1507feeb801a497906d9e34525d67c\n[2] https://github.com/r-devel/r-svn/commit/a81192101f73111692b5b924357c316353de2ed3",
+            "count": 0,
+            "creation_time": "2026-12-15T22:22:31Z",
+            "time": "2026-12-15T22:22:31Z",
             "attachment_id": 4268,
             "is_markdown": true,
-            "creator": "michaelchirico4",
-            "bug_id": 19421,
-            "time": "2026-12-15T22:22:31Z",
-            "tags": [],
-            "creation_time": "2026-12-15T22:22:31Z",
-            "is_private": false,
             "id": 104818,
-            "text": "Created attachment 4268\nAdd a helper that can be tagged attribute_no_sanitizer_instrumentation\n\nUnder ASan, `&ans` won't be on the normal stack, so `R_CStackStart - (uintptr_t) &ans` is not reliable.\n\nIn particular the test in reg-tests-1b.R, circa L2000, `stopifnot(z[2] > z10[2])`, becomes flaky.\n\nFollowing r83082 [1] and r85675 [2], we can just decorate this routine with  `attribute_no_sanitizer_instrumentation` as a fix.\n\n[1] https://github.com/r-devel/r-svn/commit/01dd86430d1507feeb801a497906d9e34525d67c\n[2] https://github.com/r-devel/r-svn/commit/a81192101f73111692b5b924357c316353de2ed3",
-            "count": 0
+            "is_private": false
+          },
+          {
+            "is_private": false,
+            "id": 104838,
+            "creation_time": "2026-12-18T15:30:36Z",
+            "count": 1,
+            "text": "Hmm, the patch fails for me ...?",
+            "tags": [],
+            "attachment_id": {},
+            "creator": "Kurt.Hornik",
+            "is_markdown": true,
+            "bug_id": 19421,
+            "time": "2026-12-18T15:30:36Z"
+          },
+          {
+            "tags": [],
+            "time": "2026-12-18T17:47:41Z",
+            "bug_id": 19421,
+            "creator": "michaelchirico4",
+            "is_markdown": true,
+            "attachment_id": {},
+            "count": 2,
+            "text": "Hm you had me worried I'd botched something, but it's all green on GitHub:\n\nhttps://github.com/r-devel/r-svn/pull/600\n\nCould you elaborate on the failure mode?",
+            "is_private": false,
+            "id": 104842,
+            "creation_time": "2026-12-18T17:47:41Z"
+          },
+          {
+            "bug_id": 19421,
+            "creator": "Kurt.Hornik",
+            "tags": [],
+            "text": "For me, the patch does not apply cleanly, getting hunk 2 rejected.",
+            "count": 3,
+            "creation_time": "2026-12-18T19:36:47Z",
+            "time": "2026-12-18T19:36:47Z",
+            "attachment_id": {},
+            "is_markdown": true,
+            "id": 104844,
+            "is_private": false
+          },
+          {
+            "tags": [],
+            "is_markdown": true,
+            "creator": "michaelchirico4",
+            "attachment_id": 4275,
+            "bug_id": 19421,
+            "time": "2026-12-18T19:41:00Z",
+            "id": 104846,
+            "is_private": false,
+            "creation_time": "2026-12-18T19:41:00Z",
+            "count": 4,
+            "text": "Created attachment 4275\nAdd a helper that can be tagged attribute_no_sanitizer_instrumentation\n\nRe-uploading the patch from a file instead of copy-paste in case that helps. `svn patch cstack-info-asan.patch` worked fine for me locally, as did `make` etc."
+          },
+          {
+            "id": 104847,
+            "is_private": false,
+            "creation_time": "2026-12-18T19:43:47Z",
+            "count": 5,
+            "text": "Created attachment 4276\nAdd a helper that can be tagged attribute_no_sanitizer_instrumentation\n\nSorry, 3rd time's the charm -- patch is back to one line for the update",
+            "tags": [],
+            "time": "2026-12-18T19:43:47Z",
+            "bug_id": 19421,
+            "is_markdown": true,
+            "attachment_id": 4276,
+            "creator": "michaelchirico4"
           }
         ]
       }
@@ -74,27 +147,59 @@
     "comments": {}
   },
   "attachments": {
-    "attachments": {},
     "bugs": {
       "19421": [
         {
-          "is_private": false,
-          "id": 4268,
-          "data": "SW5kZXg6IHNyYy9tYWluL3BsYXRmb3JtLmMNCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCi0tLSBzcmMvbWFpbi9wbGF0Zm9ybS5jIChyZXZpc2lvbiA5MTEwMykNCisrKyBzcmMvbWFpbi9wbGF0Zm9ybS5jICh3b3JraW5nIGNvcHkpDQpAQCAtMzQ0Nyw2ICszNDQ3LDEyIEBADQogICAgIHJldHVybiBhbnM7DQogfQ0KIA0KK3N0YXRpYyBpbnRwdHJfdCBhdHRyaWJ1dGVfbm9fc2FuaXRpemVyX2luc3RydW1lbnRhdGlvbg0KK2N1cnJlbnRfY3N0YWNrX3VzYWdlKHZvaWQpDQorew0KKyAgICBpbnQgZHVtbXk7DQorICAgIHJldHVybiBSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmR1bW15KTsNCit9DQogDQogYXR0cmlidXRlX2hpZGRlbiBTRVhQIGRvX0NzdGFja19pbmZvKFNFWFAgY2FsbCwgU0VYUCBvcCwgU0VYUCBhcmdzLCBTRVhQIHJobykNCiB7DQpAQCAtMzQ1Nyw4ICszNDYzLDcgQEANCiAgICAgUFJPVEVDVChubXMgPSBhbGxvY1ZlY3RvcihTVFJTWFAsIDQpKTsNCiAgICAgLyogRklYTUU6IGNvdWxkIGJlIG91dCBvZiByYW5nZSAqLw0KICAgICBJTlRFR0VSKGFucylbMF0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgUl9DU3RhY2tMaW1pdDsNCi0gICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpDQotICAgICAgIChSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmFucykpOw0KKyAgICBJTlRFR0VSKGFucylbMV0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgY3VycmVudF9jc3RhY2tfdXNhZ2UoKTsNCiAgICAgSU5URUdFUihhbnMpWzJdID0gUl9DU3RhY2tEaXI7DQogICAgIElOVEVHRVIoYW5zKVszXSA9IFJfRXZhbERlcHRoOw0KICAgICBTRVRfU1RSSU5HX0VMVChubXMsIDAsIG1rQ2hhcigic2l6ZSIpKTs=",
-          "size": 1019,
-          "last_change_time": "2026-12-15T22:22:37Z",
-          "content_type": "text/plain",
-          "creation_time": "2026-12-15T22:22:31Z",
+          "is_patch": true,
+          "file_name": "file_19421.txt",
+          "is_obsolete": true,
+          "summary": "Add a helper that can be tagged attribute_no_sanitizer_instrumentation",
+          "creator": "michaelchirico4",
+          "bug_id": 19421,
           "flags": [],
+          "creation_time": "2026-12-15T22:22:31Z",
+          "content_type": "text/plain",
+          "size": 1019,
+          "last_change_time": "2026-12-18T19:41:00Z",
+          "data": "SW5kZXg6IHNyYy9tYWluL3BsYXRmb3JtLmMNCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCi0tLSBzcmMvbWFpbi9wbGF0Zm9ybS5jIChyZXZpc2lvbiA5MTEwMykNCisrKyBzcmMvbWFpbi9wbGF0Zm9ybS5jICh3b3JraW5nIGNvcHkpDQpAQCAtMzQ0Nyw2ICszNDQ3LDEyIEBADQogICAgIHJldHVybiBhbnM7DQogfQ0KIA0KK3N0YXRpYyBpbnRwdHJfdCBhdHRyaWJ1dGVfbm9fc2FuaXRpemVyX2luc3RydW1lbnRhdGlvbg0KK2N1cnJlbnRfY3N0YWNrX3VzYWdlKHZvaWQpDQorew0KKyAgICBpbnQgZHVtbXk7DQorICAgIHJldHVybiBSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmR1bW15KTsNCit9DQogDQogYXR0cmlidXRlX2hpZGRlbiBTRVhQIGRvX0NzdGFja19pbmZvKFNFWFAgY2FsbCwgU0VYUCBvcCwgU0VYUCBhcmdzLCBTRVhQIHJobykNCiB7DQpAQCAtMzQ1Nyw4ICszNDYzLDcgQEANCiAgICAgUFJPVEVDVChubXMgPSBhbGxvY1ZlY3RvcihTVFJTWFAsIDQpKTsNCiAgICAgLyogRklYTUU6IGNvdWxkIGJlIG91dCBvZiByYW5nZSAqLw0KICAgICBJTlRFR0VSKGFucylbMF0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgUl9DU3RhY2tMaW1pdDsNCi0gICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpDQotICAgICAgIChSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmFucykpOw0KKyAgICBJTlRFR0VSKGFucylbMV0gPSAoUl9DU3RhY2tMaW1pdCA9PSAtMSkgPyBOQV9JTlRFR0VSIDogKGludCkgY3VycmVudF9jc3RhY2tfdXNhZ2UoKTsNCiAgICAgSU5URUdFUihhbnMpWzJdID0gUl9DU3RhY2tEaXI7DQogICAgIElOVEVHRVIoYW5zKVszXSA9IFJfRXZhbERlcHRoOw0KICAgICBTRVRfU1RSSU5HX0VMVChubXMsIDAsIG1rQ2hhcigic2l6ZSIpKTs=",
+          "is_private": false,
+          "id": 4268
+        },
+        {
+          "is_obsolete": true,
+          "is_patch": true,
+          "file_name": "cstack-info-asan.patch",
+          "flags": [],
+          "creator": "michaelchirico4",
+          "summary": "Add a helper that can be tagged attribute_no_sanitizer_instrumentation",
+          "bug_id": 19421,
+          "content_type": "text/plain",
+          "creation_time": "2026-12-18T19:41:00Z",
+          "size": 990,
+          "last_change_time": "2026-12-18T19:43:47Z",
+          "data": "SW5kZXg6IHNyYy9tYWluL3BsYXRmb3JtLmMKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gc3JjL21haW4vcGxhdGZvcm0uYwkocmV2aXNpb24gOTExMTMpCisrKyBzcmMvbWFpbi9wbGF0Zm9ybS5jCSh3b3JraW5nIGNvcHkpCkBAIC0zNDQ3LDYgKzM0NDcsMTIgQEAKICAgICByZXR1cm4gYW5zOwogfQogCitzdGF0aWMgaW50cHRyX3QgYXR0cmlidXRlX25vX3Nhbml0aXplcl9pbnN0cnVtZW50YXRpb24KK2N1cnJlbnRfY3N0YWNrX3VzYWdlKHZvaWQpCit7CisgICAgaW50IGR1bW15OworICAgIHJldHVybiBSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmR1bW15KTsKK30KIAogYXR0cmlidXRlX2hpZGRlbiBTRVhQIGRvX0NzdGFja19pbmZvKFNFWFAgY2FsbCwgU0VYUCBvcCwgU0VYUCBhcmdzLCBTRVhQIHJobykKIHsKQEAgLTM0NTcsOCArMzQ2Myw4IEBACiAgICAgUFJPVEVDVChubXMgPSBhbGxvY1ZlY3RvcihTVFJTWFAsIDQpKTsKICAgICAvKiBGSVhNRTogY291bGQgYmUgb3V0IG9mIHJhbmdlICovCiAgICAgSU5URUdFUihhbnMpWzBdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpIFJfQ1N0YWNrTGltaXQ7Ci0gICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpCi0JKFJfQ1N0YWNrRGlyICogKFJfQ1N0YWNrU3RhcnQgLSAodWludHB0cl90KSAmYW5zKSk7CisgICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6CisJKGludCkgY3VycmVudF9jc3RhY2tfdXNhZ2UoKTsKICAgICBJTlRFR0VSKGFucylbMl0gPSBSX0NTdGFja0RpcjsKICAgICBJTlRFR0VSKGFucylbM10gPSBSX0V2YWxEZXB0aDsKICAgICBTRVRfU1RSSU5HX0VMVChubXMsIDAsIG1rQ2hhcigic2l6ZSIpKTsK",
+          "id": 4275,
+          "is_private": false
+        },
+        {
+          "id": 4276,
+          "is_private": false,
+          "data": "SW5kZXg6IHNyYy9tYWluL3BsYXRmb3JtLmMKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gc3JjL21haW4vcGxhdGZvcm0uYwkocmV2aXNpb24gOTExMTQpCisrKyBzcmMvbWFpbi9wbGF0Zm9ybS5jCSh3b3JraW5nIGNvcHkpCkBAIC0zNDQ3LDYgKzM0NDcsMTIgQEAKICAgICByZXR1cm4gYW5zOwogfQogCitzdGF0aWMgaW50cHRyX3QgYXR0cmlidXRlX25vX3Nhbml0aXplcl9pbnN0cnVtZW50YXRpb24KK2N1cnJlbnRfY3N0YWNrX3VzYWdlKHZvaWQpCit7CisgICAgaW50IGR1bW15OworICAgIHJldHVybiBSX0NTdGFja0RpciAqIChSX0NTdGFja1N0YXJ0IC0gKHVpbnRwdHJfdCkgJmR1bW15KTsKK30KIAogYXR0cmlidXRlX2hpZGRlbiBTRVhQIGRvX0NzdGFja19pbmZvKFNFWFAgY2FsbCwgU0VYUCBvcCwgU0VYUCBhcmdzLCBTRVhQIHJobykKIHsKQEAgLTM0NTcsOCArMzQ2Myw3IEBACiAgICAgUFJPVEVDVChubXMgPSBhbGxvY1ZlY3RvcihTVFJTWFAsIDQpKTsKICAgICAvKiBGSVhNRTogY291bGQgYmUgb3V0IG9mIHJhbmdlICovCiAgICAgSU5URUdFUihhbnMpWzBdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpIFJfQ1N0YWNrTGltaXQ7Ci0gICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpCi0JKFJfQ1N0YWNrRGlyICogKFJfQ1N0YWNrU3RhcnQgLSAodWludHB0cl90KSAmYW5zKSk7CisgICAgSU5URUdFUihhbnMpWzFdID0gKFJfQ1N0YWNrTGltaXQgPT0gLTEpID8gTkFfSU5URUdFUiA6IChpbnQpIGN1cnJlbnRfY3N0YWNrX3VzYWdlKCk7CiAgICAgSU5URUdFUihhbnMpWzJdID0gUl9DU3RhY2tEaXI7CiAgICAgSU5URUdFUihhbnMpWzNdID0gUl9FdmFsRGVwdGg7CiAgICAgU0VUX1NUUklOR19FTFQobm1zLCAwLCBta0NoYXIoInNpemUiKSk7Cg==",
+          "last_change_time": "2026-12-18T19:43:47Z",
+          "size": 988,
+          "creation_time": "2026-12-18T19:43:47Z",
+          "content_type": "text/plain",
           "bug_id": 19421,
           "summary": "Add a helper that can be tagged attribute_no_sanitizer_instrumentation",
           "creator": "michaelchirico4",
-          "is_obsolete": false,
-          "file_name": "file_19421.txt",
-          "is_patch": true
+          "flags": [],
+          "file_name": "cstack-info-asan.patch",
+          "is_patch": true,
+          "is_obsolete": false
         }
       ]
-    }
+    },
+    "attachments": {}
   },
-  "source_changed": "2026-12-16 15:55:47"
+  "source_changed": "2026-12-18 19:43:47"
 }

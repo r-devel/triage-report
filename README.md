@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-17._
+_Automatically generated from the R Bugzilla dump updated 2026-12-18._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 3 | 0 |
-| Additional team patches | 15 | 10 |
+| Additional team patches | 12 | 11 |
 
 ## Triaged bugs
 
@@ -155,8 +155,6 @@ These Triage Team patches can wait their turn.
 * [Bug 19334](https://bugs.r-project.org/show_bug.cgi?id=19334) — Speed up named-argument matching by comparing symbols instead of strings (major patch, 2026-11-17)
 * [Bug 19365](https://bugs.r-project.org/show_bug.cgi?id=19365) — Improve vectorized operator performance: x > 0.5 runs 1.6 to 3.1 times as fast (major patch, 2026-11-24)
 * [Bug 19368](https://bugs.r-project.org/show_bug.cgi?id=19368) — Improve subassignment performance: x[i] <- y runs 1.2 to 1.4 times as fast (minor patch, 2026-11-26)
-* [Bug 19405](https://bugs.r-project.org/show_bug.cgi?id=19405) — Remove the XDR library dependency; make save(version = 1) and load() of pre-1.4.0 files defunct (minor patch, 2026-12-14, in CC: hornik)
-* [Bug 19423](https://bugs.r-project.org/show_bug.cgi?id=19423) — getParseData() takes time quadratic in the length of a line with tabs (minor patch, 2026-12-17)
 
 ### P5
 
@@ -177,7 +175,8 @@ These patches have not yet been prioritised.
 * [Bug 19096](https://bugs.r-project.org/show_bug.cgi?id=19096) — Update handling of overflow in integer operations (major patch, 2026-06-30)
 * [Bug 19125](https://bugs.r-project.org/show_bug.cgi?id=19125) — Integer arithmetic means '%z' for minute-level offsets is incorrect (minor patch, 2026-08-04)
 * [Bug 19145](https://bugs.r-project.org/show_bug.cgi?id=19145) — MSan issue in context.c reading uninitialized state (minor patch, 2026-09-01)
-* [Bug 19421](https://bugs.r-project.org/show_bug.cgi?id=19421) — do_Cstack_info assumes it can take the stack address of a local variable, which is incorrect for ASan (minor patch, 2026-12-15)
+* [Bug 19421](https://bugs.r-project.org/show_bug.cgi?id=19421) — do_Cstack_info assumes it can take the stack address of a local variable, which is incorrect for ASan (minor patch, 2026-12-18, in CC: hornik)
+* [Bug 19419](https://bugs.r-project.org/show_bug.cgi?id=19419) — startsWith, endsWith, textConnection, enc2utf8, match, paste0, file.path, and order are all memory-hungry if UTF-8 encoding is needed (major patch, 2026-12-18, in CC: hornik, maechler)
 
 #### Misc
 
