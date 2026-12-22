@@ -1,0 +1,158 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "priority": "P5",
+        "last_change_time": "2026-12-22T01:52:22Z",
+        "see_also": [],
+        "product": "R",
+        "groups": [],
+        "is_creator_accessible": true,
+        "is_confirmed": false,
+        "id": 19426,
+        "op_sys": "Linux-Ubuntu",
+        "platform": "x86_64/x64/amd64 (64-bit)",
+        "whiteboard": "",
+        "flags": [],
+        "summary": "system() and system2() can wait for a SIGCHLD that another thread took",
+        "keywords": [],
+        "alias": [],
+        "assigned_to_detail": {
+          "id": 16,
+          "name": "R-core",
+          "real_name": "R-core"
+        },
+        "dupe_of": {},
+        "severity": "normal",
+        "creator_detail": {
+          "id": 3821,
+          "name": "pvillarroeltapia",
+          "real_name": "Paulo Villarroel"
+        },
+        "assigned_to": "R-core",
+        "is_open": true,
+        "cc": [],
+        "depends_on": [],
+        "blocks": [],
+        "version": "R 4.6.x",
+        "url": "",
+        "resolution": "",
+        "component": "System-specific",
+        "creator": "pvillarroeltapia",
+        "classification": "Unclassified",
+        "status": "UNCONFIRMED",
+        "creation_time": "2026-12-19T21:49:24Z",
+        "qa_contact": "",
+        "is_cc_accessible": true,
+        "deadline": {},
+        "cc_detail": [],
+        "target_milestone": "---"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "19426": {
+        "comments": [
+          {
+            "count": 0,
+            "text": "Created attachment 4278\nLD_PRELOAD shim: wait on a pidfd with ppoll()\n\nOn Unix, `timeout_wait()` in `src/unix/sys-unix.c` blocks SIGCHLD in R's thread, calls `waitpid(WNOHANG)` and then `sigsuspend()`. SIGCHLD goes to the whole process. When R has other threads that don't block it and the child ends between `waitpid()` and `sigsuspend()`, one of those threads can take the signal, and `sigsuspend()` then waits for a signal that has already been handled.\n\nPackages start such threads: the timer thread of `later` and the server thread of `httpgd` both do. Jupyter kernels such as Ark have their own threads; I reported it to Posit in https://github.com/posit-dev/positron/issues/17907, where they confirmed the analysis and noted that the part involving package threads needs a fix in R.\n\nThere are two consequences:\n\n1. Since R 4.4.0, `system2(wait = FALSE)` and `system(wait = FALSE)` in an interactive session go through `R_system_timeout()`. When the signal is lost, R waits until Ctrl+C or another SIGCHLD.\n2. With `timeout =`, also in Rscript, the call waits for the whole timeout and returns 124 with the warning that the command timed out, even though the command had already ended.\n\nThe window is short, so the steps below use strace to delay each `sigsuspend()` by 20 ms. Without strace, in an interactive R with later's thread and two busy cores, I saw 1 hang in 25,000 calls of `system2(\"true\", wait = FALSE)`. In Ark, which always has other threads, it was 9 in 10,000.\n\nSteps on Ubuntu 24.04 on WSL2, kernel 6.18, glibc 2.39, R 4.6.1, later 1.4.8, strace 6.8.\n\nStep 1, interactive R:\n\n```\n$ strace -f -qq -e trace=rt_sigsuspend -e inject=rt_sigsuspend:delay_enter=20000 -o /dev/null R --vanilla --quiet\n> later::later(function() NULL, 600)\n> for (i in 1:10) { system2(\"true\", wait = FALSE); cat(i, \"\") }\n```\n\nNothing is printed. R waits in `sigsuspend()` and its `sh` child is a zombie. Ctrl+C or `kill -CHLD` on R's pid ends the wait, and that call returns. Without the `later::later()` line, all ten calls return.\n\nStep 2, Rscript, with this `timeout.R`:\n\n```\nlater::later(function() NULL, 600)\nprint(system.time(r <- system(\"true\", timeout = 2))[[\"elapsed\"]])\nprint(r)\n```\n\nRun under strace, it prints:\n\n```\n$ strace -f -qq -e trace=rt_sigsuspend -e inject=rt_sigsuspend:delay_enter=20000 -o /dev/null Rscript --vanilla timeout.R\n[1] 2.006\nWarning message:\nIn system(\"true\", timeout = 2) : command 'true' timed out after 2s\n[1] 124\n```\n\nWithout the first line it prints 0.036 and 0.\n\n`src/unix/sys-unix.c` and `system()` are the same in R 4.6.1, R 4.6.2 and R-devel r91120. I tested with R 4.6.1, and only on Linux.\n\nA possible fix: R's thread needs to learn that the child ended in a way that doesn't depend on which thread takes SIGCHLD. I tried two ways by replacing `sigsuspend()` through `LD_PRELOAD`, without rebuilding R (`pidfd.c` and `bounded.c` attached):\n\n- Poll a pidfd of the child (Linux 5.3 or later) with `ppoll()` and the same mask that `sigsuspend()` gets. The pidfd becomes readable when the child ends, and SIGINT and SIGALRM still interrupt the wait as before. With the 20 ms delay: 0 hangs in 50 calls (10 in 10 without the change), and the Rscript example prints 0.026 and 0.\n- Wait with `pselect()`, the same mask and a timeout of 100 ms, so that a lost signal costs at most 100 ms. With the delay: 0 hangs in 50 calls, each about 100 ms slower, and the Rscript example prints 0.126 and 0. Without the delay, 2,000 calls took the same time as before.\n\nUntil then, `receive.console.signals = TRUE` avoids the wait for `system2(wait = FALSE)`, because R then uses `R_system()`, at the cost of the process group change of R 4.4.0. I found no workaround when `timeout` is set.",
+            "id": 104858,
+            "is_private": false,
+            "creation_time": "2026-12-19T21:49:24Z",
+            "tags": [],
+            "creator": "pvillarroeltapia",
+            "is_markdown": true,
+            "attachment_id": 4278,
+            "bug_id": 19426,
+            "time": "2026-12-19T21:49:24Z"
+          },
+          {
+            "is_private": false,
+            "id": 104859,
+            "creation_time": "2026-12-19T21:52:45Z",
+            "count": 1,
+            "text": "Created attachment 4279\nLD_PRELOAD shim: bounded wait with pselect()",
+            "tags": [],
+            "is_markdown": true,
+            "creator": "pvillarroeltapia",
+            "attachment_id": 4279,
+            "time": "2026-12-19T21:52:45Z",
+            "bug_id": 19426
+          },
+          {
+            "tags": [],
+            "time": "2026-12-22T01:52:22Z",
+            "bug_id": 19426,
+            "attachment_id": 4285,
+            "is_markdown": true,
+            "creator": "kevinushey",
+            "id": 104882,
+            "is_private": false,
+            "creation_time": "2026-12-22T01:52:22Z",
+            "count": 2,
+            "text": "Created attachment 4285\nwait for the child with waitid() in timeout_wait()\n\nThanks, I was able to reproduce. I've prepared a patch that should alleviate this issue -- we now use `waitid()` to wait for the process to exit, while still handling interrupts and timeouts. Using `waitid()` here works because the kernel wakes it when the child exits, no matter which thread receives SIGCHLD. With `WNOWAIT`, the child also isn't reaped until signals are blocked, so its pid can't be reused while a handler might still signal it. Patch also at https://github.com/r-devel/r-svn/pull/605."
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "bugs": {
+      "19426": [
+        {
+          "creation_time": "2026-12-19T21:49:24Z",
+          "content_type": "text/plain",
+          "bug_id": 19426,
+          "creator": "pvillarroeltapia",
+          "summary": "LD_PRELOAD shim: wait on a pidfd with ppoll()",
+          "flags": [],
+          "file_name": "file_19426.txt",
+          "is_patch": false,
+          "is_obsolete": false,
+          "id": 4278,
+          "is_private": false,
+          "data": "LyogV2hhdCB0aW1lb3V0X3dhaXQoKSB3b3VsZCBkbyB3aXRoIGEgcGlkZmQ6IHJlbWVtYmVyIHRoZSBjaGlsZCB0aGF0IHdhaXRwaWQoV05PSEFORykgZm91bmQNCiAgIHN0aWxsIHJ1bm5pbmcsIHRoZW4gcHBvbGwoKSBpdHMgcGlkZmQgd2l0aCB0aGUgc2FtZSB1bmJsb2NrZWQgbWFzayB0aGF0IHNpZ3N1c3BlbmQoKSBnZXRzLg0KICAgVGhlIHBpZGZkIGJlY29tZXMgcmVhZGFibGUgd2hlbiB0aGUgY2hpbGQgZW5kcywgd2hpY2hldmVyIHRocmVhZCBTSUdDSExEIHdlbnQgdG8uICovDQojZGVmaW5lIF9HTlVfU09VUkNFDQojaW5jbHVkZSA8ZGxmY24uaD4NCiNpbmNsdWRlIDxlcnJuby5oPg0KI2luY2x1ZGUgPHBvbGwuaD4NCiNpbmNsdWRlIDxzaWduYWwuaD4NCiNpbmNsdWRlIDxzeXMvcGlkZmQuaD4NCiNpbmNsdWRlIDxzeXMvd2FpdC5oPg0KI2luY2x1ZGUgPHVuaXN0ZC5oPg0Kc3RhdGljIHBpZF90IHdhaXRpbmcgPSAtMTsNCnBpZF90IHdhaXRwaWQocGlkX3QgcGlkLCBpbnQgKnN0LCBpbnQgb3B0KSB7DQogICAgc3RhdGljIHBpZF90ICgqcmVhbCkocGlkX3QsIGludCAqLCBpbnQpOw0KICAgIGlmICghcmVhbCkgcmVhbCA9IGRsc3ltKFJUTERfTkVYVCwgIndhaXRwaWQiKTsNCiAgICBwaWRfdCByID0gcmVhbChwaWQsIHN0LCBvcHQpOw0KICAgIHdhaXRpbmcgPSAociA9PSAwICYmIChvcHQgJiBXTk9IQU5HKSkgPyBwaWQgOiAtMTsNCiAgICByZXR1cm4gcjsNCn0NCmludCBzaWdzdXNwZW5kKGNvbnN0IHNpZ3NldF90ICptYXNrKSB7DQogICAgaW50IGZkID0gd2FpdGluZyA+IDAgPyBwaWRmZF9vcGVuKHdhaXRpbmcsIDApIDogLTE7DQogICAgc3RydWN0IHBvbGxmZCBwID0ge2ZkLCBQT0xMSU4sIDB9Ow0KICAgIHBwb2xsKGZkID49IDAgPyAmcCA6IE5VTEwsIGZkID49IDAsIE5VTEwsIG1hc2spOyAgIC8qIHdpdGhvdXQgYSBwaWRmZCwgYXMgc2lnc3VzcGVuZCgpICovDQogICAgaWYgKGZkID49IDApIGNsb3NlKGZkKTsNCiAgICBlcnJubyA9IEVJTlRSOw0KICAgIHJldHVybiAtMTsNCn0=",
+          "size": 1025,
+          "last_change_time": "2026-12-19T21:49:24Z"
+        },
+        {
+          "data": "LyogV2hhdCB0aW1lb3V0X3dhaXQoKSB3b3VsZCBkbyB3aXRoIGEgYm91bmRlZCB3YWl0OiBwc2VsZWN0KCkgdW5ibG9ja3MgdGhlIHNhbWUNCiAgIHNpZ25hbHMgYXMgc2lnc3VzcGVuZCgpLCBhbmQgYWxzbyByZXR1cm5zIGFmdGVyIDEwMCBtcywgc28gYSBTSUdDSExEIHRha2VuIGJ5IGFub3RoZXINCiAgIHRocmVhZCBjb3N0cyBhdCBtb3N0IDEwMCBtcyBpbnN0ZWFkIG9mIGEgaGFuZy4gQXMgRUlOVFIsIHRpbWVvdXRfd2FpdCgpIGxvb3BzIGFnYWluLiAqLw0KI2RlZmluZSBfR05VX1NPVVJDRQ0KI2luY2x1ZGUgPGVycm5vLmg+DQojaW5jbHVkZSA8c2lnbmFsLmg+DQojaW5jbHVkZSA8c3lzL3NlbGVjdC5oPg0KaW50IHNpZ3N1c3BlbmQoY29uc3Qgc2lnc2V0X3QgKm1hc2spIHsNCiAgICBzdHJ1Y3QgdGltZXNwZWMgdCA9IHswLCAxMDAgKiAxMDAwICogMTAwMH07DQogICAgaW50IHIgPSBwc2VsZWN0KDAsIE5VTEwsIE5VTEwsIE5VTEwsICZ0LCBtYXNrKTsNCiAgICBpZiAociA9PSAwKSBlcnJubyA9IEVJTlRSOw0KICAgIHJldHVybiAtMTsNCn0=",
+          "last_change_time": "2026-12-19T21:52:45Z",
+          "size": 542,
+          "id": 4279,
+          "is_private": false,
+          "bug_id": 19426,
+          "summary": "LD_PRELOAD shim: bounded wait with pselect()",
+          "creator": "pvillarroeltapia",
+          "flags": [],
+          "file_name": "file_19426.txt",
+          "is_patch": false,
+          "is_obsolete": false,
+          "creation_time": "2026-12-19T21:52:45Z",
+          "content_type": "text/plain"
+        },
+        {
+          "content_type": "text/plain",
+          "creation_time": "2026-12-22T01:52:22Z",
+          "is_obsolete": false,
+          "is_patch": true,
+          "file_name": "system-sigchld-race.diff",
+          "flags": [],
+          "summary": "wait for the child with waitid() in timeout_wait()",
+          "creator": "kevinushey",
+          "bug_id": 19426,
+          "is_private": false,
+          "id": 4285,
+          "last_change_time": "2026-12-22T01:52:22Z",
+          "size": 1259,
+          "data": "SW5kZXg6IHNyYy91bml4L3N5cy11bml4LmMKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gc3JjL3VuaXgvc3lzLXVuaXguYwkocmV2aXNpb24gOTExMzYpCisrKyBzcmMvdW5peC9zeXMtdW5peC5jCSh3b3JraW5nIGNvcHkpCkBAIC00NzEsNiArNDcxLDE3IEBAIHN0YXRpYyBwaWRfdCB0aW1lb3V0X3dhaXQoaW50ICp3c3RhdHVzKQogewogICAgIHBpZF90IHdyZXM7CiAKKyAgICAvKiBXYWl0IGZvciB0aGUgY2hpbGQgdG8gZW5kIHdpdGhvdXQgcmVseWluZyBvbiBTSUdDSExELCB3aGljaCBtYXkgYmUKKyAgICAgICBkZWxpdmVyZWQgdG8gYW5vdGhlciB0aHJlYWQgKFBSIzE5NDI2KS4gRG8gbm90IHJlYXAgdGhlIGNoaWxkIHlldAorICAgICAgIChXTk9XQUlUKSwgc28gdGhhdCBpdHMgcGlkIGNhbm5vdCBiZSByZS11c2VkIHdoaWxlIHNpZ25hbHMgYXJlIHN0aWxsCisgICAgICAgYmVpbmcgaGFuZGxlZC4gVGhlIHNpZ3N1c3BlbmQoKSBsb29wIGJlbG93IGlzIHN0aWxsIG5lZWRlZCBvbiBtYWNPUywKKyAgICAgICB3aGVyZSB3YWl0aWQoKSBhbHNvIHJldHVybnMgd2hlbiB0aGUgY2hpbGQgaXMgb25seSBzdG9wcGVkOyBpdCBjYW5ub3QKKyAgICAgICBtaXNzIFNJR0NITEQgdGhlcmUsIGFzIHNpZ3Byb2NtYXNrKCkgYmxvY2tzIGl0IGluIGFsbCB0aHJlYWRzLiAqLworICAgIGludCBzYXZlZXJybm8gPSBlcnJubzsKKyAgICBzaWdpbmZvX3QgaW5mbzsKKyAgICB3aGlsZSh3YWl0aWQoUF9QSUQsIHRvc3QuY2hpbGRfcGlkLCAmaW5mbywgV0VYSVRFRCB8IFdOT1dBSVQpID09IC0xICYmCisJICBlcnJubyA9PSBFSU5UUik7CisKICAgICAvKiBtYWtlIHN1cmUgd2UgZG8gbm90IGFjY2lkZW50YWxseSBzZW5kIHNpZ25hbHMgdG8gYSBuZXcgcHJvY2VzcwogICAgICAgIHdpdGggcmUtdXNlZCBwaWQgZnJvbSB0aGUgY2hpbGQgKi8KICAgICBzaWdzZXRfdCBzczsKQEAgLTQ3OCw3ICs0ODksNiBAQCBzdGF0aWMgcGlkX3QgdGltZW91dF93YWl0KGludCAqd3N0YXR1cykKICAgICBzaWdzZXRfdCB1bmJsb2NrZWRfc3M7CiAgICAgc2lncHJvY21hc2soU0lHX0JMT0NLLCAmc3MsICZ1bmJsb2NrZWRfc3MpOwogCi0gICAgaW50IHNhdmVlcnJubyA9IGVycm5vOwogICAgIHdoaWxlKCh3cmVzID0gd2FpdHBpZCh0b3N0LmNoaWxkX3BpZCwgd3N0YXR1cywgV05PSEFORykpID09IDApCiAJc2lnc3VzcGVuZCgmdW5ibG9ja2VkX3NzKTsKIAo="
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-12-22 01:52:22"
+}

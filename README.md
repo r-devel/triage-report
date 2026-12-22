@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-20._
+_Automatically generated from the R Bugzilla dump updated 2026-12-22._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
-| Triaged bugs | 2 | 2 |
-| Additional team patches | 11 | 11 |
+| Triaged bugs | 1 | 2 |
+| Additional team patches | 10 | 9 |
 
 ## Triaged bugs
 
@@ -22,12 +22,12 @@ _Core developers in CC should not be assumed responsible for action._
 
 * [Bug 18258](https://bugs.r-project.org/show_bug.cgi?id=18258) — 'trace' only half-works for generated functions in packages (2025-09-02)
 * [Bug 16135](https://bugs.r-project.org/show_bug.cgi?id=16135) — error in: convolve( 1:5, 1, type='filter') (2026-02-20, in CC: maechler)
-* [Bug 19074](https://bugs.r-project.org/show_bug.cgi?id=19074) — parallel::makeCluster(<cluster>, type = "PSOCK") does not give an error (2026-05-19, in CC: hornik)
 * [Bug 18911](https://bugs.r-project.org/show_bug.cgi?id=18911) — cleanup tcltk (2026-09-19)
 * [Bug 19098](https://bugs.r-project.org/show_bug.cgi?id=19098) — Ctrl-D does not exit R console on Windows (2026-09-22, in CC: tierney)
 * [Bug 19265](https://bugs.r-project.org/show_bug.cgi?id=19265) — Further harden `getRUser()`'s `ShellGetPersonalDirectory()` helper (2026-10-31)
 * [Bug 19225](https://bugs.r-project.org/show_bug.cgi?id=19225) — as.list(<environment>) returns misaligned names/values (or an internal SET_VECTOR_ELT error) when an active binding modifies the environment (2026-11-13)
 * [Bug 17845](https://bugs.r-project.org/show_bug.cgi?id=17845) — change p.adjust method "bonferroni" to "Dunn-Bonferrroni" (2026-11-21)
+* [Bug 19074](https://bugs.r-project.org/show_bug.cgi?id=19074) — parallel::makeCluster(<cluster>, type = "PSOCK") does not give an error (2026-12-21, in CC: hornik)
 
 ### Recommended closures
 
@@ -147,11 +147,9 @@ These Triage Team patches can wait their turn.
 * [Bug 19309](https://bugs.r-project.org/show_bug.cgi?id=19309) — Improve closure call performance by matching untagged arguments by position in one pass (minor patch, 2026-11-12)
 * [Bug 19316](https://bugs.r-project.org/show_bug.cgi?id=19316) — Improve closure call and string hashing performance: cheaper begincontext() and inline vmaxget()/vmaxset() within R (major patch, 2026-11-14)
 * [Bug 19320](https://bugs.r-project.org/show_bug.cgi?id=19320) — Improve performance of internal generics on classed objects: look up the S3 method before setting up the dispatch (major patch, 2026-11-14)
-* [Bug 19322](https://bugs.r-project.org/show_bug.cgi?id=19322) — Improve `$` and `[[` performance on lists: match names without translating each one (major patch, 2026-11-14)
 * [Bug 19297](https://bugs.r-project.org/show_bug.cgi?id=19297) — C implementation of the byte code compiler, about 90x faster than compiler::cmpfun() (major patch, 2026-11-14)
 * [Bug 19365](https://bugs.r-project.org/show_bug.cgi?id=19365) — Improve vectorized operator performance: x > 0.5 runs 1.6 to 3.1 times as fast (major patch, 2026-11-24)
 * [Bug 19368](https://bugs.r-project.org/show_bug.cgi?id=19368) — Improve subassignment performance: x[i] <- y runs 1.2 to 1.4 times as fast (minor patch, 2026-11-26)
-* [Bug 19334](https://bugs.r-project.org/show_bug.cgi?id=19334) — Speed up named-argument matching by comparing symbols instead of strings (minor patch, 2026-12-19, in CC: hornik)
 
 ### P5
 
@@ -172,7 +170,7 @@ These patches have not yet been prioritised.
 * [Bug 19096](https://bugs.r-project.org/show_bug.cgi?id=19096) — Update handling of overflow in integer operations (major patch, 2026-06-30)
 * [Bug 19125](https://bugs.r-project.org/show_bug.cgi?id=19125) — Integer arithmetic means '%z' for minute-level offsets is incorrect (minor patch, 2026-08-04)
 * [Bug 19145](https://bugs.r-project.org/show_bug.cgi?id=19145) — MSan issue in context.c reading uninitialized state (minor patch, 2026-09-01)
-* [Bug 19419](https://bugs.r-project.org/show_bug.cgi?id=19419) — startsWith, endsWith, textConnection, enc2utf8, match, paste0, file.path, and order are all memory-hungry if UTF-8 encoding is needed (major patch, 2026-12-18, in CC: hornik, maechler)
+* [Bug 19419](https://bugs.r-project.org/show_bug.cgi?id=19419) — startsWith, endsWith, textConnection, enc2utf8, match, paste0, file.path, and order are all memory-hungry if UTF-8 encoding is needed (major patch, 2026-12-21, in CC: hornik, maechler)
 
 #### Misc
 
