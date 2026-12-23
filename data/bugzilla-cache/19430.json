@@ -1,0 +1,113 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "alias": [],
+        "keywords": [],
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "whiteboard": "",
+        "summary": "errno leak in encoding translation can produce incorrect results",
+        "flags": [],
+        "op_sys": "Other",
+        "id": 19430,
+        "platform": "Other",
+        "see_also": [],
+        "product": "R",
+        "priority": "P5",
+        "last_change_time": "2026-12-22T22:09:12Z",
+        "is_confirmed": true,
+        "groups": [],
+        "is_creator_accessible": true,
+        "classification": "Unclassified",
+        "status": "NEW",
+        "creation_time": "2026-12-22T21:54:00Z",
+        "target_milestone": "---",
+        "is_cc_accessible": true,
+        "qa_contact": "",
+        "deadline": {},
+        "cc_detail": [],
+        "url": "",
+        "resolution": "",
+        "version": "R-devel (trunk)",
+        "blocks": [],
+        "component": "Low-level",
+        "creator": "michaelchirico4",
+        "is_open": true,
+        "assigned_to": "R-core",
+        "cc": [],
+        "depends_on": [],
+        "dupe_of": {},
+        "creator_detail": {
+          "name": "michaelchirico4",
+          "id": 3256,
+          "real_name": "Michael Chirico"
+        },
+        "severity": "normal"
+      }
+    ]
+  },
+  "comments": {
+    "bugs": {
+      "19430": {
+        "comments": [
+          {
+            "time": "2026-12-22T21:54:00Z",
+            "bug_id": 19430,
+            "creator": "michaelchirico4",
+            "is_markdown": true,
+            "attachment_id": {},
+            "tags": [],
+            "creation_time": "2026-12-22T21:54:00Z",
+            "id": 104894,
+            "is_private": false,
+            "text": "This arose while working on Bug 19419 as an independent bug. While a simple fix ultimately landed as r91143, this is also worth addressing.\n\nThese bugs all share the same root cause:\n\n```\nae <- intToUtf8(0xe4L)\n## > 8191 bytes in both UTF-8 (8203 B) and Latin-1/9 (8202 B)\nu <- paste0(c(\"a\", \"b\"), strrep(\"z\", 8200L), ae)\ns <- iconv(u, \"UTF-8\", \"latin1\")\n\n# buggy when comparing strings -- all give NA\ns[1L] < s[2L]\ns[1L] > s[2L]\ns[1L] <= s[2L]\ns[1L] >= s[2L]\ns[1L] < \"b\"\ns[1L] < u[2L]\n```\n\nThe `translateTo*` routines don't restore `errno`, so it leaks as `NA` if e.g. `E2BIG` is populated, as here, because `string_relop` marks all `errno!=0` as `NA`.\n\nWe can educe more NAs in other locales:\n\n```\nu_nonl1 <- paste0(c(\"a\", \"b\"), intToUtf8(0x0100L)) # to get EILSEQ\nwithr::with_locale(\n  c(LC_COLLATE = \"C\", LC_CTYPE = \"C\"),\n  c(u[1L] < u[2L], u_nonl1[1L] < u_nonl1[2L])\n)\n# [1] NA NA\nwithr::with_locale(\n  c(LC_COLLATE = \"C\", LC_CTYPE = \"en_US.iso885915\"),\n  c(u[1L] < u[2L], u_nonl1[1L] < u_nonl1[2L])\n)\n# [1] NA NA\n```",
+            "count": 0
+          },
+          {
+            "is_private": false,
+            "id": 104895,
+            "attachment_id": 4289,
+            "is_markdown": true,
+            "time": "2026-12-22T22:09:12Z",
+            "creation_time": "2026-12-22T22:09:12Z",
+            "count": 1,
+            "text": "Created attachment 4289\nRestore errno after translateTo*",
+            "tags": [],
+            "creator": "michaelchirico4",
+            "bug_id": 19430
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "attachments": {},
+    "bugs": {
+      "19430": [
+        {
+          "is_obsolete": false,
+          "is_patch": true,
+          "file_name": "file_19430.txt",
+          "flags": [],
+          "summary": "Restore errno after translateTo*",
+          "creator": "michaelchirico4",
+          "bug_id": 19430,
+          "content_type": "text/plain",
+          "creation_time": "2026-12-22T22:09:12Z",
+          "size": 3764,
+          "last_change_time": "2026-12-22T22:09:12Z",
+          "data": "SW5kZXg6IHNyYy9tYWluL3N5c3V0aWxzLmMNCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCi0tLSBzcmMvbWFpbi9zeXN1dGlscy5jIChyZXZpc2lvbiA5MTE0MykNCisrKyBzcmMvbWFpbi9zeXN1dGlscy5jICh3b3JraW5nIGNvcHkpDQpAQCAtMTczNiw2ICsxNzM2LDcgQEANCiAgICAgY2hhciAqb3V0YnVmOw0KICAgICBzaXplX3QgaW5iLCBvdXRiLCByZXM7DQogICAgIGJvb2wgZmFpbGVkID0gZmFsc2U7DQorICAgIGludCBlcnJzdiA9IGVycm5vOw0KIA0KICAgICBpZih0dHlwZSA9PSBOVF9GUk9NX0xBVElOMSkgew0KICAgICAgICBpZighbGF0aW4xX29iaikgew0KQEAgLTE4MjcsNiArMTgyOCw3IEBADQogICAgICAgIGdvdG8gbmV4dF9jaGFyOw0KICAgICB9DQogICAgICpvdXRidWYgPSAnXDAnOw0KKyAgICBlcnJubyA9IGVycnN2Ow0KICAgICBpZiAobXVzdFdvcmsgJiYgZmFpbGVkKSB7DQogICAgICAgIC8qIFJlbGVhc2UgdGhlIGJ1ZmZlciBiZWZvcmUgc2lnbmFsbGluZzogb3B0aW9ucyh3YXJuID0gMikgdHVybnMNCiAgICAgICAgICAgdGhlIHdhcm5pbmcgaW50byBhbiBlcnJvciwgYW5kIHRoZSB1bndpbmQgd291bGQgbGVhayBpdC4gKi8NCkBAIC0xOTY1LDYgKzE5NjcsNyBAQA0KICAgICBjaGFyICpvdXRidWY7DQogICAgIHNpemVfdCBpbmIsIG91dGIsIHJlczsNCiAgICAgYm9vbCBmYWlsZWQgPSBmYWxzZTsNCisgICAgaW50IGVycnN2ID0gZXJybm87DQogDQogICAgIGlmICh0dHlwZSA9PSBOVF9GUk9NX0xBVElOMSkNCiAjaWZkZWYgSEFWRV9JQ09OVl9DUDEyNTINCkBAIC0yMDA4LDYgKzIwMTEsNyBAQA0KICAgICB9DQogICAgICpvdXRidWYgPSAnXDAnOw0KICAgICBSaWNvbnZfY2xvc2Uob2JqKTsNCisgICAgZXJybm8gPSBlcnJzdjsNCiAgICAgaWYgKG11c3RXb3JrICYmIGZhaWxlZCkgew0KICAgICAgICAvKiBFc2NhcGUgdGhlIHN0cmluZyBmb3IgdGhlIG1lc3NhZ2UgaW50byBhIHNlY29uZCBidWZmZXIgcmF0aGVyDQogICAgICAgICAgIHRoYW4gUl9hbGxvYygpIGl0IHdpdGggcmVFbmMoKTogYW4gYWxsb2NhdGlvbiBlcnJvciB0aGVyZSB3b3VsZA0KQEAgLTIxMzYsNiArMjE0MCw3IEBADQogICAgIGNoYXIgKm91dGJ1ZjsNCiAgICAgc2l6ZV90IGluYiwgb3V0YiwgcmVzOw0KICAgICBib29sIGZhaWxlZCA9IGZhbHNlOw0KKyAgICBpbnQgZXJyc3YgPSBlcnJubzsNCiANCiAgICAgaWYodHR5cGUgPT0gTlRfRlJPTV9MQVRJTjEpIHsNCiAgICAgICAgaWYoIWxhdGluMV93b2JqKSB7DQpAQCAtMjE5OCw2ICsyMjAzLDcgQEANCiAgICAgfQ0KICAgICAqKCh3Y2hhcl90ICopIG91dGJ1ZikgPSBMJ1wwJzsgLyogdGVybWluYXRlIHdpZGUgc3RyaW5nICovDQogICAgIGlmKHR0eXBlID09IE5UX0ZST01fTkFUSVZFKSBSaWNvbnZfY2xvc2Uob2JqKTsNCisgICAgZXJybm8gPSBlcnJzdjsNCiAgICAgaWYgKG11c3RXb3JrICYmIGZhaWxlZCkgew0KICAgICAgICAvKiBBcyBpbiB0cmFuc2xhdGVUb1VURjgoKTogbm8gUl9hbGxvYygpIHdoaWxlIHRoZSBidWZmZXJzIGFyZQ0KICAgICAgICAgICBsaXZlLCBhbmQgcmVsZWFzZSB0aGVtIGJlZm9yZSBzaWduYWxsaW5nLiAqLw0KQEAgLTIyNjAsOSArMjI2NiwxMyBAQA0KICAgICBjaGFyICpvdXRidWY7DQogICAgIHNpemVfdCBpbmIsIG91dGIsIHJlczsNCiAgICAgYm9vbCBmcm9tV2NoYXIgPSAhc3RyY21wKGZyb21jb2RlLCBUT19XQ0hBUik7DQorICAgIGludCBlcnJzdiA9IGVycm5vOw0KIA0KICAgICBvYmogPSBSaWNvbnZfb3Blbih0b2NvZGUsIGZyb21jb2RlKTsNCi0gICAgaWYob2JqID09ICh2b2lkICopKC0xKSkgcmV0dXJuIDE7DQorICAgIGlmKG9iaiA9PSAodm9pZCAqKSgtMSkpIHsNCisgICAgICAgZXJybm8gPSBlcnJzdjsNCisgICAgICAgcmV0dXJuIDE7DQorICAgIH0NCiAgICAgUl9BbGxvY1N0cmluZ0J1ZmZlcigwLCBjYnVmZik7DQogdG9wX29mX2xvb3A6DQogICAgIGluYnVmID0geDsNCkBAIC0yMzI3LDYgKzIzMzcsNyBAQA0KICAgICB9DQogICAgIFJpY29udl9jbG9zZShvYmopOw0KICAgICAqb3V0YnVmID0gJ1wwJzsNCisgICAgZXJybm8gPSBlcnJzdjsNCiAgICAgcmV0dXJuIDA7DQogfQ0KIA0KSW5kZXg6IHRlc3RzL3JlZy1lbmNvZGluZ3MuUg0KPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KLS0tIHRlc3RzL3JlZy1lbmNvZGluZ3MuUiAgICAgICAocmV2aXNpb24gOTExNDMpDQorKysgdGVzdHMvcmVnLWVuY29kaW5ncy5SICAgICAgICh3b3JraW5nIGNvcHkpDQpAQCAtNTI2LDMgKzUyNiwzOSBAQA0KICAgICB9DQogfSkNCiAjIyBzYW1lIHJlc3VsdHMgaW4gUiA8PSA0LjYuMiwgd2hpY2ggdHJhbnNsYXRlZCBib3RoIGFyZ3VtZW50cyBpbiBmdWxsDQorDQorDQorIyMgdHJhbnNsYXRlVG9VVEY4KCkvdHJhbnNsYXRlVG9OYXRpdmUoKSBtdXN0IG5vdCBsZWFrIGVycm5vIChlLmcuIEUyQklHIG9uDQorIyMgc3RyaW5ncyBleGNlZWRpbmcgTUFYRUxUU0laRSA9IDgxOTIgYnl0ZXMsIG9yIEVJTFNFUSBvbiBlc2NhcGVkIGNoYXJzKQ0KKyMjIGludG8gc3RyaW5nX3JlbG9wKCkNCitsb2NhbCh7DQorICAgIGFlIDwtIGludFRvVXRmOCgweGU0TCkNCisgICAgIyMgPiA4MTkxIGJ5dGVzIGluIGJvdGggVVRGLTggKDgyMDMgQikgYW5kIExhdGluLTEvOSAoODIwMiBCKQ0KKyAgICB1IDwtIHBhc3RlMChjKCJhIiwgImIiKSwgc3RycmVwKCJ6IiwgODIwMEwpLCBhZSkNCisgICAgcyA8LSBpY29udih1LCAiVVRGLTgiLCAibGF0aW4xIikNCisgICAgdV9ub25sMSA8LSBwYXN0ZTAoYygiYSIsICJiIiksIGludFRvVXRmOCgweDAxMDBMKSkNCisgICAgc3RvcGlmbm90KGV4cHJzID0gew0KKyAgICAgICAgaXNUUlVFKHNbMUxdIDwgc1syTF0pDQorICAgICAgICBpc0ZBTFNFKHNbMUxdID4gc1syTF0pDQorICAgICAgICBpc1RSVUUoc1sxTF0gPD0gc1syTF0pDQorICAgICAgICBpc0ZBTFNFKHNbMUxdID49IHNbMkxdKQ0KKyAgICAgICAgaXNUUlVFKHNbMUxdIDwgImIiKQ0KKyAgICAgICAgaXNUUlVFKHVbMUxdIDwgdVsyTF0pDQorICAgICAgICBpc1RSVUUoc1sxTF0gPCB1WzJMXSkNCisgICAgICAgIGlzVFJVRSh1X25vbmwxWzFMXSA8IHVfbm9ubDFbMkxdKQ0KKyAgICB9KQ0KKyAgICBvbGRfY29sIDwtIFN5cy5nZXRsb2NhbGUoIkxDX0NPTExBVEUiKQ0KKyAgICBvbi5leGl0KGlmICghaXMubnVsbChvbGRfY29sKSAmJiBuemNoYXIob2xkX2NvbCkpDQorICAgICAgICAgICAgICAgIFN5cy5zZXRsb2NhbGUoIkxDX0NPTExBVEUiLCBvbGRfY29sKSwgYWRkID0gVFJVRSkNCisgICAgaWYgKG56Y2hhcihzdXBwcmVzc1dhcm5pbmdzKFN5cy5zZXRsb2NhbGUoIkxDX0NPTExBVEUiLCAiQyIpKSkpIHsNCisgICAgICAgIHN0b3BpZm5vdChleHBycyA9IHsNCisgICAgICAgICAgICBpc1RSVUUoc1sxTF0gPCBzWzJMXSkNCisgICAgICAgICAgICBpc0ZBTFNFKHNbMUxdID4gc1syTF0pDQorICAgICAgICAgICAgaXNUUlVFKHNbMUxdIDw9IHNbMkxdKQ0KKyAgICAgICAgICAgIGlzRkFMU0Uoc1sxTF0gPj0gc1syTF0pDQorICAgICAgICAgICAgaXNUUlVFKHVbMUxdIDwgdVsyTF0pDQorICAgICAgICAgICAgaXNUUlVFKHNbMUxdIDwgdVsyTF0pDQorICAgICAgICAgICAgaXNUUlVFKHVfbm9ubDFbMUxdIDwgdV9ub25sMVsyTF0pDQorICAgICAgICB9KQ0KKyAgICB9DQorfSk=",
+          "is_private": false,
+          "id": 4289
+        }
+      ]
+    }
+  },
+  "source_changed": "2026-12-22 22:09:12"
+}
