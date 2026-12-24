@@ -149,6 +149,7 @@ These Triage Team patches can wait their turn.
 * [Bug 19297](https://bugs.r-project.org/show_bug.cgi?id=19297) — C implementation of the byte code compiler, about 90x faster than compiler::cmpfun() (major patch, 2026-11-14)
 * [Bug 19365](https://bugs.r-project.org/show_bug.cgi?id=19365) — Improve vectorized operator performance: x > 0.5 runs 1.6 to 3.1 times as fast (major patch, 2026-11-24)
 * [Bug 19368](https://bugs.r-project.org/show_bug.cgi?id=19368) — Improve subassignment performance: x[i] <- y runs 1.2 to 1.4 times as fast (minor patch, 2026-11-26)
+* [Bug 19433](https://bugs.r-project.org/show_bug.cgi?id=19433) — Automate generation of Rdll.hide from attribute_hidden marks (Windows) (major patch, 2026-12-23)
 
 ### P5
 
@@ -169,7 +170,6 @@ These patches have not yet been prioritised.
 * [Bug 19096](https://bugs.r-project.org/show_bug.cgi?id=19096) — Update handling of overflow in integer operations (major patch, 2026-06-30)
 * [Bug 19125](https://bugs.r-project.org/show_bug.cgi?id=19125) — Integer arithmetic means '%z' for minute-level offsets is incorrect (minor patch, 2026-08-04)
 * [Bug 19145](https://bugs.r-project.org/show_bug.cgi?id=19145) — MSan issue in context.c reading uninitialized state (minor patch, 2026-09-01)
-* [Bug 19430](https://bugs.r-project.org/show_bug.cgi?id=19430) — errno leak in encoding translation can produce incorrect results (minor patch, 2026-12-22)
 * [Bug 19429](https://bugs.r-project.org/show_bug.cgi?id=19429) — attr() segfault on CHARSXP (major patch, 2026-12-23)
 
 #### Misc
