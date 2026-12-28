@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-24._
+_Automatically generated from the R Bugzilla dump updated 2026-12-28._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 0 | 3 |
-| Additional team patches | 10 | 11 |
+| Additional team patches | 11 | 6 |
 
 ## Triaged bugs
 
@@ -133,6 +133,11 @@ These Triage Team patches can wait their turn.
 
 * [Bug 19092](https://bugs.r-project.org/show_bug.cgi?id=19092) — `R CMD config --ldflags` is incomplete for `--enable-R-static-lib` on macOS (minor patch, 2026-06-23)
 
+#### Misc
+
+* [Bug 19435](https://bugs.r-project.org/show_bug.cgi?id=19435) — Make trimws() and read.dcf(all = TRUE) linear in the length of a run of blanks (minor patch, 2026-12-27)
+* [Bug 19436](https://bugs.r-project.org/show_bug.cgi?id=19436) — Make deparseLatex() and latexToUtf8() linear in the number of items (minor patch, 2026-12-27)
+
 #### Wishlist
 
 * [Bug 18039](https://bugs.r-project.org/show_bug.cgi?id=18039) — Wishlist: allow Sys.setenv() to accept named vector (minor patch, 2021-01-27)
@@ -176,6 +181,7 @@ These patches have not yet been prioritised.
 
 * [Bug 18938](https://bugs.r-project.org/show_bug.cgi?id=18938) — seq.Date inconsistent on whether to= can be a string (minor patch, 2025-08-21)
 * [Bug 18958](https://bugs.r-project.org/show_bug.cgi?id=18958) — 'methods_message' component of 'check_packages_used' internal class should be character(), not "", when empty (minor patch, 2025-10-16)
+* [Bug 19439](https://bugs.r-project.org/show_bug.cgi?id=19439) — getParseData() still not perfect on #line directives (in spliced expressions) (minor patch, 2026-12-28)
 
 #### S4methods
 

@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "bugs": [
+      {
+        "priority": "P4",
+        "alias": [],
+        "resolution": "",
+        "deadline": {},
+        "cc_detail": [],
+        "qa_contact": "",
+        "severity": "normal",
+        "op_sys": "All",
+        "component": "Misc",
+        "see_also": [],
+        "is_open": true,
+        "depends_on": [],
+        "creator_detail": {
+          "real_name": "Kevin Ushey",
+          "name": "kevinushey",
+          "id": 1044
+        },
+        "is_confirmed": true,
+        "whiteboard": "",
+        "creation_time": "2026-12-27T17:41:06Z",
+        "url": "",
+        "flags": [],
+        "keywords": [],
+        "target_milestone": "---",
+        "platform": "All",
+        "product": "R",
+        "status": "NEW",
+        "dupe_of": {},
+        "groups": [],
+        "is_creator_accessible": true,
+        "last_change_time": "2026-12-27T17:41:10Z",
+        "assigned_to_detail": {
+          "real_name": "R-core",
+          "id": 16,
+          "name": "R-core"
+        },
+        "creator": "kevinushey",
+        "assigned_to": "R-core",
+        "id": 19435,
+        "summary": "Make trimws() and read.dcf(all = TRUE) linear in the length of a run of blanks",
+        "blocks": [],
+        "cc": [],
+        "is_cc_accessible": true,
+        "classification": "Unclassified",
+        "version": "R-devel (trunk)"
+      }
+    ],
+    "faults": []
+  },
+  "comments": {
+    "bugs": {
+      "19435": {
+        "comments": [
+          {
+            "id": 104937,
+            "tags": [],
+            "is_markdown": true,
+            "time": "2026-12-27T17:41:06Z",
+            "is_private": false,
+            "attachment_id": {},
+            "bug_id": 19435,
+            "count": 0,
+            "creation_time": "2026-12-27T17:41:06Z",
+            "text": "## Summary\n\nThis patch makes `trimws()` and `read.dcf(all = TRUE)` take time linear, rather than quadratic, in the length of a run of blanks inside a string. Enhancement: a performance fix, results do not change.\n\n## Details\n\nBoth remove trailing blanks with a pattern like `[[:space:]]+$` and `perl = TRUE`. When a run does not end the string, PCRE tries again from its second character, then its third, and so on. In r91163, 40,000 blanks take `trimws()` 5.6 s, and `read.dcf()`, which trims twice, 11 s.\n\nThe patch changes the pattern in `trimws()` to `[[:space:]]+(*SKIP)$`, and `read.dcf()` now calls `trimws()`. `(*SKIP)` is a backtracking control verb of PCRE (see `man pcre2pattern`). It matches the empty string, but if the rest of the pattern then fails, the next attempt starts where `(*SKIP)` was reached, here after the run. Nothing is missed: `whitespace` is documented to match one character, so an attempt from inside the run would fail at the same place.\n\nReproducible example: attached as `trimws-blanks-repro.R`; times grow 4-fold when the run doubles, and stay near 1 ms with the patch.\n\nProposed patch: attached as `trimws-blanks.diff`, with a test; `make check` passes.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/614, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while fuzzing `read.dcf()` with OSS-Fuzz.",
+            "creator": "kevinushey"
+          },
+          {
+            "attachment_id": 4309,
+            "bug_id": 19435,
+            "time": "2026-12-27T17:41:10Z",
+            "is_private": false,
+            "tags": [],
+            "id": 104938,
+            "is_markdown": false,
+            "creator": "kevinushey",
+            "text": "Created attachment 4309\npatch: linear-time trimming in trimws() and read.dcf() (against r91163)",
+            "creation_time": "2026-12-27T17:41:10Z",
+            "count": 1
+          },
+          {
+            "count": 2,
+            "text": "Created attachment 4310\ntimings for growing runs of blanks",
+            "creator": "kevinushey",
+            "id": 104939,
+            "time": "2026-12-27T17:41:10Z",
+            "attachment_id": 4310,
+            "creation_time": "2026-12-27T17:41:10Z",
+            "tags": [],
+            "is_markdown": false,
+            "is_private": false,
+            "bug_id": 19435
+          }
+        ]
+      }
+    },
+    "comments": {}
+  },
+  "attachments": {
+    "bugs": {
+      "19435": [
+        {
+          "creation_time": "2026-12-27T17:41:10Z",
+          "file_name": "trimws-blanks.diff",
+          "is_obsolete": false,
+          "flags": [],
+          "is_private": false,
+          "is_patch": true,
+          "bug_id": 19435,
+          "content_type": "text/plain",
+          "last_change_time": "2026-12-27T17:41:10Z",
+          "size": 2483,
+          "data": "SW5kZXg6IHNyYy9saWJyYXJ5L2Jhc2UvUi9kY2YuUgo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbGlicmFyeS9iYXNlL1IvZGNmLlIJKHJldmlzaW9uIDkxMTYzKQorKysgc3JjL2xpYnJhcnkvYmFzZS9SL2RjZi5SCSh3b3JraW5nIGNvcHkpCkBAIC0xNjQsOCArMTY0LDcgQEAgZnVuY3Rpb24oZmlsZSwgZmllbGRzID0gTlVMTCwgYWxsID0gRkFMU0UsIGtlZXAud2hpdGUgPSBOVUxMKQogICAgICAgICAgICAgcGVybCA9IFRSVUUpCiAgICAgZm9sZCA8LSBpcy5uYShtYXRjaCh0YWdzLCBrZWVwLndoaXRlKSkKICAgICBmb2xkYWJsZSA8LSByZXAuaW50KGZvbGQsIGxlbmd0aHMpCi0gICAgbGluZXNbZm9sZGFibGVdIDwtIHN1YigiXltbOnNwYWNlOl1dKiIsICIiLCBsaW5lc1tmb2xkYWJsZV0sIHBlcmwgPSBUUlVFKQotICAgIGxpbmVzW2ZvbGRhYmxlXSA8LSBzdWIoIltbOnNwYWNlOl1dKiQiLCAiIiwgbGluZXNbZm9sZGFibGVdLCBwZXJsID0gVFJVRSkKKyAgICBsaW5lc1tmb2xkYWJsZV0gPC0gdHJpbXdzKGxpbmVzW2ZvbGRhYmxlXSwgd2hpdGVzcGFjZSA9ICJbWzpzcGFjZTpdXSIpCiAKICAgICB2YWxzIDwtIG1hcHBseShmdW5jdGlvbihmcm9tLCB0bykgcGFzdGUobGluZXNbZnJvbTp0b10sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbGxhcHNlID0gIlxuIiksCkluZGV4OiBzcmMvbGlicmFyeS9iYXNlL1Ivc3Ryd3JhcC5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHNyYy9saWJyYXJ5L2Jhc2UvUi9zdHJ3cmFwLlIJKHJldmlzaW9uIDkxMTYzKQorKysgc3JjL2xpYnJhcnkvYmFzZS9SL3N0cndyYXAuUgkod29ya2luZyBjb3B5KQpAQCAtMjIxLDkgKzIyMSwxMCBAQCB0cmltd3MgPC0gZnVuY3Rpb24oeCwgd2hpY2ggPSBjKCJib3RoIiwgImxlZnQiLCAicmlnaHQiKSwKIHsKICAgICB3aGljaCA8LSBtYXRjaC5hcmcod2hpY2gpCiAgICAgbXlzdWIgPC0gZnVuY3Rpb24ocmUsIHgpIHN1YihyZSwgIiIsIHgsIHBlcmwgPSBUUlVFKQorICAgICMjICgqU0tJUCk6IGRvIG5vdCB0cnkgYWdhaW4gaW5zaWRlIGEgcnVuIHRoYXQgZG9lcyBub3QgZW5kIHRoZSBzdHJpbmcKICAgICBzd2l0Y2god2hpY2gsCiAgICAgICAgICAgICJsZWZ0IiA9IG15c3ViKHBhc3RlMCgiXiIsIHdoaXRlc3BhY2UsICIrIiksIHgpLAotICAgICAgICAgICAicmlnaHQiPSBteXN1YihwYXN0ZTAod2hpdGVzcGFjZSwgIiskIiksIHgpLAotICAgICAgICAgICAiYm90aCIgPSBteXN1YihwYXN0ZTAod2hpdGVzcGFjZSwgIiskIiksCisgICAgICAgICAgICJyaWdodCI9IG15c3ViKHBhc3RlMCh3aGl0ZXNwYWNlLCAiKygqU0tJUCkkIiksIHgpLAorICAgICAgICAgICAiYm90aCIgPSBteXN1YihwYXN0ZTAod2hpdGVzcGFjZSwgIisoKlNLSVApJCIpLAogICAgICAgICAgICAgICAgICAgICAgICAgICBteXN1YihwYXN0ZTAoIl4iLCB3aGl0ZXNwYWNlLCAiKyIpLCB4KSkpCiB9CkluZGV4OiB0ZXN0cy9yZWctZnV6ei5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHRlc3RzL3JlZy1mdXp6LlIJKHJldmlzaW9uIDkxMTYzKQorKysgdGVzdHMvcmVnLWZ1enouUgkod29ya2luZyBjb3B5KQpAQCAtODAzLDYgKzgwMywxOSBAQCBsb2NhbCh7CiAjIyBsaXN0LmZpbGVzKCkgbmV2ZXIgcmV0dXJuZWQsIGFuZCAiKC4pXFwxIiBtYXRjaGVkICJhYiIsIGluIFIgPD0gNC42LjIKIAogCisjIyB0cmltd3MoKSBhbmQgcmVhZC5kY2YoYWxsID0gVFJVRSkgb2YgYSBsb25nIHJ1biBvZiBibGFua3MgaW5zaWRlIGEgc3RyaW5nCitsb2NhbCh7CisgICAgeCA8LSBwYXN0ZTAoImEiLCBzdHJyZXAoIiAiLCAzMDAwMEwpLCAiYiIpCisgICAgcHJpbnQoc3lzdGVtLnRpbWUociA8LSB0cmltd3MocGFzdGUwKCIgIiwgeCwgIlxuIikpKSkgIyA0IHMgaW4gUiA8PSA0LjYuMgorICAgIHRmIDwtIHRlbXBmaWxlKCJyZWctZnV6ei0iKQorICAgIG9uLmV4aXQodW5saW5rKHRmKSkKKyAgICB3cml0ZUxpbmVzKHBhc3RlKCJBOiIsIHgsICIiKSwgdGYpCisgICAgcHJpbnQoc3lzdGVtLnRpbWUoZCA8LSByZWFkLmRjZih0ZiwgYWxsID0gVFJVRSkpKQorICAgIHN0b3BpZm5vdChpZGVudGljYWwociwgeCksIGlkZW50aWNhbChkJEEsIHgpKQorfSkKKyMjIHRvb2sgdGltZSBxdWFkcmF0aWMgaW4gdGhlIGxlbmd0aCBvZiB0aGUgcnVuIGluIFIgPD0gNC42LjIKKworCiAjIyBnZXRQYXJzZURhdGEoKSBvZiBsb25nIHN0cmluZ3Mgb24gYSBsaW5lIHdpdGggdGFicwogbG9jYWwoewogICAgIHN0ciA8LSBwYXN0ZTAoJyInLCBzdHJyZXAoImFcdGJiXHQiLCAyNTApLCAnIicpICMgb3ZlciB0aGUgfjEwMDAgYnl0ZXMga2VwdAo=",
+          "creator": "kevinushey",
+          "id": 4309,
+          "summary": "patch: linear-time trimming in trimws() and read.dcf() (against r91163)"
+        },
+        {
+          "id": 4310,
+          "summary": "timings for growing runs of blanks",
+          "last_change_time": "2026-12-27T17:41:10Z",
+          "content_type": "text/plain",
+          "creator": "kevinushey",
+          "data": "IyMgdHJpbXdzKCkgYW5kIHJlYWQuZGNmKGFsbCA9IFRSVUUpIHRha2UgdGltZSBxdWFkcmF0aWMgaW4gdGhlIGxlbmd0aCBvZiBhCiMjIHJ1biBvZiBibGFua3MgaW5zaWRlIGEgc3RyaW5nLiAgVXNlcyBiYXNlIFIgb25seS4KCnRmIDwtIHRlbXBmaWxlKCkKcmVzIDwtIHQoc2FwcGx5KGMoNTAwMCwgMTAwMDAsIDIwMDAwLCA0MDAwMCksIGZ1bmN0aW9uKG4pIHsKICAgIHggPC0gcGFzdGUwKCJhIiwgc3RycmVwKCIgIiwgbiksICJiIikKICAgIHdyaXRlTGluZXMocGFzdGUoIkE6IiwgeCksIHRmKQogICAgdDEgPC0gc3lzdGVtLnRpbWUociA8LSB0cmltd3MoeCkpW1siZWxhcHNlZCJdXQogICAgdDIgPC0gc3lzdGVtLnRpbWUoZCA8LSByZWFkLmRjZih0ZiwgYWxsID0gVFJVRSkpW1siZWxhcHNlZCJdXQogICAgc3RvcGlmbm90KGlkZW50aWNhbChyLCB4KSwgaWRlbnRpY2FsKGQkQSwgeCkpCiAgICBjKGJsYW5rcyA9IG4sIHRyaW13cyA9IHQxLCByZWFkLmRjZiA9IHQyKQp9KSkKdW5saW5rKHRmKQpwcmludChyZXMpCiMjIHdpdGhvdXQgdGhlIHBhdGNoLCBib3RoIHRpbWVzIGdyb3cgNC1mb2xkIHdoZW4gdGhlIGxlbmd0aCBkb3VibGVzOwojIyB3aXRoIGl0LCBhbGwgYXJlIGF0IG1vc3QgYSBmZXcgbWlsbGlzZWNvbmRzCg==",
+          "size": 640,
+          "bug_id": 19435,
+          "is_patch": false,
+          "is_private": false,
+          "creation_time": "2026-12-27T17:41:10Z",
+          "is_obsolete": false,
+          "flags": [],
+          "file_name": "trimws-blanks-repro.R"
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-12-27 17:41:10"
+}
