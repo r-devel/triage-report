@@ -6,8 +6,8 @@ _Automatically generated from the R Bugzilla dump updated 2026-12-29._
 
 | | Added | Removed |
 |---|---:|---:|
-| Triaged bugs | 0 | 3 |
-| Additional team patches | 9 | 6 |
+| Triaged bugs | 0 | 4 |
+| Additional team patches | 8 | 6 |
 
 ## Triaged bugs
 
@@ -26,7 +26,6 @@ _Core developers in CC should not be assumed responsible for action._
 * [Bug 19098](https://bugs.r-project.org/show_bug.cgi?id=19098) — Ctrl-D does not exit R console on Windows (2026-09-22, in CC: tierney)
 * [Bug 19265](https://bugs.r-project.org/show_bug.cgi?id=19265) — Further harden `getRUser()`'s `ShellGetPersonalDirectory()` helper (2026-10-31)
 * [Bug 19225](https://bugs.r-project.org/show_bug.cgi?id=19225) — as.list(<environment>) returns misaligned names/values (or an internal SET_VECTOR_ELT error) when an active binding modifies the environment (2026-11-13)
-* [Bug 17845](https://bugs.r-project.org/show_bug.cgi?id=17845) — change p.adjust method "bonferroni" to "Dunn-Bonferrroni" (2026-11-21)
 
 ### Recommended closures
 
@@ -82,7 +81,6 @@ These Triage Team patches should be looked at next.
 
 * [Bug 19390](https://bugs.r-project.org/show_bug.cgi?id=19390) — makePSOCKcluster() stalls when its port is in use at 127.0.0.1 on macOS and Windows; proposed serverSocket(port, host =) (minor patch, 2026-11-30)
 * [Bug 19392](https://bugs.r-project.org/show_bug.cgi?id=19392) — readBin() and readRDS() on a pipe() connection lose data and busy-wait on Windows (major patch, 2026-12-02)
-* [Bug 19440](https://bugs.r-project.org/show_bug.cgi?id=19440) — socketConnection(), serverSocket() and make.socket() accept a port above 65535 (minor patch, 2026-12-29)
 
 #### Low-level
 
