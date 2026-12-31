@@ -1,0 +1,142 @@
+{
+  "bug": {
+    "faults": [],
+    "bugs": [
+      {
+        "resolution": "",
+        "alias": [],
+        "priority": "P3",
+        "deadline": {},
+        "cc_detail": [],
+        "severity": "normal",
+        "qa_contact": "",
+        "see_also": [],
+        "op_sys": "All",
+        "component": "I/O",
+        "is_open": true,
+        "depends_on": [],
+        "is_confirmed": true,
+        "creator_detail": {
+          "real_name": "Kevin Ushey",
+          "id": 1044,
+          "name": "kevinushey"
+        },
+        "whiteboard": "",
+        "creation_time": "2026-12-31T01:58:41Z",
+        "url": "",
+        "flags": [],
+        "keywords": [],
+        "target_milestone": "---",
+        "platform": "All",
+        "product": "R",
+        "dupe_of": {},
+        "status": "NEW",
+        "last_change_time": "2026-12-31T01:58:53Z",
+        "is_creator_accessible": true,
+        "groups": [],
+        "creator": "kevinushey",
+        "assigned_to_detail": {
+          "name": "R-core",
+          "id": 16,
+          "real_name": "R-core"
+        },
+        "id": 19446,
+        "summary": "readLines() can block after close() when a child inherits a connected socket",
+        "assigned_to": "R-core",
+        "blocks": [],
+        "cc": [],
+        "classification": "Unclassified",
+        "is_cc_accessible": true,
+        "version": "R-devel (trunk)"
+      }
+    ]
+  },
+  "comments": {
+    "comments": {},
+    "bugs": {
+      "19446": {
+        "comments": [
+          {
+            "text": "## Summary\n\nA child process started by `system()` can keep a socket open after R calls `close()`. The patch fixes a reproducible delay that leaves `readLines()` waiting for end of file (EOF) until the child exits.\n\n## Details\n\nIn R-devel r91183, `Sock_open()` in `src/modules/internet/sock.c` already prevents child processes from inheriting listening sockets. On Unix, client sockets and sockets returned by `accept()` lack `FD_CLOEXEC`. On Windows, children can inherit client sockets.\n\nThe attached `socket-cloexec-repro.R` checks whether the peer sees EOF within two seconds of closing either end while a child is still running. On Linux both checks printed `FALSE` before the patch and `TRUE` afterwards.\n\nThe attached `socket-cloexec.diff` sets `FD_CLOEXEC` on Unix, requests non-inheritable sockets on Windows and adds a Unix regression test. Targeted Linux and Windows tests passed, as did all 13 CI jobs.\n\nThe patch is also submitted as https://github.com/r-devel/r-svn/pull/619, where CI results can be seen.\n\n## AI Disclosure\n\nThis patch was prepared with the assistance of Claude Code. The issue was discovered while auditing R's socket connections code.",
+            "creator": "kevinushey",
+            "count": 0,
+            "creation_time": "2026-12-31T01:58:41Z",
+            "is_private": false,
+            "time": "2026-12-31T01:58:41Z",
+            "bug_id": 19446,
+            "attachment_id": {},
+            "is_markdown": true,
+            "id": 105002,
+            "tags": []
+          },
+          {
+            "creation_time": "2026-12-31T01:58:52Z",
+            "count": 1,
+            "creator": "kevinushey",
+            "text": "Created attachment 4326\nPrevent child processes from inheriting connected sockets (against r91183)",
+            "is_markdown": false,
+            "id": 105003,
+            "tags": [],
+            "bug_id": 19446,
+            "attachment_id": 4326,
+            "is_private": false,
+            "time": "2026-12-31T01:58:52Z"
+          },
+          {
+            "is_private": false,
+            "time": "2026-12-31T01:58:53Z",
+            "bug_id": 19446,
+            "attachment_id": 4327,
+            "is_markdown": false,
+            "id": 105004,
+            "tags": [],
+            "text": "Created attachment 4327\nUnix example of delayed EOF after closing either end of a socket connection",
+            "creator": "kevinushey",
+            "count": 2,
+            "creation_time": "2026-12-31T01:58:53Z"
+          }
+        ]
+      }
+    }
+  },
+  "attachments": {
+    "bugs": {
+      "19446": [
+        {
+          "summary": "Prevent child processes from inheriting connected sockets (against r91183)",
+          "id": 4326,
+          "last_change_time": "2026-12-31T01:58:52Z",
+          "content_type": "text/plain",
+          "data": "SW5kZXg6IHNyYy9tb2R1bGVzL2ludGVybmV0L1Jzb2NrLmMKPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQotLS0gc3JjL21vZHVsZXMvaW50ZXJuZXQvUnNvY2suYwkocmV2aXNpb24gOTExODMpCisrKyBzcmMvbW9kdWxlcy9pbnRlcm5ldC9Sc29jay5jCSh3b3JraW5nIGNvcHkpCkBAIC00MDMsNyArNDAzLDcgQEAgaW50IFJfU29ja0Nvbm5lY3QoaW50IHBvcnQsIGNoYXIgKmhvc3QsIGludCB0aW1lb3V0KQogICAgIHN0cnVjdCBob3N0ZW50ICpocDsKIAogICAgIGNoZWNrX2luaXQoKTsKLSAgICBzID0gc29ja2V0KFBGX0lORVQsIFNPQ0tfU1RSRUFNLCBJUFBST1RPX1RDUCk7CisgICAgcyA9IFJfbmV3X2NsaWVudF9zb2NrZXQoSVBQUk9UT19UQ1ApOwogICAgIGlmIChSX2ludmFsaWRfc29ja2V0KHMpKSAgcmV0dXJuIC0xOwogCiAjZGVmaW5lIENMT1NFX05fUkVUVVJOKF9TVF8pIHsgUl9jbG9zZV9zb2NrZXQocyk7IHJldHVybihfU1RfKTsgfQpJbmRleDogc3JjL21vZHVsZXMvaW50ZXJuZXQvc29jay5jCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHNyYy9tb2R1bGVzL2ludGVybmV0L3NvY2suYwkocmV2aXNpb24gOTExODMpCisrKyBzcmMvbW9kdWxlcy9pbnRlcm5ldC9zb2NrLmMJKHdvcmtpbmcgY29weSkKQEAgLTE2OSw2ICsxNjksMjIgQEAgaW50IFJfc2V0X25vZGVsYXkoU09DS0VUIHMpCiAgICAgcmV0dXJuIHNldHNvY2tvcHQocywgSVBQUk9UT19UQ1AsIFRDUF9OT0RFTEFZLCAoY2hhciAqKSAmdmFsLCBzaXplb2YodmFsKSk7CiB9CiAKKy8qIEFuIGluaGVyaXRlZCBsaXN0ZW5pbmcgc29ja2V0IGtlZXBzIHRoZSBwb3J0IGluIHVzZSwgYW5kIGFuIGluaGVyaXRlZAorICAgY29ubmVjdGlvbiBzdGF5cyBvcGVuIGZvciB0aGUgcGVlciBhZnRlciBpdCBpcyBjbG9zZWQgaGVyZS4gKi8KK3N0YXRpYyBpbnQgc2V0X2Nsb2V4ZWMoU09DS0VUIHMpCit7CisgICAgaW50IHN0YXR1cyA9IDA7CisKKyNpZmRlZiBXaW4zMgorICAgIGlmICghU2V0SGFuZGxlSW5mb3JtYXRpb24oKEhBTkRMRSkodWludHB0cl90KXMsIEhBTkRMRV9GTEFHX0lOSEVSSVQsIDApKQorCXN0YXR1cyA9IC0xOworI2VsaWYgZGVmaW5lZChIQVZFX0ZDTlRMX0gpICYmIGRlZmluZWQoSEFWRV9VTklTVERfSCkKKyAgICBpZiAoKHN0YXR1cyA9IGZjbnRsKHMsIEZfR0VURkQsIDApKSAhPSAtMSkKKwlzdGF0dXMgPSBmY250bChzLCBGX1NFVEZELCBzdGF0dXMgfCBGRF9DTE9FWEVDKTsKKyNlbmRpZgorICAgIHJldHVybiBzdGF0dXMgPT0gLTEgPyAtMSA6IDA7Cit9CisKICNpZiBkZWZpbmVkKF9faHB1eCkKICAgIGV4dGVybiBpbnQgaF9lcnJubzsgLyogSFAtVVggOS4wNSBmb3JnZXRzIHRvIGRlY2xhcmUgdGhpcyBpbiBuZXRkYi5oICovCiAjZW5kaWYKQEAgLTIyMCwyOSArMjM2LDU1IEBAIGludCBTb2NrX2luaXQodm9pZCkKICAgICByZXR1cm4gMDsKIH0KIAotLyogb3BlbiBhIHNvY2tldCBmb3IgbGlzdGVuaW5nICovCi1pbnQgU29ja19vcGVuKFNvY2tfcG9ydF90IHBvcnQsIGludCBibG9ja2luZywgU29ja19lcnJvcl90IHBlcnIpCi17Ci0gICAgU09DS0VUIHNvY2ssIHN0YXR1czsKLSAgICBzdHJ1Y3Qgc29ja2FkZHJfaW4gc2VydmVyOwogI2lmZGVmIFdpbjMyCisvKiBDbGVhcmluZyB0aGUgZmxhZyBhZnRlciBjcmVhdGlvbiBkb2VzIG5vdCB3b3JrIHdpdGggbm9uLUlGUyBMU1BzLAorICAgd2hlcmUgdGhlIGhhbmRsZSBpcyBqdXN0IGEgcHJveHkgZm9yIHRoZSByZWFsIHNvY2tldC4gKi8KK3N0YXRpYyBTT0NLRVQgbmV3X3NvY2tldChpbnQgcHJvdG9jb2wsIERXT1JEIGZsYWdzKQoreworICAgIFNPQ0tFVCBzb2NrOwogICAgIHN0YXRpYyBpbnQgdXNlX25vX2hhbmRsZV9pbmhlcml0ID0gMTsKIAogICAgIGlmICh1c2Vfbm9faGFuZGxlX2luaGVyaXQpIHsKICMgaWZuZGVmIFdTQV9GTEFHX05PX0hBTkRMRV9JTkhFUklUCiAjICBkZWZpbmUgV1NBX0ZMQUdfTk9fSEFORExFX0lOSEVSSVQgMHg4MAogIyBlbmRpZgotCS8qIFdTQV9GTEFHX05PX0hBTkRMRV9JTkhFUklUIGlzIHN1cHBvcnRlZCBmcm9tIFdpbmRvd3MgNyBTUDEsCi0JICAgb24gb2xkZXIgdmVyc2lvbnMgb2YgV2luZG93cywgV1NBU29ja2V0IHdpbGwgZmFpbCB3aGVuIHVzZWQuCi0JICAgVHJ5IG9uY2UsIGZhbGwgYmFjayB0byBzb2NrZXQoKSB3aGljaCBkb2VzIG5vdCB1c2UgdGhlIGZsYWcuICovCi0Jc29jayA9IFdTQVNvY2tldChBRl9JTkVULCBTT0NLX1NUUkVBTSwgMCwgTlVMTCwgMCwKLQkJCSBXU0FfRkxBR19OT19IQU5ETEVfSU5IRVJJVCk7Ci0JaWYgKFJfaW52YWxpZF9zb2NrZXQoc29jaykpIHsKKwkvKiBXU0FfRkxBR19OT19IQU5ETEVfSU5IRVJJVCBpcyBzdXBwb3J0ZWQgZnJvbSBXaW5kb3dzIDcgU1AxLgorCSAgIEZhbGwgYmFjayB0byBzb2NrZXQoKSBpZiB0aGUgZmxhZyBpcyB1bnN1cHBvcnRlZC4gKi8KKwlzb2NrID0gV1NBU29ja2V0KEFGX0lORVQsIFNPQ0tfU1RSRUFNLCBwcm90b2NvbCwgTlVMTCwgMCwKKwkJCSBmbGFncyB8IFdTQV9GTEFHX05PX0hBTkRMRV9JTkhFUklUKTsKKwlpZiAoIVJfaW52YWxpZF9zb2NrZXQoc29jaykpCisJICAgIHJldHVybiBzb2NrOworCS8qIERvIG5vdCBkaXNhYmxlIHRoZSBmbGFnIHBlcm1hbmVudGx5IG9uIGEgdHJhbnNpZW50IGVycm9yLiAqLworCWlmIChXU0FHZXRMYXN0RXJyb3IoKSA9PSBXU0FFSU5WQUwpCiAJICAgIHVzZV9ub19oYW5kbGVfaW5oZXJpdCA9IDA7Ci0JICAgIHNvY2sgPSBzb2NrZXQoQUZfSU5FVCwgU09DS19TVFJFQU0sIDApOwotCX0KLSAgICB9IGVsc2UKLQkgICAgc29jayA9IHNvY2tldChBRl9JTkVULCBTT0NLX1NUUkVBTSwgMCk7CisgICAgfQorICAgIHNvY2sgPSBzb2NrZXQoQUZfSU5FVCwgU09DS19TVFJFQU0sIHByb3RvY29sKTsKKyAgICBpZiAoIVJfaW52YWxpZF9zb2NrZXQoc29jaykpCisJc2V0X2Nsb2V4ZWMoc29jayk7CisgICAgcmV0dXJuIHNvY2s7Cit9CisjZW5kaWYKKworU09DS0VUIFJfbmV3X2NsaWVudF9zb2NrZXQoaW50IHByb3RvY29sKQoreworI2lmZGVmIFdpbjMyCisgICAgLyogUHJlc2VydmUgdGhlIGRlZmF1bHQgb3ZlcmxhcHBlZCBhdHRyaWJ1dGUgb2Ygc29ja2V0KCkuICovCisgICAgcmV0dXJuIG5ld19zb2NrZXQocHJvdG9jb2wsIFdTQV9GTEFHX09WRVJMQVBQRUQpOworI2Vsc2UKKyAgICBTT0NLRVQgc29jayA9IHNvY2tldChBRl9JTkVULCBTT0NLX1NUUkVBTSwgcHJvdG9jb2wpOworICAgIGlmICghUl9pbnZhbGlkX3NvY2tldChzb2NrKSkKKwlzZXRfY2xvZXhlYyhzb2NrKTsKKyAgICByZXR1cm4gc29jazsKKyNlbmRpZgorfQorCisvKiBvcGVuIGEgc29ja2V0IGZvciBsaXN0ZW5pbmcgKi8KK2ludCBTb2NrX29wZW4oU29ja19wb3J0X3QgcG9ydCwgaW50IGJsb2NraW5nLCBTb2NrX2Vycm9yX3QgcGVycikKK3sKKyAgICBTT0NLRVQgc29jaywgc3RhdHVzOworICAgIHN0cnVjdCBzb2NrYWRkcl9pbiBzZXJ2ZXI7CisjaWZkZWYgV2luMzIKKyAgICBzb2NrID0gbmV3X3NvY2tldCgwLCAwKTsKICNlbHNlCiAgICAgc29jayA9IHNvY2tldChBRl9JTkVULCBTT0NLX1NUUkVBTSwgMCk7CiAjZW5kaWYKQEAgLTMwNSwyNiArMzQ3LDEwIEBAIGludCBTb2NrX29wZW4oU29ja19wb3J0X3QgcG9ydCwgaW50IGJsb2NraW5nLCBTb2NrX2Vycm9yX3QgcGVycikKIAlpbnQgdmFsID0gMTsKIAlzZXRzb2Nrb3B0KHNvY2ssIFNPTF9TT0NLRVQsIFNPX1JFVVNFQUREUiwgKGNoYXIgKikgJnZhbCwgc2l6ZW9mKHZhbCkpOwogICAgIH0KLSNlbmRpZgotCi0jaWYgZGVmaW5lZChIQVZFX0ZDTlRMX0gpICYmIGRlZmluZWQoSEFWRV9VTklTVERfSCkgJiYgIWRlZmluZWQoV2luMzIpCi0gICAgLyogU2V0IEZEX0NMT0VYRUMgc28gdGhhdCBjaGlsZCBwcm9jZXNzZXMsIGluY2x1ZGluZyB0aG9zZSBydW4gdmlhIHN5c3RlbSgpLAotICAgICAgIGRvIG5vdCBpbmhlcml0IHRoZSBsaXN0ZW5pbmcgc29ja2V0LCB0aHVzIGJsb2NraW5nIHRoZSBwb3J0LiAqLwotICAgIGlmICgoc3RhdHVzID0gZmNudGwoc29jaywgRl9HRVRGRCwgMCkpICE9IC0xKSB7Ci0Jc3RhdHVzIHw9IEZEX0NMT0VYRUM7Ci0Jc3RhdHVzID0gZmNudGwoc29jaywgRl9TRVRGRCwgc3RhdHVzKTsKLSAgICB9Ci0gICAgaWYgKHN0YXR1cyA9PSAtMSkgeworICAgIGlmIChzZXRfY2xvZXhlYyhzb2NrKSkgewogCWNsb3NlKHNvY2spOwogCXJldHVybiBTb2NrX2Vycm9yKHBlcnIsIGVycm5vLCAwKTsKICAgICB9Ci0jZWxpZiBkZWZpbmVkKFdpbjMyKQotICAgIGlmICghdXNlX25vX2hhbmRsZV9pbmhlcml0KSAKLQkvKiBDbGVhcmluZyB0aGUgZmxhZyBhZnRlciBXU0FTb2NrZXQgZG9lcyBub3Qgd29yayB3aXRoIG5vbi1JRlMgTFNQcwotCSAgIHdoZXJlICJzb2NrIiBpcyBqdXN0IGEgcHJveHkgZm9yIGEgcmVhbCBzb2NrZXQsIGhlbmNlIHdlIHVzZQotCSAgIFdTQVNvY2tldCB3aXRoIFdTQV9GTEFHX05PX0hBTkRMRV9JTkhFUklUIHdoZW4gc3VwcG9ydGVkLiAqLwotCVNldEhhbmRsZUluZm9ybWF0aW9uKChIQU5ETEUpKHVpbnRwdHJfdClzb2NrLAotCSAgICAgICAgICAgICAgICAgICAgIEhBTkRMRV9GTEFHX0lOSEVSSVQsIDApOwogI2VuZGlmCiAKICAgICBzdGF0dXMgPSBiaW5kKHNvY2ssIChzdHJ1Y3Qgc29ja2FkZHIgKikmc2VydmVyLCBzaXplb2Yoc2VydmVyKSk7CkBAIC0zNTUsNiArMzgxLDcgQEAgaW50IFNvY2tfbGlzdGVuKGludCBmZCwgY2hhciAqY25hbWUsIGludCBidWZsZW4sIFNvY2tfZXJyb3JfdCBwZXJyKQogICAgIHdoaWxlIChSX2ludmFsaWRfc29ja2V0X2VpbnRyKHJldHZhbCkpOwogICAgIGlmIChSX2ludmFsaWRfc29ja2V0KHJldHZhbCkpCiAJcmV0dXJuIFNvY2tfZXJyb3IocGVyciwgUl9zb2NrZXRfZXJybm8oKSwgMCk7CisgICAgc2V0X2Nsb2V4ZWMocmV0dmFsKTsKIAogICAgIGlmIChjbmFtZSAhPSBOVUxMICYmIGJ1ZmxlbiA+IDApIHsKIAlzaXplX3QgbmxlbjsKQEAgLTM4Nyw3ICs0MTQsNyBAQCBpbnQgU29ja19jb25uZWN0KFNvY2tfcG9ydF90IHBvcnQsIGNoYXIgKnNuYW1lLCBTb2NrX2Vycm9yX3QgcGVycikKIAlyZXR1cm4gU29ja19lcnJvcihwZXJyLCBSX3NvY2tldF9lcnJubygpLCBoX2Vycm5vKTsKICNlbmRpZgogCi0gICAgc29jayA9IHNvY2tldChBRl9JTkVULCBTT0NLX1NUUkVBTSwgMCk7CisgICAgc29jayA9IFJfbmV3X2NsaWVudF9zb2NrZXQoMCk7CiAgICAgaWYgKFJfaW52YWxpZF9zb2NrZXQoc29jaykpCiAJcmV0dXJuIFNvY2tfZXJyb3IocGVyciwgUl9zb2NrZXRfZXJybm8oKSwgMCk7CiAKSW5kZXg6IHNyYy9tb2R1bGVzL2ludGVybmV0L3NvY2suaAo9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci0tLSBzcmMvbW9kdWxlcy9pbnRlcm5ldC9zb2NrLmgJKHJldmlzaW9uIDkxMTgzKQorKysgc3JjL21vZHVsZXMvaW50ZXJuZXQvc29jay5oCSh3b3JraW5nIGNvcHkpCkBAIC00Nyw2ICs0Nyw3IEBAIHNzaXplX3QgU29ja193cml0ZShpbnQgZmQsIGNvbnN0IHZvaWQgKmJ1Ziwgc2l6ZV90IG5ieXRlcywgU29ja19lcnJvcl90IHBlcnIpOwogIyBpbmNsdWRlPHdpbnNvY2syLmg+CiAjZW5kaWYKIAorU09DS0VUIFJfbmV3X2NsaWVudF9zb2NrZXQoaW50IHByb3RvY29sKTsKIGludCBSX2Nsb3NlX3NvY2tldChTT0NLRVQgcyk7CiBpbnQgUl9pbnZhbGlkX3NvY2tldChTT0NLRVQgcyk7CiBpbnQgUl9zb2NrZXRfZXJyb3IoaW50IHMpOwpJbmRleDogdGVzdHMvbWlzYy1kZXZlbC5SCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KLS0tIHRlc3RzL21pc2MtZGV2ZWwuUgkocmV2aXNpb24gOTExODMpCisrKyB0ZXN0cy9taXNjLWRldmVsLlIJKHdvcmtpbmcgY29weSkKQEAgLTI5LDQgKzI5LDM2IEBAIHdoaWxlKGlzSW5jb21wbGV0ZShpbmNvbWluZykpIHsKIGNsb3NlKGluY29taW5nKQogc3RvcGlmbm90KGlkZW50aWNhbChyLCAiaGVsbG8iKSkgIyByIHdhcyBjaGFyYWN0ZXIoMCkgaW4gZXJyb3IKIAorCisjIyBDbG9zaW5nIGEgc29ja2V0IGNvbm5lY3Rpb24gd2hpbGUgYSBjaGlsZCBwcm9jZXNzIGlzIHJ1bm5pbmcKK2lmKC5QbGF0Zm9ybSRPUy50eXBlID09ICJ1bml4IikgeworICBzb2NrIDwtIE5VTEwKKyAgZm9yKHAgaW4gcm91bmQocnVuaWYoMTAwLCAyNzAwMCwgMjgwMDApKSkgeworICAgIHNvY2sgPC0gdHJ5Q2F0Y2goc2VydmVyU29ja2V0KHApLCBlcnJvcj0gZnVuY3Rpb24oZSkgTlVMTCkKKyAgICBpZiAoIWlzLm51bGwoc29jaykpIGJyZWFrCisgIH0KKyAgc3RvcGlmbm90KCFpcy5udWxsKHNvY2spKQorICBmb3Ioc2lkZSBpbiBjKCJzZXJ2ZXIiLCAiY2xpZW50IikpIHsKKyAgICBvdXRnb2luZyA8LSBzb2NrZXRDb25uZWN0aW9uKCJsb2NhbGhvc3QiLCBwKQorICAgIGluY29taW5nIDwtIHNvY2tldEFjY2VwdChzb2NrKQorICAgICMjIEtlZXAgdGhlIGNoaWxkIHJ1bm5pbmcgdW50aWwgd2UgY2xvc2UgaXRzIGlucHV0LgorICAgIGNoaWxkIDwtIHBpcGUoImNhdCA+L2Rldi9udWxsIiwgInciKQorICAgIGlmKHNpZGUgPT0gInNlcnZlciIpIHsKKyAgICAgIGNsb3NlKGluY29taW5nKQorICAgICAgcGVlciA8LSBvdXRnb2luZworICAgIH0gZWxzZSB7CisgICAgICBjbG9zZShvdXRnb2luZykKKyAgICAgIHBlZXIgPC0gaW5jb21pbmcKKyAgICB9CisgICAgIyMgdGhlIGVuZCBvZiBmaWxlIG1ha2VzIHRoZSBwZWVyIHJlYWRhYmxlCisgICAgdHJ5Q2F0Y2goc3RvcGlmbm90KHNvY2tldFNlbGVjdChsaXN0KHBlZXIpLCB0aW1lb3V0ID0gMiksCisgICAgICAgICAgICAgICAgICAgICAgIGxlbmd0aChyZWFkTGluZXMocGVlciwgMUwpKSA9PSAwTCksCisgICAgICAgICAgICAgZmluYWxseSA9IGNsb3NlKGNoaWxkKSkKKyAgICBjbG9zZShwZWVyKQorICB9CisgIGNsb3NlKHNvY2spCit9CisjIyB0aGUgY2hpbGQgaW5oZXJpdGVkIHRoZSBzb2NrZXQsIHdoaWNoIGtlcHQgdGhlIGNvbm5lY3Rpb24gb3BlbiB1bnRpbAorIyMgdGhlIGNoaWxkIGV4aXRlZCwgaW4gUiA8PSA0LjYuMgorCiBwcm9jLnRpbWUoKQo=",
+          "creator": "kevinushey",
+          "size": 7181,
+          "is_patch": true,
+          "bug_id": 19446,
+          "is_private": false,
+          "creation_time": "2026-12-31T01:58:52Z",
+          "flags": [],
+          "is_obsolete": false,
+          "file_name": "socket-cloexec.diff"
+        },
+        {
+          "id": 4327,
+          "summary": "Unix example of delayed EOF after closing either end of a socket connection",
+          "size": 1189,
+          "creator": "kevinushey",
+          "data": "IyMgUnVuIHdpdGggUnNjcmlwdCAtLXZhbmlsbGEgc29ja2V0LWNsb2V4ZWMtcmVwcm8uUiBvbiBVbml4LgojIyBFeHBlY3RlZDogVFJVRSBmb3IgYm90aCBlbmRzIHdoaWxlIHRoZSBjaGlsZCBpcyBzdGlsbCBydW5uaW5nLgppZiAoLlBsYXRmb3JtJE9TLnR5cGUgIT0gInVuaXgiKSBzdG9wKCJUaGlzIGV4YW1wbGUgcmVxdWlyZXMgVW5peC4iKQoKY2hlY2tFT0YgPC0gZnVuY3Rpb24oc2VydmVyLCBwb3J0LCBzaWRlKSB7CiAgICBjbGllbnQgPC0gc29ja2V0Q29ubmVjdGlvbigibG9jYWxob3N0IiwgcG9ydCkKICAgIGFjY2VwdGVkIDwtIHNvY2tldEFjY2VwdChzZXJ2ZXIpCiAgICBwZWVyIDwtIGlmIChzaWRlID09ICJjbGllbnQiKSBhY2NlcHRlZCBlbHNlIGNsaWVudAogICAgb24uZXhpdChjbG9zZShwZWVyKSkKCiAgICAjIyBLZWVwIHRoZSBjaGlsZCBhbGl2ZSB1bnRpbCB3ZSBjbG9zZSBpdHMgaW5wdXQuCiAgICBjaGlsZCA8LSBwaXBlKCJjYXQgPi9kZXYvbnVsbCIsICJ3IikKICAgIG9uLmV4aXQoY2xvc2UoY2hpbGQpLCBhZGQgPSBUUlVFLCBhZnRlciA9IEZBTFNFKQogICAgY2xvc2UoaWYgKHNpZGUgPT0gImNsaWVudCIpIGNsaWVudCBlbHNlIGFjY2VwdGVkKQoKICAgICMjIFdpdGggbm8gZGF0YSBzZW50LCBFT0YgbWFrZXMgdGhlIHBlZXIgcmVhZGFibGUuCiAgICBzb2NrZXRTZWxlY3QobGlzdChwZWVyKSwgdGltZW91dCA9IDIpICYmCiAgICAgICAgaWRlbnRpY2FsKHJlYWRMaW5lcyhwZWVyLCAxTCksIGNoYXJhY3RlcigpKQp9CgpydW4gPC0gZnVuY3Rpb24oKSB7CiAgICBmb3IgKHBvcnQgaW4gc2FtcGxlKDI3MDAwOjI4MDAwLCAxMDBMKSkgewogICAgICAgIHNlcnZlciA8LSB0cnlDYXRjaChzZXJ2ZXJTb2NrZXQocG9ydCksIGVycm9yID0gZnVuY3Rpb24oZSkgTlVMTCkKICAgICAgICBpZiAoIWlzLm51bGwoc2VydmVyKSkgYnJlYWsKICAgIH0KICAgIGlmIChpcy5udWxsKHNlcnZlcikpIHN0b3AoIk5vIGZyZWUgcG9ydCBmb3VuZCIpCiAgICBvbi5leGl0KGNsb3NlKHNlcnZlcikpCgogICAgZm9yIChzaWRlIGluIGMoImFjY2VwdGVkIiwgImNsaWVudCIpKQogICAgICAgIGNhdCgiQ2xvc2VkIiwgc2lkZSwgInNvY2tldCwgRU9GIGJlZm9yZSBjaGlsZCBleGl0OiIsCiAgICAgICAgICAgIGNoZWNrRU9GKHNlcnZlciwgcG9ydCwgc2lkZSksICJcbiIpCn0KCnJ1bigpCg==",
+          "content_type": "text/plain",
+          "last_change_time": "2026-12-31T01:58:53Z",
+          "is_private": false,
+          "bug_id": 19446,
+          "is_patch": false,
+          "flags": [],
+          "is_obsolete": false,
+          "file_name": "socket-cloexec-repro.R",
+          "creation_time": "2026-12-31T01:58:53Z"
+        }
+      ]
+    },
+    "attachments": {}
+  },
+  "source_changed": "2026-12-31 01:58:53"
+}

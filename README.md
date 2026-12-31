@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-29._
+_Automatically generated from the R Bugzilla dump updated 2026-12-31._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 0 | 4 |
-| Additional team patches | 8 | 6 |
+| Additional team patches | 7 | 6 |
 
 ## Triaged bugs
 
@@ -81,6 +81,7 @@ These Triage Team patches should be looked at next.
 
 * [Bug 19390](https://bugs.r-project.org/show_bug.cgi?id=19390) — makePSOCKcluster() stalls when its port is in use at 127.0.0.1 on macOS and Windows; proposed serverSocket(port, host =) (minor patch, 2026-11-30)
 * [Bug 19392](https://bugs.r-project.org/show_bug.cgi?id=19392) — readBin() and readRDS() on a pipe() connection lose data and busy-wait on Windows (major patch, 2026-12-02)
+* [Bug 19446](https://bugs.r-project.org/show_bug.cgi?id=19446) — readLines() can block after close() when a child inherits a connected socket (major patch, 2026-12-31)
 
 #### Low-level
 
