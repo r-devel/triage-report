@@ -1,13 +1,13 @@
 # Current TRIAGED bugs and patches from Triage Team
 
-_Automatically generated from the R Bugzilla dump updated 2026-12-31._
+_Automatically generated from the R Bugzilla dump updated 2027-01-01._
 
 ## Changes in past month
 
 | | Added | Removed |
 |---|---:|---:|
 | Triaged bugs | 0 | 4 |
-| Additional team patches | 7 | 6 |
+| Additional team patches | 4 | 4 |
 
 ## Triaged bugs
 

@@ -1,12 +1,27 @@
 {
   "bug": {
+    "faults": [],
     "bugs": [
       {
+        "is_confirmed": false,
+        "creator_detail": {
+          "id": 591,
+          "name": "olafm",
+          "real_name": "Olaf Mersmann"
+        },
+        "depends_on": [],
+        "whiteboard": "",
+        "see_also": [],
+        "op_sys": "Linux-RHEL",
+        "component": "Low-level",
+        "severity": "normal",
+        "qa_contact": "",
+        "is_open": true,
         "cc_detail": [
           {
+            "real_name": "Elin Waring",
             "name": "elin.waring",
-            "id": 3299,
-            "real_name": "Elin Waring"
+            "id": 3299
           },
           {
             "real_name": "Ivan Krylov",
@@ -14,177 +29,163 @@
             "id": 3307
           }
         ],
-        "resolution": "",
         "alias": [],
+        "resolution": "",
         "priority": "P5",
         "deadline": {},
-        "depends_on": [],
-        "is_confirmed": false,
-        "creator_detail": {
-          "id": 591,
-          "name": "olafm",
-          "real_name": "Olaf Mersmann"
-        },
-        "whiteboard": "",
-        "severity": "normal",
-        "qa_contact": "",
-        "see_also": [],
-        "component": "Low-level",
-        "op_sys": "Linux-RHEL",
-        "is_open": true,
-        "product": "R",
-        "dupe_of": {},
-        "status": "UNCONFIRMED",
-        "creation_time": "2026-11-29T13:09:08Z",
-        "url": "",
-        "flags": [],
-        "target_milestone": "---",
-        "keywords": [],
-        "platform": "x86_64/x64/amd64 (64-bit)",
-        "summary": "unserialize() accepts environments with malformed frame/hash table, crashing later lookups",
-        "id": 19381,
-        "assigned_to": "R-core",
         "blocks": [],
+        "id": 19381,
+        "summary": "unserialize() accepts environments with malformed frame/hash table, crashing later lookups",
+        "assigned_to": "R-core",
+        "is_cc_accessible": true,
+        "version": "R 4.6.x",
+        "classification": "Unclassified",
         "cc": [
           "elin.waring",
           "ikrylov"
         ],
-        "version": "R 4.6.x",
-        "is_cc_accessible": true,
-        "classification": "Unclassified",
-        "last_change_time": "2026-12-31T20:51:48Z",
-        "groups": [],
+        "last_change_time": "2027-01-01T23:36:08Z",
         "is_creator_accessible": true,
+        "groups": [],
         "assigned_to_detail": {
           "name": "R-core",
           "id": 16,
           "real_name": "R-core"
         },
-        "creator": "olafm"
+        "creator": "olafm",
+        "product": "R",
+        "dupe_of": {},
+        "status": "UNCONFIRMED",
+        "creation_time": "2026-11-29T13:09:08Z",
+        "url": "",
+        "platform": "x86_64/x64/amd64 (64-bit)",
+        "keywords": [],
+        "flags": [],
+        "target_milestone": "---"
       }
-    ],
-    "faults": []
+    ]
   },
   "comments": {
+    "comments": {},
     "bugs": {
       "19381": {
         "comments": [
           {
-            "creator": "olafm",
-            "text": "Loading the attached Rds file and printing / accessing the environment contained, crashes R (found via fuzzing).",
+            "id": 104568,
+            "tags": [],
+            "is_markdown": true,
+            "attachment_id": {},
+            "bug_id": 19381,
+            "time": "2026-11-29T13:09:08Z",
+            "is_private": false,
             "creation_time": "2026-11-29T13:09:08Z",
             "count": 0,
-            "bug_id": 19381,
-            "attachment_id": {},
-            "is_private": false,
-            "time": "2026-11-29T13:09:08Z",
-            "is_markdown": true,
-            "id": 104568,
-            "tags": []
+            "creator": "olafm",
+            "text": "Loading the attached Rds file and printing / accessing the environment contained, crashes R (found via fuzzing)."
           },
           {
             "tags": [],
-            "id": 104569,
             "is_markdown": true,
-            "attachment_id": 4199,
             "bug_id": 19381,
-            "time": "2026-11-29T13:09:35Z",
             "is_private": false,
             "creation_time": "2026-11-29T13:09:35Z",
+            "id": 104569,
+            "attachment_id": 4199,
+            "time": "2026-11-29T13:09:35Z",
             "count": 1,
             "creator": "olafm",
             "text": "Created attachment 4199\nInput that crashes R"
           },
           {
+            "creation_time": "2026-11-29T13:09:55Z",
+            "count": 2,
+            "creator": "olafm",
+            "text": "Created attachment 4200\nTest runner",
             "tags": [],
             "id": 104570,
             "is_markdown": true,
             "attachment_id": 4200,
             "bug_id": 19381,
             "time": "2026-11-29T13:09:55Z",
-            "is_private": false,
-            "creation_time": "2026-11-29T13:09:55Z",
-            "count": 2,
-            "creator": "olafm",
-            "text": "Created attachment 4200\nTest runner"
+            "is_private": false
           },
           {
-            "text": "Created attachment 4201\nProposed patch to fix the issue",
-            "creator": "olafm",
-            "count": 3,
             "creation_time": "2026-11-29T13:10:19Z",
-            "is_private": false,
-            "time": "2026-11-29T13:10:19Z",
             "bug_id": 19381,
-            "attachment_id": 4201,
+            "is_private": false,
             "is_markdown": true,
-            "id": 104571,
-            "tags": []
+            "tags": [],
+            "creator": "olafm",
+            "text": "Created attachment 4201\nProposed patch to fix the issue",
+            "count": 3,
+            "attachment_id": 4201,
+            "time": "2026-11-29T13:10:19Z",
+            "id": 104571
           },
           {
-            "time": "2026-11-29T19:04:19Z",
-            "attachment_id": {},
             "id": 104575,
-            "text": "Trying to load the rds file definitely crashes. Could you add a comment where you show how the file is malformed?  That is, show how to create the file.",
-            "creator": "elin.waring",
+            "attachment_id": {},
+            "time": "2026-11-29T19:04:19Z",
             "count": 4,
-            "is_private": false,
-            "bug_id": 19381,
-            "tags": [],
+            "creator": "elin.waring",
+            "text": "Trying to load the rds file definitely crashes. Could you add a comment where you show how the file is malformed?  That is, show how to create the file.",
             "is_markdown": true,
+            "tags": [],
+            "bug_id": 19381,
+            "is_private": false,
             "creation_time": "2026-11-29T19:04:19Z"
           },
           {
-            "id": 104577,
-            "attachment_id": {},
-            "time": "2026-11-29T19:14:49Z",
+            "creation_time": "2026-11-29T19:14:49Z",
             "count": 5,
             "creator": "olafm",
             "text": "I found the file via fuzzing. It's unlikely R would ever produce such a file but given users pass these around, I assume the parser/reader should be reasonably robust against adversarial input.",
+            "id": 104577,
             "tags": [],
             "is_markdown": true,
-            "bug_id": 19381,
-            "is_private": false,
-            "creation_time": "2026-11-29T19:14:49Z"
-          },
-          {
-            "tags": [],
-            "id": 104935,
-            "is_markdown": true,
-            "time": "2026-12-27T00:04:39Z",
-            "is_private": false,
             "attachment_id": {},
             "bug_id": 19381,
+            "time": "2026-11-29T19:14:49Z",
+            "is_private": false
+          },
+          {
             "count": 6,
             "creation_time": "2026-12-27T00:04:39Z",
             "text": "Yes but I want to try to reproduce and to have something to test against and experiment with. If you would output your file to a file that can be viewed via a plain text editor that would be helpful.",
-            "creator": "elin.waring"
-          },
-          {
-            "count": 7,
-            "creation_time": "2026-12-27T02:55:47Z",
-            "text": "When I run \n```\nis.character(\"../bug_stuff/input.rds\")\n\n``\n> [1] TRUE\n\n\n```\nunserialize(\"../bug_stuff/input.rds\")\n```\n\n> Error in unserialize(\"../bug_stuff/input.rds\") : \n  character vectors are no longer accepted by unserialize()\n\nFurther,\n\n```\n load(\"../bug_stuff/input.rds\")\n```\n\n>Error in load(\"../bug_stuff/input.rds\") : \n>  bad restore file magic number (file may be corrupted) -- no data loaded\n>In addition: \n> Warning messages:\n> 1: In readChar(con, 5L, useBytes = TRUE) :\n > truncating string with embedded nuls\n>2: file ‘input.rds’ has magic number 'X'\n>  Use of save versions prior to 2 is deprecated \n\nThis is handled in the `load()` function prior to getting to C at all. \n \nHowever\n\n```\nreadRDS(\"../bug_stuff/input.rds\")\n\n```\nCrashes R. \n\nUnlike `unserialize()` it handles characters \n\n```\n    if (is.character(file)) {\n        con <- gzfile(file, \"rb\")\n        on.exit(close(con))\n    }\n\n```\nwhich successfully opens the connection. \n\n```\nA connection with                                    \ndescription \"../bug_stuff/input.rds\"\nclass       \"gzfile\"                \nmode        \"rb\"                    \ntext        \"binary\"                \nopened      \"opened\"                \ncan read    \"yes\"                   \ncan write   \"no\"\n\n```\n\nIt then calls `.Internal(unserializeFromConn)` (without any additional checks).\n\n\nIt seems like the crash might be avoided with additional checks or with error handling.",
             "creator": "elin.waring",
             "is_markdown": true,
-            "id": 104936,
             "tags": [],
+            "id": 104935,
             "is_private": false,
-            "time": "2026-12-27T02:55:47Z",
+            "time": "2026-12-27T00:04:39Z",
             "bug_id": 19381,
             "attachment_id": {}
           },
           {
-            "creation_time": "2026-12-27T19:38:37Z",
-            "count": 8,
-            "creator": "ikrylov",
-            "text": "Dear Elin Waring,\n\nIt turns out there is a human-readable form of the malformed file: in addition to the \"binary\" and \"XDR\" [serialization formats](https://cran.r-project.org/doc/manuals/R-ints.html#Serialization-Formats), R supports the relatively human-readable \"ASCII\" format.\n\nHere's a well-formed empty environment:\n\n```\nnew.env(FALSE, parent = emptyenv()) |> serialize(NULL, ascii = TRUE, version = 2) |> rawToChar() |> cat()\n```\n\n```\nA # signifies the ASCII serialization format,\n2 # version 2: no ALTREP, native encoding unspecified\n262658 # 0x040202, written by R-4.2.2\n131840 # 0x020300, minimum version required to unserialize is R-2.3.0\n4 # ENVSXP is encoded as an integer, followed by four R values:\n0 # integer: saying whether it's locked\n242 # enclosing environment: here has special code EMPTYENV_SXP\n254 # frame: must be a pairlist, here has special code NILVALUE_SXP\n254 # hash table: either a NULL or a VECSXP stored as a pairlist. \n254 # attribute list: must be a pairlist\n```\n\nTo unserialize, remove comments from the `text` above:\n```\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> unserialize() -> e\n.Internal(inspect(e)) # indeed an empty environment\n# @555d7fcd0dc8 04 ENVSXP g0c0 [REF(2)] <0x555d7fcd0dc8>\n# ENCLOS:\n#   @555d7f0d1688 04 ENVSXP g0c0 [MARK,REF(27505)] <R_EmptyEnv>\n```\n\nAs Olaf Mersmann says, corrupting the environment is just a matter of putting something else in place of the frame or the hash table. R will access the object of the wrong type as if it was a pairlist or a vector list, dereference its contents as a pointer, and crash on an invalid memory access:\n\n```\nA\n2\n262658\n131840\n4\n0\n242\n254\n14 # hash table: should be NULL or VECSXP but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254 # ...followed by attributes\n254\n```\n\nUnserializing the environment as above and trying to inspect it, we crash R:\n\n```\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> unserialize() -> e\n.Internal(inspect(e))\n# @555d7fc05e00 04 ENVSXP g0c0 [REF(2)] \n#  *** caught segfault ***\n# address 0x30, cause 'memory not mapped'\n```\n\nIndeed, the additional checks proposed by Olaf Mersmann in attachment 4201 should avoid this particular problem (if updated to apply cleanly on top of current trunk: the current patch doesn't work with `svn patch` due to conflicts with Bug 19354 and Git-style file path prefixes). Generally, even a perfectly valid RDS file [can be malicious](https://www.youtube.com/watch?v=gDBbRZXKx1s): as soon as an environment is involved, it can have a delayed or active binding in it, which will execute code upon access. Yet it's still worth making R less easy to crash with malformed files.",
-            "id": 104944,
+            "attachment_id": {},
+            "time": "2026-12-27T02:55:47Z",
+            "id": 104936,
+            "creator": "elin.waring",
+            "text": "When I run \n```\nis.character(\"../bug_stuff/input.rds\")\n\n``\n> [1] TRUE\n\n\n```\nunserialize(\"../bug_stuff/input.rds\")\n```\n\n> Error in unserialize(\"../bug_stuff/input.rds\") : \n  character vectors are no longer accepted by unserialize()\n\nFurther,\n\n```\n load(\"../bug_stuff/input.rds\")\n```\n\n>Error in load(\"../bug_stuff/input.rds\") : \n>  bad restore file magic number (file may be corrupted) -- no data loaded\n>In addition: \n> Warning messages:\n> 1: In readChar(con, 5L, useBytes = TRUE) :\n > truncating string with embedded nuls\n>2: file ‘input.rds’ has magic number 'X'\n>  Use of save versions prior to 2 is deprecated \n\nThis is handled in the `load()` function prior to getting to C at all. \n \nHowever\n\n```\nreadRDS(\"../bug_stuff/input.rds\")\n\n```\nCrashes R. \n\nUnlike `unserialize()` it handles characters \n\n```\n    if (is.character(file)) {\n        con <- gzfile(file, \"rb\")\n        on.exit(close(con))\n    }\n\n```\nwhich successfully opens the connection. \n\n```\nA connection with                                    \ndescription \"../bug_stuff/input.rds\"\nclass       \"gzfile\"                \nmode        \"rb\"                    \ntext        \"binary\"                \nopened      \"opened\"                \ncan read    \"yes\"                   \ncan write   \"no\"\n\n```\n\nIt then calls `.Internal(unserializeFromConn)` (without any additional checks).\n\n\nIt seems like the crash might be avoided with additional checks or with error handling.",
+            "count": 7,
+            "bug_id": 19381,
+            "is_private": false,
             "tags": [],
             "is_markdown": true,
+            "creation_time": "2026-12-27T02:55:47Z"
+          },
+          {
+            "creator": "ikrylov",
+            "text": "Dear Elin Waring,\n\nIt turns out there is a human-readable form of the malformed file: in addition to the \"binary\" and \"XDR\" [serialization formats](https://cran.r-project.org/doc/manuals/R-ints.html#Serialization-Formats), R supports the relatively human-readable \"ASCII\" format.\n\nHere's a well-formed empty environment:\n\n```\nnew.env(FALSE, parent = emptyenv()) |> serialize(NULL, ascii = TRUE, version = 2) |> rawToChar() |> cat()\n```\n\n```\nA # signifies the ASCII serialization format,\n2 # version 2: no ALTREP, native encoding unspecified\n262658 # 0x040202, written by R-4.2.2\n131840 # 0x020300, minimum version required to unserialize is R-2.3.0\n4 # ENVSXP is encoded as an integer, followed by four R values:\n0 # integer: saying whether it's locked\n242 # enclosing environment: here has special code EMPTYENV_SXP\n254 # frame: must be a pairlist, here has special code NILVALUE_SXP\n254 # hash table: either a NULL or a VECSXP stored as a pairlist. \n254 # attribute list: must be a pairlist\n```\n\nTo unserialize, remove comments from the `text` above:\n```\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> unserialize() -> e\n.Internal(inspect(e)) # indeed an empty environment\n# @555d7fcd0dc8 04 ENVSXP g0c0 [REF(2)] <0x555d7fcd0dc8>\n# ENCLOS:\n#   @555d7f0d1688 04 ENVSXP g0c0 [MARK,REF(27505)] <R_EmptyEnv>\n```\n\nAs Olaf Mersmann says, corrupting the environment is just a matter of putting something else in place of the frame or the hash table. R will access the object of the wrong type as if it was a pairlist or a vector list, dereference its contents as a pointer, and crash on an invalid memory access:\n\n```\nA\n2\n262658\n131840\n4\n0\n242\n254\n14 # hash table: should be NULL or VECSXP but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254 # ...followed by attributes\n254\n```\n\nUnserializing the environment as above and trying to inspect it, we crash R:\n\n```\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> unserialize() -> e\n.Internal(inspect(e))\n# @555d7fc05e00 04 ENVSXP g0c0 [REF(2)] \n#  *** caught segfault ***\n# address 0x30, cause 'memory not mapped'\n```\n\nIndeed, the additional checks proposed by Olaf Mersmann in attachment 4201 should avoid this particular problem (if updated to apply cleanly on top of current trunk: the current patch doesn't work with `svn patch` due to conflicts with Bug 19354 and Git-style file path prefixes). Generally, even a perfectly valid RDS file [can be malicious](https://www.youtube.com/watch?v=gDBbRZXKx1s): as soon as an environment is involved, it can have a delayed or active binding in it, which will execute code upon access. Yet it's still worth making R less easy to crash with malformed files.",
+            "creation_time": "2026-12-27T19:38:37Z",
+            "count": 8,
             "attachment_id": {},
             "bug_id": 19381,
             "time": "2026-12-27T19:38:37Z",
-            "is_private": false
+            "is_private": false,
+            "tags": [],
+            "id": 104944,
+            "is_markdown": true
           },
           {
             "tags": [],
@@ -200,90 +201,102 @@
             "text": "The principle is good, but my question is about where the checking should be done and what it should consist of as well as why load(), readRDS() and unserialize() behave differently.  They are all supposed to do the same thing (readRDS is just supposed to be a nicer frontend to unserialize() and load really just calls readRDS) but only unserialize does not catch the error from within R. \n\nThe additional question of a well formed .rds file being malicious is really important but I think for that you would want to check more aggressively for executable code etc."
           },
           {
-            "is_markdown": true,
-            "id": 104969,
-            "tags": [],
-            "is_private": false,
-            "time": "2026-12-28T23:34:16Z",
-            "bug_id": 19381,
-            "attachment_id": {},
             "count": 10,
             "creation_time": "2026-12-28T23:34:16Z",
             "text": "I think that if you are really interested in preventing loading of malicious files you want want to take an approach more like in the `zurds`  package https://pedrobtz.github.io/zurds/index.html.\nSpecifically as mentioned in that documentation \"a promise nested in a list, a closure or an environment still loads, and runs when used\" and that seems like a problem woth investigating.",
-            "creator": "elin.waring"
+            "creator": "elin.waring",
+            "tags": [],
+            "id": 104969,
+            "is_markdown": true,
+            "time": "2026-12-28T23:34:16Z",
+            "is_private": false,
+            "attachment_id": {},
+            "bug_id": 19381
+          },
+          {
+            "time": "2026-12-31T20:51:48Z",
+            "is_private": false,
+            "attachment_id": {},
+            "bug_id": 19381,
+            "id": 105012,
+            "tags": [],
+            "is_markdown": true,
+            "text": "All of `unserialize()`, `readRDS()`, `load()` eventually reach the same code path to unserialize environments, although they do so a bit differently. `unserialize()` accepts a raw vector; `readRDS()` requires a file or a connection:\n\n```\ntext <- 'A\n2\n262658\n131840\n4\n0\n242\n13 # frame: should be a pairlist but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254\n254 # ...followed by attributes\n254'\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> rawConnection() |> readRDS()\n```\n\n(my apologies for pasting the wrong reproducer in comment 8; these ones definitely crash R for me)\n\n`load()` requires a different header and a pairlist container:\n\n```\ntext <- 'RDA2 # signifies load()-able file in ASCII format, version 2\nA # RDS header as usual: ASCII format...\n2 # ...version 2...\n262658 # ...written by R-4.2.2...\n131840 # ...minimum version required to unserialize is R-2.3.0.\n1026 # 2 + 1024 means a LISTSXP pair which starts with a tag (variable name)\n1 # our tag is a SYMSXP...\n9 # ...which must contain a CHARSXP...\n3 # ...which consists of length...\nfoo # ...followed by the name itself\n4 # finally, the contents of the variable named \"foo\", our corrupted environment\n0\n242\n13 # frame: should be a pairlist but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254\n254 # ...followed by attributes\n254\n254 # ...and an extra NULL terminates the pairlist expected by load()'\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> rawConnection() |> load()\n.Internal(inspect(foo))\n```\n\nIt's nice to see a reader for a \"safe\" subset of RDS. I had [started one](https://codeberg.org/aitap/unserializeData) myself, but never got it beyond the proof of concept stage.",
+            "creator": "ikrylov",
+            "count": 11,
+            "creation_time": "2026-12-31T20:51:48Z"
           },
           {
             "tags": [],
-            "id": 105012,
+            "id": 105016,
             "is_markdown": true,
+            "time": "2027-01-01T23:36:08Z",
+            "is_private": false,
             "attachment_id": {},
             "bug_id": 19381,
-            "time": "2026-12-31T20:51:48Z",
-            "is_private": false,
-            "creation_time": "2026-12-31T20:51:48Z",
-            "count": 11,
-            "creator": "ikrylov",
-            "text": "All of `unserialize()`, `readRDS()`, `load()` eventually reach the same code path to unserialize environments, although they do so a bit differently. `unserialize()` accepts a raw vector; `readRDS()` requires a file or a connection:\n\n```\ntext <- 'A\n2\n262658\n131840\n4\n0\n242\n13 # frame: should be a pairlist but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254\n254 # ...followed by attributes\n254'\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> rawConnection() |> readRDS()\n```\n\n(my apologies for pasting the wrong reproducer in comment 8; these ones definitely crash R for me)\n\n`load()` requires a different header and a pairlist container:\n\n```\ntext <- 'RDA2 # signifies load()-able file in ASCII format, version 2\nA # RDS header as usual: ASCII format...\n2 # ...version 2...\n262658 # ...written by R-4.2.2...\n131840 # ...minimum version required to unserialize is R-2.3.0.\n1026 # 2 + 1024 means a LISTSXP pair which starts with a tag (variable name)\n1 # our tag is a SYMSXP...\n9 # ...which must contain a CHARSXP...\n3 # ...which consists of length...\nfoo # ...followed by the name itself\n4 # finally, the contents of the variable named \"foo\", our corrupted environment\n0\n242\n13 # frame: should be a pairlist but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254\n254 # ...followed by attributes\n254\n254 # ...and an extra NULL terminates the pairlist expected by load()'\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> rawConnection() |> load()\n.Internal(inspect(foo))\n```\n\nIt's nice to see a reader for a \"safe\" subset of RDS. I had [started one](https://codeberg.org/aitap/unserializeData) myself, but never got it beyond the proof of concept stage."
+            "count": 12,
+            "creation_time": "2027-01-01T23:36:08Z",
+            "text": "With that test case both `unserialize()` and `readRDS()` crash, which is actually\nhelpful.\n\nOne of the things that would be good to write a failing tests using your code. \nIf we take it and assign to a connection\n\n```\ntext <- 'A\n2\n262658\n131840\n4\n0\n242\n13 # frame: should be a pairlist but is an INTSXP vector instead\n2 # INTSXP vectors are stored as length...\n0 # followed by contents...\n42\n254\n254 # ...followed by attributes\n254'\ntext |> gsub(' #[^\\n]*\\n', '\\n', x = _) |> charToRaw() |> \nrawConnection() ->testcon\n```\n```\ninfoRDS(testcon)\n$version\n[1] 2\n\n$writer_version\n[1] \"4.2.2\"\n\n$min_reader_version\n[1] \"2.3.0\"\n\n$format\n[1] \"ascii\"\n\n```\n```\n> testcon\nA connection with                                                                  \ndescription \"charToRaw(gsub(\\\" #[^\\\\n]*\\\\n\\\", \\\"\\\\n\\\", x = text))\"\nclass       \"rawConnection\"                                       \nmode        \"r\"                                                   \ntext        \"binary\"                                              \nopened      \"opened\"                                              \ncan read    \"yes\"                                                 \ncan write   \"no\"   \n```\n\nI'm not saying this is it, but the line that the two internal functions have in common is\n\n```\nR_InitConnInPStream(&in, con, R_pstream_any_format, hook, fun);\n```",
+            "creator": "elin.waring"
           }
         ]
       }
-    },
-    "comments": {}
+    }
   },
   "attachments": {
+    "attachments": {},
     "bugs": {
       "19381": [
         {
-          "id": 4199,
-          "summary": "Input that crashes R",
-          "creator": "olafm",
           "data": "WAoAAAACAAQGAgACAwAAAAAEAAAAAAAAAP0AAAATAAAAAAAAAP4AAAD+AAAA/gAAAP4AAAEJAAAA/gAAAP4AAAD+AAAAAAE/8AAAAAAA/gAABAIAAAABAAQACQAAAARwcm9tAAAEBQAAAP0AAAD8AAAABgAAAAEABAAJAAAABHN0b3AA/3Jvdy5uYW1lcwACAAAAEAAAAAEABAAJAAAADG5ldmVyIAkAAAABbQAEAAkAAAABbmZvcmNlZAAAAP4AAAQCAAAAAQAEAAkAAAABYgAAABAADAAaAAQACQAAAAFhAAQACQAAAAEOAAQACQAACjgyMDEKMgpcMzc3XDM3JQoyNjJlAAQACQAAAAFmAAQACQAAAAFnAAQACQAAAAFoAAQACQAAAAFpAAQACQAAAAFqAAQACQAA",
+          "creator": "olafm",
           "size": 312,
           "last_change_time": "2026-11-29T13:09:35Z",
           "content_type": "application/octet-stream",
-          "bug_id": 19381,
-          "is_patch": false,
-          "is_private": false,
+          "summary": "Input that crashes R",
+          "id": 4199,
+          "file_name": "input.Rds",
           "is_obsolete": false,
           "flags": [],
-          "file_name": "input.Rds",
-          "creation_time": "2026-11-29T13:09:35Z"
+          "creation_time": "2026-11-29T13:09:35Z",
+          "is_patch": false,
+          "bug_id": 19381,
+          "is_private": false
         },
         {
-          "summary": "Test runner",
-          "id": 4200,
-          "data": "eCA8LSByZWFkUkRTKCJpbnB1dC5SZHMiKQpwcmludCh4KQo=",
-          "creator": "olafm",
-          "size": 35,
-          "last_change_time": "2026-11-29T13:09:55Z",
-          "content_type": "text/plain",
           "is_patch": false,
           "bug_id": 19381,
           "is_private": false,
           "file_name": "test.R",
           "is_obsolete": false,
           "flags": [],
-          "creation_time": "2026-11-29T13:09:55Z"
+          "creation_time": "2026-11-29T13:09:55Z",
+          "summary": "Test runner",
+          "id": 4200,
+          "creator": "olafm",
+          "data": "eCA8LSByZWFkUkRTKCJpbnB1dC5SZHMiKQpwcmludCh4KQo=",
+          "size": 35,
+          "last_change_time": "2026-11-29T13:09:55Z",
+          "content_type": "text/plain"
         },
         {
-          "id": 4201,
-          "summary": "Proposed patch to fix the issue",
           "size": 3822,
           "creator": "olafm",
           "data": "IyBGaW5kaW5ncyAwMDA1ICsgMDAwNjogc3RydWN0dXJlIG9mIHVuc2VyaWFsaXplZCBvYmplY3RzIGlzIHRydXN0ZWQuCiMgMDAwNTogYW4gZW52aXJvbm1lbnQncyBFTkNMT1MvRlJBTUUvSEFTSFRBQiBhcmUgbm90IHR5cGUtY2hlY2tlZDsgbG9va3VwcwojICAgKFJfSXNOYW1lc3BhY2VFbnYgb24gcmUtc2VyaWFsaXNlLCAuLi4pIHdhbGsgYm9ndXMgZnJhbWVzL2hhc2ggY2hhaW5zLAojICAgU0lHRlBFIG9uIGEgemVyby1sZW5ndGggaGFzaCB0YWJsZS4KIyAwMDA2OiBhdHRyaWJ1dGUgbGlzdHMgKEFUVFJJQikgYXJlIG5vdCBjaGVja2VkIHRvIGJlIHBhaXJsaXN0cyB3aXRoIHN5bWJvbAojICAgdGFnczsgZ2V0QXR0cmliMCBldGMuIGNyYXNoLCBhbHJlYWR5IGluc2lkZSB1bnNlcmlhbGl6ZSBmb3IgZW52aXJvbm1lbnRzLgojIFJlYWwgYnVncyBpbiBSIDQuNi4yIC0tIHJlcG9ydCB1cHN0cmVhbS4gUGF0Y2hlZCBzbyBmdXp6aW5nIGNhbiBnZXQgcGFzdCB0aGVtLgotLS0gYS9zcmMvbWFpbi9zZXJpYWxpemUuYworKysgYi9zcmMvbWFpbi9zZXJpYWxpemUuYwpAQCAtMTgxNSw2ICsxODE1LDQwIEBACiAgICAgcmV0dXJuIHZhbDsKIH0KIAorLyogT2JqZWN0cyByZWFkIGZyb20gYSBzdHJlYW0gYXJlIHVzZWQgYnkgY29kZSB0aGF0IHRydXN0cyB0aGVpcgorICAgc3RydWN0dXJlIChhdHRyaWJ1dGUgbG9va3VwLCB2YXJpYWJsZSBsb29rdXAsIGhhc2hpbmcsIC4uLiksIHNvCisgICBjaGVjayB3aGF0IGNhbid0IGJlIGNoZWNrZWQgYnkgdGhlIHJlYWRlciBvZiBlYWNoIGl0ZW0uICovCitzdGF0aWMgdm9pZCBDaGVja1BhaXJMaXN0KFNFWFAgcywgY29uc3QgY2hhciAqd2hhdCkKK3sKKyAgICBmb3IgKFNFWFAgcCA9IHM7IHAgIT0gUl9OaWxWYWx1ZTsgcCA9IENEUihwKSkKKwlpZiAoVFlQRU9GKHApICE9IExJU1RTWFAgfHwgVFlQRU9GKFRBRyhwKSkgIT0gU1lNU1hQKQorCSAgICBlcnJvcihfKCJpbnZhbGlkICVzIGluIHNlcmlhbGl6ZWQgZGF0YSIpLCB3aGF0KTsKK30KKworc3RhdGljIFNFWFAgUmVhZEF0dHJpYihTRVhQIHJlZl90YWJsZSwgUl9pbnBzdHJlYW1fdCBzdHJlYW0pCit7CisgICAgU0VYUCBhID0gUmVhZEl0ZW0ocmVmX3RhYmxlLCBzdHJlYW0pOworICAgIFBST1RFQ1QoYSk7CisgICAgQ2hlY2tQYWlyTGlzdChhLCAiYXR0cmlidXRlIGxpc3QiKTsKKyAgICBVTlBST1RFQ1QoMSk7CisgICAgcmV0dXJuIGE7Cit9CisKK3N0YXRpYyB2b2lkIENoZWNrRW52Q29udGVudHMoU0VYUCBzKQoreworICAgIFNFWFAgZW5jID0gRU5DTE9TKHMpLCB0YWJsZSA9IEhBU0hUQUIocyk7CisgICAgaWYgKGVuYyAhPSBSX05pbFZhbHVlICYmIFRZUEVPRihlbmMpICE9IEVOVlNYUCkKKwllcnJvcihfKCJpbnZhbGlkIGVudmlyb25tZW50IGVuY2xvc3VyZSBpbiBzZXJpYWxpemVkIGRhdGEiKSk7CisgICAgQ2hlY2tQYWlyTGlzdChGUkFNRShzKSwgImVudmlyb25tZW50IGZyYW1lIik7CisgICAgaWYgKHRhYmxlICE9IFJfTmlsVmFsdWUpIHsKKwlpZiAoVFlQRU9GKHRhYmxlKSAhPSBWRUNTWFAgfHwgWExFTkdUSCh0YWJsZSkgPCAxIHx8CisJICAgIFhMRU5HVEgodGFibGUpID4gSU5UX01BWCkKKwkgICAgZXJyb3IoXygiaW52YWxpZCBlbnZpcm9ubWVudCBoYXNoIHRhYmxlIGluIHNlcmlhbGl6ZWQgZGF0YSIpKTsKKwlmb3IgKFJfeGxlbl90IGkgPSAwOyBpIDwgWExFTkdUSCh0YWJsZSk7IGkrKykKKwkgICAgQ2hlY2tQYWlyTGlzdChWRUNUT1JfRUxUKHRhYmxlLCBpKSwgImVudmlyb25tZW50IGhhc2ggdGFibGUiKTsKKyAgICB9Cit9CisKIHN0YXRpYyBTRVhQIFJlYWRJdGVtX1JlY3Vyc2l2ZShpbnQgZmxhZ3MsIFNFWFAgcmVmX3RhYmxlLCBSX2lucHN0cmVhbV90IHN0cmVhbSk7CiAKIHN0YXRpYyBTRVhQIFJlYWRJdGVtX0l0ZXJhdGl2ZShpbnQgZmxhZ3MsIFNFWFAgcmVmX3RhYmxlLCBSX2lucHN0cmVhbV90IHN0cmVhbSkKQEAgLTE4NDMsNyArMTg3Nyw3IEBACiAJU0VUX09CSkVDVChzLCBvYmpmKTsKIAlSX1JlYWRJdGVtRGVwdGgrKzsKIAlib29sIHNldF9sYXN0bmFtZSA9IGZhbHNlOwotCVNFVF9BVFRSSUIocywgaGFzYXR0ciA/IFJlYWRJdGVtKHJlZl90YWJsZSwgc3RyZWFtKSA6IFJfTmlsVmFsdWUpOworCVNFVF9BVFRSSUIocywgaGFzYXR0ciA/IFJlYWRBdHRyaWIocmVmX3RhYmxlLCBzdHJlYW0pIDogUl9OaWxWYWx1ZSk7CiAJU0VUX1RBRyhzLCBoYXN0YWcgPyBSZWFkSXRlbShyZWZfdGFibGUsIHN0cmVhbSkgOiBSX05pbFZhbHVlKTsKIAlpZiAoaGFzdGFnICYmIFJfUmVhZEl0ZW1EZXB0aCA9PSBSX0luaXRSZWFkSXRlbURlcHRoICsgMSAmJgogCSAgICBpc1N5bWJvbChUQUcocykpKSB7CkBAIC0xOTIxLDcgKzE5NTUsNyBAQAogCSAgICBSX1JlYWRJdGVtRGVwdGgrKzsKIAkgICAgU0VYUCBpbmZvID0gUFJPVEVDVChSZWFkSXRlbShyZWZfdGFibGUsIHN0cmVhbSkpOwogCSAgICBTRVhQIHN0YXRlID0gUFJPVEVDVChSZWFkSXRlbShyZWZfdGFibGUsIHN0cmVhbSkpOwotCSAgICBTRVhQIGF0dHIgPSBQUk9URUNUKFJlYWRJdGVtKHJlZl90YWJsZSwgc3RyZWFtKSk7CisJICAgIFNFWFAgYXR0ciA9IFBST1RFQ1QoUmVhZEF0dHJpYihyZWZfdGFibGUsIHN0cmVhbSkpOwogCSAgICBzID0gQUxUUkVQX1VOU0VSSUFMSVpFX0VYKGluZm8sIHN0YXRlLCBhdHRyLCBvYmpmLCBsZXZzKTsKIAkgICAgVU5QUk9URUNUKDMpOyAvKiBpbmZvLCBzdGF0ZSwgYXR0ciAqLwogCSAgICBSX1JlYWRJdGVtRGVwdGgtLTsKQEAgLTE5NjEsOCArMTk5NSw5IEBACiAJICAgIFNFVF9FTkNMT1MocywgUmVhZEl0ZW0ocmVmX3RhYmxlLCBzdHJlYW0pKTsKIAkgICAgU0VUX0ZSQU1FKHMsIFJlYWRJdGVtKHJlZl90YWJsZSwgc3RyZWFtKSk7CiAJICAgIFNFVF9IQVNIVEFCKHMsIFJlYWRJdGVtKHJlZl90YWJsZSwgc3RyZWFtKSk7Ci0JICAgIFNFVF9BVFRSSUIocywgUmVhZEl0ZW0ocmVmX3RhYmxlLCBzdHJlYW0pKTsKKwkgICAgU0VUX0FUVFJJQihzLCBSZWFkQXR0cmliKHJlZl90YWJsZSwgc3RyZWFtKSk7CiAJICAgIFJfUmVhZEl0ZW1EZXB0aC0tOworCSAgICBDaGVja0VudkNvbnRlbnRzKHMpOwogCSAgICBpZiAoQVRUUklCKHMpICE9IFJfTmlsVmFsdWUgJiYKIAkJZ2V0QXR0cmliKHMsIFJfQ2xhc3NTeW1ib2wpICE9IFJfTmlsVmFsdWUpCiAJCS8qIFdlIGRvbid0IHdyaXRlIG91dCB0aGUgb2JqZWN0IGJpdCBmb3IgZW52aXJvbm1lbnRzLApAQCAtMjEyNCw3ICsyMTU5LDcgQEAKIAl9CiAJZWxzZSB7CiAJICAgIFJfUmVhZEl0ZW1EZXB0aCsrOwotCSAgICBTRVRfQVRUUklCKHMsIGhhc2F0dHIgPyBSZWFkSXRlbShyZWZfdGFibGUsIHN0cmVhbSkgOiBSX05pbFZhbHVlKTsKKwkgICAgU0VUX0FUVFJJQihzLCBoYXNhdHRyID8gUmVhZEF0dHJpYihyZWZfdGFibGUsIHN0cmVhbSkgOiBSX05pbFZhbHVlKTsKIAkgICAgUl9SZWFkSXRlbURlcHRoLS07CiAJfQogCVVOUFJPVEVDVCgxKTsgLyogcyAqLwpAQCAtMjE4MCw3ICsyMjE1LDcgQEAKIAkJU0VUX1ZFQ1RPUl9FTFQocmVwcywgcG9zLCBhbnMpOwogCSAgICBSX1JlYWRJdGVtRGVwdGgrKzsKIAkgICAgaWYgKGhhc2F0dHIpCi0JCVNFVF9BVFRSSUIoYW5zLCBSZWFkSXRlbShyZWZfdGFibGUsIHN0cmVhbSkpOworCQlTRVRfQVRUUklCKGFucywgUmVhZEF0dHJpYihyZWZfdGFibGUsIHN0cmVhbSkpOwogCSAgICBTRVRfVEFHKGFucywgUmVhZEl0ZW0ocmVmX3RhYmxlLCBzdHJlYW0pKTsKIAkgICAgUl9SZWFkSXRlbURlcHRoLS07CiAJICAgIFNFVENBUihhbnMsIFJlYWRCQ0xhbmcoSW5JbnRlZ2VyKHN0cmVhbSksIHJlZl90YWJsZSwgcmVwcywK",
           "content_type": "text/plain",
           "last_change_time": "2026-11-29T13:10:19Z",
+          "id": 4201,
+          "summary": "Proposed patch to fix the issue",
+          "flags": [],
+          "is_obsolete": false,
+          "file_name": "fix.patch",
+          "creation_time": "2026-11-29T13:10:19Z",
           "is_private": false,
           "is_patch": true,
-          "bug_id": 19381,
-          "is_obsolete": false,
-          "flags": [],
-          "file_name": "fix.patch",
-          "creation_time": "2026-11-29T13:10:19Z"
+          "bug_id": 19381
         }
       ]
-    },
-    "attachments": {}
+    }
   },
-  "source_changed": "2026-12-31 20:51:48"
+  "source_changed": "2027-01-01 23:36:08"
 }
